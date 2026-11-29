@@ -84,7 +84,8 @@ func TestSetupDetectsMergedWithoutGitHub(t *testing.T) {
 func setupMergedRepo(t *testing.T, setupBranch, required bool, state, next string) {
 	t.Helper()
 	files := fixtureFiles()
-	files[".github/workflows/test.yaml"] = "jobs:\n  archfit:\n    steps:\n      - uses: coupling-dev/archfit-action@v1\n"
+	delete(files, ".github/workflows/archfit.yml")
+	files[fixtureSetupWorkflow] = "jobs:\n  archfit:\n    steps:\n      - uses: coupling-dev/archfit-action@v1\n"
 	if required {
 		files[defaultConfigPath] = strings.Replace(fixturePolicy, "version: 1\n", "version: 1\ngate: required\n", 1)
 	}
@@ -472,7 +473,10 @@ func TestSetupRejectsMultiplePushDestinations(t *testing.T) {
 }
 
 func TestSetupNoHooksIgnoresPrivateHarnessAfterMerge(t *testing.T) {
-	dir := fixtureRepo(t, fixtureFiles(), nil)
+	files := fixtureFiles()
+	files[fixtureSetupWorkflow] = files[".github/workflows/archfit.yml"]
+	delete(files, ".github/workflows/archfit.yml")
+	dir := fixtureRepo(t, files, nil)
 	gitFixture(t, dir, "remote", "add", "origin", "https://github.com/o/r.git")
 	gitFixture(t, dir, "switch", "main")
 	writeFixtureFile(t, dir, ".gitignore", ".claude/settings.json\n")
@@ -515,6 +519,7 @@ func TestSetupOnMainStopsForExistingBranchBeforeWrites(t *testing.T) {
 		t.Run(fmt.Sprintf("remote=%t", remote), func(t *testing.T) {
 			files := fixtureFiles()
 			delete(files, defaultConfigPath)
+			delete(files, ".github/workflows/archfit.yml")
 			dir := fixtureRepo(t, files, nil)
 			gitFixture(t, dir, "remote", "add", "origin", "https://github.com/o/r.git")
 			gitFixture(t, dir, "switch", "main")

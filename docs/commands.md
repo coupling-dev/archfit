@@ -223,6 +223,8 @@ The list identifies exceptions, modules with no public part declared, and module
 
 ### `setup`
 
+The App accepts uploads only from `.github/workflows/archfit.yaml`. If setup finds a committed Archfit workflow at another path, it stops and names both paths. Review and move that workflow yourself. Setup does not move or overwrite it.
+
 Run `archfit setup` from the default branch of a checkout with a GitHub `origin`.
 No separate `init` is needed. With no policy, the first run prepares local files without pushing. Review them before the second run: it commits the setup files, pushes a branch and opens a pull request (or prints the compare link). A checkout that already has a policy starts from its current state.
 After setup creates `archfit/setup`, continue on that branch until the setup pull request is merged.

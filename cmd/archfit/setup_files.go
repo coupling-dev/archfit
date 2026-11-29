@@ -110,7 +110,7 @@ func (f setupFiles) Workflow() (bool, error) {
 			return false, err
 		}
 		if out.ExitCode == 0 && setupUsesAction(out.Stdout) {
-			return true, nil
+			return false, fmt.Errorf("%s uses %s, but the App accepts uploads only from %s; move the workflow there before running setup again", name, actionRepo, f.workflow)
 		}
 	}
 	return false, nil
