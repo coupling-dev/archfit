@@ -11,8 +11,8 @@ In [Pumba](https://github.com/alexei-led/pumba), a change added a dependency and
    ```
 
    On Linux without Homebrew, download the binary for your architecture from the [releases page](https://github.com/coupling-dev/archfit/releases), verify it against `SHA256SUMS`, and put it on your `PATH`.
-2. From the default branch of a checkout with a GitHub `origin`, run `archfit setup`. No `init` is needed first. If there is no policy, this first run prepares local files; nothing is pushed. Review `.archfit.yaml` and the listed agent files. Run setup again to commit the setup files, push `archfit/setup` and open a pull request (or get a compare link). Use `--no-hooks` if the setup branch should not include the repository hooks.
-3. Install the App for the repository from the link printed by setup. An earlier green Actions job does not show that the App received a result after installation. If the App asks for a rerun, use the linked run to re-run the jobs. When the setup check finishes, open the repository setup page to review the proposed policy and workflow. A green job alone is not approval to merge.
+2. Start on the default branch of a checkout with a GitHub `origin`. If `.archfit.yaml` exists, review pending setup-file edits now: the first run can commit and push them. To omit the repository hooks, use `archfit setup --no-hooks` from the first run. Otherwise use `archfit setup`. If there is no policy, the first run prepares local files without a push. Review those files before you run setup again to publish the branch.
+3. Install the App for the repository. A green Actions job does not prove that the App received a result. If there is no App check, read the job summary. If the account needs beta access, follow the admission link. If the App needs a new upload, rerun the Archfit job for the current pull request head. When the setup check finishes, review the proposed files on that pull request.
 4. Review and merge the setup pull request. Run `archfit setup` again on the default branch:
 
    ```text

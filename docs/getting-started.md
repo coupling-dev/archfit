@@ -4,7 +4,7 @@ This guide installs archfit, sets up a repository, and shows the daily loop: `ru
 
 There are two ways to set up a repository:
 
-- **Checks on GitHub pull requests:** run `archfit setup` and follow [Try it on your pull request](try-it-on-your-pull-request.md). You do not need `init` first. With an existing policy, review pending setup-file edits before the first run: setup can already commit and push them. In a repository without a policy, the first run only prepares local files. Review them; running setup again publishes the setup branch and opens a pull request (or gives you a link to open it). It does not need `archfit init` first. It takes two runs: the first prepares the files locally and pushes nothing; after you review them, the second pushes the `archfit/setup` branch and opens the pull request.
+- **Checks on GitHub pull requests:** use [the setup walkthrough](try-it-on-your-pull-request.md). No separate `init` is needed. If a policy exists, review pending setup-file edits **before** running `archfit setup`: it can push on the first run.
 - **Local only:** run `archfit init`, as below. It writes the policy and no workflow; you can run `archfit setup` later.
 
 ## Install archfit

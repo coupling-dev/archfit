@@ -52,7 +52,7 @@ Init installs Claude Code and Codex hooks unless you use --no-hooks.
 It does not install the git pre-commit hook.
 
 Init is the local-first start and needs no GitHub. Setup does not need init first.
-Then read .archfit.yaml. Run archfit setup to add the workflow and open the setup pull request.
+Read .archfit.yaml and run archfit check locally. If you want GitHub checks later, use archfit setup.
 
 Exit codes:
   0  done, also when nothing was missing

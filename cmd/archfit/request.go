@@ -42,7 +42,8 @@ past a surface joins the request and asks whether the package belongs there.
 After an edit or commit, repeat the command that supplied the local result.
 Use archfit check for a change. Repeat the same archfit can command for a
 dependency query. The CLI does not read the GitHub check.
-Alternatively, reply on the pull request with /archfit request and the reason.
+If the uploaded check on the current pull request reports the same error,
+reply there with /archfit request and the reason instead.
 
 With one open pull request, post the request as a comment. Before a pull
 request exists, only a can answer may open an issue. Uses GH_TOKEN, then
