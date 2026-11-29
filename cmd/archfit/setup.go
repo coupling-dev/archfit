@@ -16,10 +16,18 @@ type SetupCmd struct {
 func (*SetupCmd) Help() string {
 	return `Set up advisory checks on a GitHub repository.
 
-Run from the default branch, then follow the next: line.
-Setup writes a policy and workflow, opens a setup pull request, and shows
-how to install the App. Without gh, it prints a link and a pull request body.
+Setup starts pull request checks on GitHub. It does not need archfit init
+first; use init only for a local policy without GitHub checks.
+
+Run from the default branch, then follow the next: line. With no policy, setup takes two runs:
+  First run   prepares the policy and agent files locally. Nothing is pushed.
+              Review the files, then run setup again.
+  Second run  writes the workflow, commits the setup files, pushes the branch
+              archfit/setup, opens the setup pull request, and shows how to
+              install the App.
+Without gh, it prints a link and a pull request body.
 It never overwrites a workflow or commits unrelated paths.
+Use --no-hooks to leave out the Claude Code and Codex hook files.
 
 Exit codes:
   0  done, or waiting for a person

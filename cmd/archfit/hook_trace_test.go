@@ -588,7 +588,7 @@ func TestHookRunPostToolUseLeavesTheAnswerForRequest(t *testing.T) {
 	code, stdout, stderr := hookRun(t, dir, harnessEventPostToolUse, hookEventPostToolUse, nil)
 	hookOutputCase{wantCode: 2, wantStderr: `next: archfit request -m "<why you need it>"`}.check(t, code, stdout, stderr)
 	req := runCLI(t, fixtureDate, "request", "-m", "the netem shaper needs the message", "-C", dir)
-	if out := req.stdout + req.stderr; strings.Contains(out, "run archfit check first") || !strings.Contains(out, "pkg_tc -> pkg_util") {
+	if out := req.stdout + req.stderr; strings.Contains(out, "no check result for this tree") || !strings.Contains(out, "pkg_tc -> pkg_util") {
 		t.Errorf("archfit request after the hook: exit %d\n%s", req.code, out)
 	}
 }

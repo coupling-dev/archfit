@@ -1,3 +1,4 @@
+# Archfit 3 only (version 2). For current onboarding, see advisory.archfit.yaml.
 # archfit starter: Go monolith (single deployable, layered packages)
 #
 # Each module declares an owner and a subdomain or volatility.

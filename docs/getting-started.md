@@ -4,7 +4,7 @@ This guide installs archfit, sets up a repository, and shows the daily loop: `ru
 
 There are two ways to set up a repository:
 
-- **Checks on GitHub pull requests:** run `archfit setup` and follow [Try it on your pull request](try-it-on-your-pull-request.md). Setup writes the policy, the workflow and the setup pull request.
+- **Checks on GitHub pull requests:** run `archfit setup` and follow [Try it on your pull request](try-it-on-your-pull-request.md). You do not need `init` first. With an existing policy, review pending setup-file edits before the first run: setup can already commit and push them. In a repository without a policy, the first run only prepares local files. Review them; running setup again publishes the setup branch and opens a pull request (or gives you a link to open it). It does not need `archfit init` first. It takes two runs: the first prepares the files locally and pushes nothing; after you review them, the second pushes the `archfit/setup` branch and opens the pull request.
 - **Local only:** run `archfit init`, as below. It writes the policy and no workflow; you can run `archfit setup` later.
 
 ## Install archfit
@@ -108,7 +108,7 @@ Some rules need an owner: a new dependency between modules (`graph`), or a copy 
 archfit request -m "netem needs the shared retry helper"
 ```
 
-The request takes the errors of the last check, so you write only the reason. Add `--expires 2026-12-10` to ask for an exception until a date. Without the App, `archfit request` prints the request and ends with `next: ask an owner`: show it to an owner. Do not copy the code to get around the rule.
+The CLI reads the local result, not the GitHub check. If you have edited files or committed since the check, repeat the local command that supplied the result (`archfit check` or the original `archfit can` query) before sending the reason. Add `--expires 2026-12-10` to ask for an exception until a date. Without a GitHub remote, `archfit request` prints the request and ends with `next: ask an owner`: show it to an owner. Do not copy the code to get around the rule.
 
 ## For owners: the state of the repository
 

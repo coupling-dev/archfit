@@ -1,3 +1,4 @@
+# Archfit 3 only (version 2). For current onboarding, see advisory.archfit.yaml.
 # archfit starter: TypeScript monorepo (workspace packages, file globs)
 #
 # TypeScript dependency nodes are repo-relative file paths, so module paths and

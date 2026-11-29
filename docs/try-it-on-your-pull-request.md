@@ -11,8 +11,8 @@ In [Pumba](https://github.com/alexei-led/pumba), a change added a dependency and
    ```
 
    On Linux without Homebrew, download the binary for your architecture from the [releases page](https://github.com/coupling-dev/archfit/releases), verify it against `SHA256SUMS`, and put it on your `PATH`.
-2. From the default branch of a checkout with a GitHub `origin`, run `archfit setup`. Read the policy and follow each `next:` line, running `archfit setup` again when asked. Setup writes the workflow and opens a setup pull request, or prints a compare link to open one yourself.
-3. Install the App for the repository from the link printed by setup. If the check does not start, use the printed re-run link.
+2. From the default branch of a checkout with a GitHub `origin`, run `archfit setup`. No `init` is needed first. If there is no policy, this first run prepares local files; nothing is pushed. Review `.archfit.yaml` and the listed agent files. Run setup again to commit the setup files, push `archfit/setup` and open a pull request (or get a compare link). Use `--no-hooks` if the setup branch should not include the repository hooks.
+3. Install the App for the repository from the link printed by setup. An earlier green Actions job does not show that the App received a result after installation. If the App asks for a rerun, use the linked run to re-run the jobs. When the setup check finishes, open the repository setup page to review the proposed policy and workflow. A green job alone is not approval to merge.
 4. Review and merge the setup pull request. Run `archfit setup` again on the default branch:
 
    ```text
@@ -22,7 +22,7 @@ In [Pumba](https://github.com/alexei-led/pumba), a change added a dependency and
    an owner approves the first policy there, then makes the check required
    ```
 
-   An owner approves the first policy on the setup page before anyone can answer a request. When the policy has `gate: required`, setup says `required checks on` and asks you to check that a branch ruleset requires `archfit/gate`: only the ruleset makes a fail block a merge.
+   A repository administrator listed in `owners` approves the first policy with a passkey before an owner can answer a request. When the policy has `gate: required`, setup says `required checks on` and asks you to check that a branch ruleset requires `archfit/gate`: only the ruleset makes a fail block a merge.
 
 No sign-in or passkey is required for initial advisory checks. See the [setup command reference](commands.md#setup) for its states and recovery steps.
 
@@ -32,6 +32,12 @@ No sign-in or passkey is required for initial advisory checks. See the [setup co
 - On a later pull request, a change that follows the policy can pass; a change that breaks a rule reports the problem and its next step. An owner can answer a request for an exception.
 
 Fork pull requests cannot upload the record: GitHub does not grant them the `id-token: write` permission needed by the Action. They are not supported by the required check. See [CI](ci.md) for a local check.
+
+## When a feature needs an owner
+
+On the feature branch, commit and push the change and open its pull request against the default branch. Run `archfit check` locally. If it asks for an owner, use `archfit request -m "<why you need it>"`, or reply to the pull request with `/archfit request <why you need it>`. Use one route, not both.
+
+The owner reviews the affected code and the policy change in the App. A repository administrator listed in `owners` approves the first policy with a passkey. That approval does **not** answer the request. A listed policy owner answers it separately. After the policy update merges, the App re-checks the original pull request. If the request page asks for a new push, update the feature branch and push it. Once the original pull request passes, continue normal review and merge.
 
 ## How to leave
 

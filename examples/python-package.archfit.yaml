@@ -1,3 +1,4 @@
+# Archfit 3 only (version 2). For current onboarding, see advisory.archfit.yaml.
 # archfit starter: Python package (src/ layout, dotted module names)
 #
 # Python dependency nodes are dotted module names (myapp.domain.service), so

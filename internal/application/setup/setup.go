@@ -425,6 +425,7 @@ func Run(ctx context.Context, d Dependencies) Outcome {
 			out.add("the next %s commits the setup files, with %s, on %s and pushes the branch; add --no-hooks to that run to leave out the hook files",
 				Command, strings.Join(hooks, " and "), Branch)
 		}
+		out.add("Local files ready. Nothing pushed yet. Review them before continuing: setup will push %s and open a pull request or give you a link to open it.", Branch)
 	default:
 		publish(ctx, d, s, &out)
 	}

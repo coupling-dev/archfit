@@ -12,7 +12,11 @@ modules:
     paths: [cmd/**, pkg/**]
 ```
 
-A typical one:
+For GitHub onboarding, let `archfit setup` generate this repository’s policy and workflow. Review the owners, module paths, public packages and allowed dependencies before publishing the setup branch. For local-only use, run `archfit init`. Neither path requires copying an example or setting `gate: required`.
+
+See the [advisory example](../examples/advisory.archfit.yaml): `httpapi` can use `template` but not `billing`. An owner who answers **Allow** for `httpapi → billing` adds `billing` to `httpapi.depends_on`. The author does not edit the policy in the feature branch. A dated exception is a different answer, not a permanent dependency.
+
+A policy configured for required checks:
 
 ```yaml
 version: 1
@@ -181,7 +185,7 @@ The policy version is separate from the Archfit release version.
 
 ## Version 2 (Archfit 3)
 
-A version 2 file is the Archfit 3 format. No command reads it: each rejects it with an error that says to remove the file and run `archfit init` for a fresh version 1 policy. The full reference is the [Configuration page of v3.4.0](https://github.com/coupling-dev/archfit/blob/2692cd6b8aab23e559d0aa76712a192d69b4229f/docs/configuration.md). The starter configurations in [`examples/`](../examples) are version 2 files.
+A version 2 file is the Archfit 3 format. No command reads it: each rejects it with an error that says to remove the file and run `archfit init` for a fresh version 1 policy. The full reference is the [Configuration page of v3.4.0](https://github.com/coupling-dev/archfit/blob/2692cd6b8aab23e559d0aa76712a192d69b4229f/docs/configuration.md). The five language and architecture examples marked **Archfit 3 only** use that older schema. For a current example, see [advisory.archfit.yaml](../examples/advisory.archfit.yaml).
 
 ## Version 1 from Archfit 1.x
 
@@ -189,11 +193,11 @@ Archfit 1.x and older wrote `version: 1` with another schema. `check` rejects su
 
 ### AI provider
 
-No command uses a model. `archfit init` drops these settings during conversion. See [v3.4.0](https://github.com/coupling-dev/archfit/blob/2692cd6b8aab23e559d0aa76712a192d69b4229f/docs/configuration.md#ai-provider).
+No command uses a model. Do not copy legacy `ai` settings into a new version 1 policy. See [v3.4.0](https://github.com/coupling-dev/archfit/blob/2692cd6b8aab23e559d0aa76712a192d69b4229f/docs/configuration.md#ai-provider).
 
 ### Labels and draft files
 
-Analysis ignores `.archfit-labels.yaml` and the value draft files at every policy version. Volatility and subdomain come from the policy. `archfit init` reads and removes the old labels file during conversion; it leaves unapproved value drafts untouched. See [v3.4.0](https://github.com/coupling-dev/archfit/blob/2692cd6b8aab23e559d0aa76712a192d69b4229f/docs/configuration.md#labels-and-draft-files).
+Analysis ignores `.archfit-labels.yaml` and the value draft files at every policy version. Volatility and subdomain come from the policy. Do not rely on these legacy files for onboarding; review the module settings in the new policy. See [v3.4.0](https://github.com/coupling-dev/archfit/blob/2692cd6b8aab23e559d0aa76712a192d69b4229f/docs/configuration.md#labels-and-draft-files).
 
 ### Module review
 

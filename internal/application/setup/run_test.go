@@ -472,6 +472,9 @@ func TestSetupSaysWhatItCommits(t *testing.T) {
 			if !strings.Contains(first, tc.firstRun) {
 				t.Errorf("missing %q in:\n%s", tc.firstRun, first)
 			}
+			if !strings.Contains(first, "Local files ready. Nothing pushed yet.") || !strings.Contains(first, "push archfit/setup") {
+				t.Errorf("first run does not explain the checkpoint:\n%s", first)
+			}
 			second := strings.Join(Run(t.Context(), deps).Lines, "\n")
 			check, says, done := strings.Index(second, "check: fail against origin/main"), strings.Index(second, tc.committed), strings.Index(second, "committed as Setup Author <author@example.invalid>")
 			if check < 0 || says < check || done < says {
