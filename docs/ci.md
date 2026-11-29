@@ -1,225 +1,35 @@
 # CI
 
-With a version 1 policy, run `archfit check` as shown in
-[Run the check without the Action](#run-the-check-without-the-action). It
-returns `0` for `pass`, `1` for `fail`, and `2` for `unknown`, wrong usage, or
-a tool error.
-
-The Go coverage example describes version 2 (Archfit 3). Use the current text-record gate below for a version 1 policy.
+For a first GitHub pull request, use the [setup walkthrough](try-it-on-your-pull-request.md).
+For workflow YAML, permissions, supported events, uploads, and engine image pins, see the [Archfit Action workflow reference](https://github.com/coupling-dev/archfit-action#workflow).
 
 ## The workflow `archfit setup` writes
 
-Run [`archfit setup`](commands.md#setup) to write this workflow. Setup substitutes your default branch for
-`main` and the commit SHA of the Action tag that matches the installed Archfit release.
-For an annotated tag, it uses the commit the tag points to. Development builds cannot pin an Action release.
-A candidate build, made for testing before a release, pins an Action commit and marks it `# candidate` instead of a tag.
-A candidate build can also name another App, such as a staging App, in its install link. `archfit setup` and `archfit status` then read the `archfit/gate` check of that App only. A build whose install link names no App reads no check.
-Setup does not replace an existing workflow. The Action checks out the repository itself.
-
-```yaml
-name: archfit
-on:
-  pull_request:
-  push:
-    branches: ['main']
-  merge_group:
-    types: [checks_requested]
-
-permissions:
-  contents: read
-  id-token: write
-
-jobs:
-  archfit:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: coupling-dev/archfit-action@<commit-sha> # v0.10.0
-        with:
-          endpoint: https://app.coupling.dev
-```
+Setup writes `.github/workflows/archfit.yaml` when the workflow is missing.
+It uses the default branch and pins the Action by commit.
+A release build resolves the matching Action tag. A candidate build can supply a commit and a different App endpoint.
+See the [setup command](commands.md#setup) for states and recovery.
 
 ## Run the check without the Action
 
-A pull request is checked against its target branch. `actions/checkout` fetches
-one commit and creates no `origin/HEAD`, so give the check the history and the
-target branch:
-
-```yaml
-- uses: actions/checkout@v4
-  with:
-    fetch-depth: 0
-- name: archfit check
-  run: archfit check --base "origin/${{ github.base_ref }}"
-```
-
-- `fetch-depth: 0` fetches the merge base. Without it the status is `unknown`,
-  and the record says to fetch the history.
-- `--base origin/<target branch>` names the target branch. Without it, and
-  without `origin/HEAD`, the status is `unknown`, and the record says to pass
-  `--base`. On a push to the default branch, use
-  `--base "origin/${{ github.event.repository.default_branch }}"`: the change
-  is then the last commit.
-- Exit `2` (`unknown`) is not a pass. Fail the job on any exit code except `0`.
-- With `--format sarif`, the output is a SARIF 2.1.0 log for code scanning
-  (see [results](results.md)).
-
-Without a workflow that uses the Archfit Action, every result ends with
-`policy: not protected`. The check compares `.archfit.yaml` with the policy of
-the target branch, but only the Action and a required check on the protected
-branch make that comparison a boundary.
-
-## Make the check required
-
-After the first approval in the App, an owner can make `archfit/gate` required
-on the default branch. The branch ruleset accepts only the Archfit App's check.
-
-In GitHub, open repository Settings → Rules → Rulesets → New ruleset → Import
-a ruleset, then choose [archfit-gate.json](https://raw.githubusercontent.com/coupling-dev/archfit/main/docs/rulesets/archfit-gate.json).
-
-Or, as a repository administrator, download the file and run:
+Install the CLI and the [tools for the repository languages](languages.md#analyzer-tools) on the runner.
+Fetch the target branch and enough history to find the merge base.
+In a pull request job, set `TARGET_BRANCH` from the event's base branch.
+Run this in the checkout:
 
 ```sh
-gh api -X POST repos/OWNER/REPO/rulesets --input archfit-gate.json
+archfit check --base "origin/$TARGET_BRANCH"
 ```
 
-## Go coverage workflow
+Fail the job on any exit code other than `0`. Exit `1` means the check failed.
+Exit `2` means the result is unknown, the command is invalid, or a tool failed.
+For machine-readable results, see [JSON and SARIF](results.md).
 
-[The complete GitHub Actions example](../examples/ci-go.yaml) covers one Go
-module. It installs Archfit v0.9.0, runs the repository's Go tests with
-coverage, writes a freshness sidecar, then runs the gate. It does not run
-repository tests through Archfit.
+A standalone job can report a local verdict. For a required GitHub check, configure the App and the branch ruleset.
+See the [App owner guide](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md) and the [ruleset template](rulesets/archfit-gate.json).
 
-The example assumes one declared Archfit module, named `app`, spanning that Go module.
-Keep existing architecture boundaries when adapting it. Do not flatten the module map to fit this example.
+## Run the engine on untrusted code
 
-Before using it, configure the matching module name and coverage artifact in
-`.archfit.yaml`:
-
-```yaml
-modules:
-  app:
-    paths: ["**"]
-coverage:
-  enabled: true
-  gate: warn
-  sources:
-    - path: coverage.out
-      format: go-coverprofile
-```
-
-Change `ARCHFIT_COVERAGE_MODULE` in the workflow if the declared module has a
-different name. Keep the test scope and module paths aligned. This example
-attests one module only. It does not represent other modules in a monorepo.
-For multiple Go modules, make one coverage artifact and module entry per module
-or use a workflow that explicitly combines their source evidence.
-
-The sidecar lists covered files and hashes their current bytes. The example
-fails if a profile path cannot map to a file inside the checkout. `source_ref`
-records the commit. Archfit checks file hashes for freshness. The sidecar is
-unsigned and does not prove who produced the report.
-
-The example installs only Archfit and the Go SDK. Add each optional analyzer
-tool required by your `.archfit.yaml`, or disable that analyzer.
-Exit `2` is `unknown`, wrong usage, or a tool error; it is never a pass.
-
-## Adopt the gate
-
-Run the same text-record gate for workers and CI. Only exit `0` (`pass`) passes. Exit `1` is `fail`; exit `2` is `unknown`, wrong usage, or a tool error. Follow each `next:` line to fix the code or restore evidence; never allow exit `2` as a successful check.
-
-```yaml
-- name: Architecture check
-  run: archfit check
-```
-
-For a pull request, pass `--base "origin/${{ github.base_ref }}"` after fetching the target history, as in [the standalone check](#run-the-check-without-the-action). No JSON parser or format flag is needed.
-
-## Pull request checks
-
-`check` compares the change with the remote default branch (`origin/HEAD`) unless you pass `--base`. Fetch the full history so Archfit can find the merge base. A shallow clone without that history gives `unknown` and exit code `2`.
-
-```yaml
-- uses: actions/checkout@v7
-  with:
-    fetch-depth: 0
-
-- name: Architecture check
-  run: archfit check --base "origin/${{ github.base_ref }}"
-```
-
-The example names the pull request target with `--base`; this flag takes a Git ref. `--base <sha>` can select a fixed commit when needed. See [agent workflows](agents.md) for scope handling.
-
-## Concurrency
-
-Run one archfit job per pull request. Give the workflow a concurrency group
-that keys on the PR number:
-
-```yaml
-concurrency:
-  group: archfit-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-```
-
-A new push to a pull request cancels the older run. A push on the same ref
-does not cancel another run, so it cannot drop that run's upload.
-
-## Cache
-
-The fact cache lives under `.archfit-cache/facts`. Restoring it in CI is not
-supported in this release. Do not add a cache step for it.
-
-## Re-check when the target moves
-
-The App can ask for a fresh run when the target branch moves and the change
-overlaps the new commits. The setting is `integration.recheck: overlap` in
-`.archfit-app.yaml`. The App owns that file and that setting. Configure it
-there, not in the workflow.
-
-## Upload SARIF
-
-Upload SARIF so GitHub Code Scanning can show findings on changed lines:
-
-```yaml
-permissions:
-  contents: read
-  security-events: write
-```
-
-```yaml
-- name: Generate Archfit SARIF
-  if: always()
-  run: archfit check --format sarif > archfit.sarif
-
-- name: Upload Archfit SARIF
-  if: always()
-  uses: github/codeql-action/upload-sarif@v4
-  with:
-    sarif_file: archfit.sarif
-```
-
-Both steps run after a failed gate. The upload step needs the SARIF file, so
-check that the generation step ran before the job was cancelled.
-SARIF output does not turn a failed check into a pass: `check` exits `1` for `fail` and `2` for `unknown`, even when it writes SARIF. Exit `2` is never a pass. Use the separate check step to enforce policy.
-
-## Compare the change
-
-Archfit 4 reads the merge base and the head in one run. It counts errors under
-one policy and applies its exceptions. A higher count is an error added by
-the change. See [results](results.md) for the verdict.
-
-There is no stored reference to capture or re-anchor. CI must fetch the target
-history instead. Missing comparison evidence gives `unknown`, not `pass`.
-
-## Complete engine image and App adoption
-
-The v0.9.0 image bundles the Go, TypeScript/JavaScript, Python, Rust, and .NET producers and their runtime tools. It does not
-enable all optional analysis for every project. Use the [locked tool environment](languages.md#install-analyzers)
-and preserve target-specific limitations rather than treating missing evidence as zero.
-
-The App runs the engine through the pinned composite Action, not inside the App service image.
-Publishing an engine does not update installed workflows. Adopt the new Action commit, exact engine
-version and per-platform digest in a reviewed workflow change after App consumer approval. Required
-rules without usable evidence must remain `action_required` in App feedback.
-
-The analyzer container gets no runner secrets and creates its upload token only after analysis.
-It is not network-isolated by default. Target dependencies and optional build/indexing code can
-use network access; do not forward private package credentials to repair incomplete evidence.
+Target dependencies can access the network. Optional build tools can execute code from the checkout.
+Keep runner secrets and private package credentials outside the analyzer container.
+See the [evidence limits](evidence.md) before using a result to enforce policy.
