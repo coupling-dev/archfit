@@ -104,7 +104,7 @@ func TestSetupBodyDoesNotRewriteIdenticalContents(t *testing.T) {
 	}
 }
 
-func TestSetupIgnoresUncommittedAlternateWorkflow(t *testing.T) {
+func TestSetupRejectsCommittedAlternateWorkflow(t *testing.T) {
 	files := fixtureFiles()
 	delete(files, ".github/workflows/archfit.yml")
 	dir := fixtureRepo(t, files, nil)
@@ -117,8 +117,8 @@ func TestSetupIgnoresUncommittedAlternateWorkflow(t *testing.T) {
 	gitFixture(t, dir, "add", ".github/workflows/custom.yml")
 	gitRun(t, dir, "commit", "-m", "workflow", "--no-gpg-sign")
 	found, err = f.Workflow()
-	if err != nil || !found {
-		t.Fatalf("committed alternate workflow: found %v, error %v", found, err)
+	if found || err == nil || !strings.Contains(err.Error(), ".github/workflows/custom.yml") || !strings.Contains(err.Error(), fixtureSetupWorkflow) {
+		t.Fatalf("want an error naming both workflow paths, got found %v, error %v", found, err)
 	}
 }
 
