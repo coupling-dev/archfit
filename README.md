@@ -10,7 +10,7 @@ archfit checks each change against the architecture policy of your repository, `
 
 ![The archfit loop: a change fails the check, the author asks, the owner answers with one policy line, the check passes, and the next change does not ask](docs/assets/hero-loop.svg)
 
-A real run in [pumba](https://github.com/alexei-led/pumba): [#414](https://github.com/alexei-led/pumba/pull/414) adds the dependency and fails the check, [#415](https://github.com/alexei-led/pumba/issues/415) is the request, and [#418](https://github.com/alexei-led/pumba/pull/418) is the owner's answer, one line in `.archfit.yaml`. The owner answers in the Archfit App. Without the App, `archfit request` prints the request for you to show an owner.
+A real run in [pumba](https://github.com/alexei-led/pumba): [#414](https://github.com/alexei-led/pumba/pull/414) adds the dependency and fails the check, [#415](https://github.com/alexei-led/pumba/issues/415) is the request, and [#418](https://github.com/alexei-led/pumba/pull/418) is the owner's answer, one line in `.archfit.yaml`. The owner answers in the Archfit App. Without a GitHub remote, `archfit request` prints the request for you to show an owner.
 
 ## What the check says
 
@@ -33,15 +33,12 @@ Each error says where, which rule, and what is wrong; then why, and the next ste
 
 ## Start
 
-```sh
-brew install coupling-dev/tap/archfit
-archfit init     # write .archfit.yaml from the code; today's errors become exceptions
-archfit check    # the change: pass, fail, or unknown
-```
+Install the CLI with `brew install coupling-dev/tap/archfit`, then choose one path:
 
-This is the local-only path. For checks on GitHub pull requests, run `archfit setup` instead: it writes the policy and the workflow and opens the setup pull request. See [Try it on your pull request](docs/try-it-on-your-pull-request.md).
+- **GitHub pull request checks:** run `archfit setup` on the default branch. No separate `init` is needed. With no policy, the first run prepares files locally; review them before running setup again to publish the setup branch. [Try it on your pull request](docs/try-it-on-your-pull-request.md).
+- **Local checks only:** run `archfit init`, review `.archfit.yaml`, then run `archfit check`. This does not create a GitHub workflow.
 
-Read the policy `init` writes, then open a pull request with it. [Getting started](docs/getting-started.md) has the other ways to install (`go install` needs Go 1.27 or newer), the tools each language needs, the agent hooks, and CI.
+[Getting started](docs/getting-started.md) covers other install methods, language tools, and optional agent hooks.
 
 ## What archfit is and is not
 

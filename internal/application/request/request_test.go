@@ -100,7 +100,7 @@ func TestAskRefuses(t *testing.T) {
 		{name: "a stored document with no output", store: stored(empty), want: request.ErrNoLastResult},
 		{name: "another head", store: stored(checked(t, "graph")), now: request.Checkout{Head: "other", Tree: treeAtCheck}, want: request.ErrNoLastResult},
 		{name: "a file edited after the check", store: stored(checked(t, "graph")), now: request.Checkout{Head: exampleHead, Tree: "edited"}, want: request.ErrNoLastResult},
-		{name: "a stored output without a tree", store: stored(withTree(checked(t, "graph"), "")), now: request.Checkout{Head: exampleHead}, want: request.ErrNoLastResult},
+		{name: "a stored output without a tree", store: stored(withTree(checked(t, "graph"), "")), now: request.Checkout{Head: exampleHead, Tree: treeAtCheck}, want: request.ErrNoLastResult, wantErr: "no check result for this tree: run archfit check for a change, or repeat archfit can for a dependency. Then retry the request. The CLI reads the local result, not the GitHub check."},
 		{name: "a pass", store: stored(checked(t, "pass")), want: request.ErrNothingToAsk, wantErr: "nothing to ask: archfit: pass"},
 		{name: "a deny error says fix the code", store: stored(checked(t, "deny")), want: request.ErrNothingToAsk},
 		{name: "an expired exception waits for its request", store: stored(checked(t, "expired_exception")), want: request.ErrNothingToAsk},

@@ -1,6 +1,12 @@
 # Troubleshooting
 
-Start with `archfit doctor` for tool and hook status, then follow the failed command's `next:` line.
+Start with `archfit doctor` for tool and hook status. Read the failed command's `next:` line.
+
+## The CLI has no current local result for a request
+
+After an edit or commit, repeat the command that supplied the result. Use `archfit check` for a code change. Repeat the original `archfit can` query for a proposed dependency. Then retry the request. A GitHub check does not replace the local result.
+
+If the CLI reports `outcome unknown`, the request might already be on GitHub. Inspect the pull request or issue before you send another request.
 
 ## Unexpected exit status
 

@@ -129,7 +129,7 @@ The notes of the policy are listed as "not checked". Dates show the days left, s
 
 ### `request`
 
-`archfit request -m "<why>" [--expires DATE] [flags]` asks an owner to change the policy. It takes the errors of the last `archfit check`, or the dependency of the last `archfit can` answer, from `.archfit-cache/last.json`, so you write only the reason. The output is used only while `HEAD` and the working tree are the ones it was produced on: after an edit, run `archfit check` again.
+`archfit request -m "<why>" [--expires DATE] [flags]` asks an owner to change the policy. It takes the errors of the last `archfit check`, or the dependency of the last `archfit can` answer, from `.archfit-cache/last.json`, so you write only the reason. The output is used only while `HEAD` and the working tree are the ones it was produced on: after an edit **or a commit**, repeat the command that supplied the result, then retry the request. A completed GitHub check does not replace the local result.
 
 Only an error whose `next` is `archfit request` joins the request: an error of a rule an owner may allow, or a use past the surface. An error that says `fix the code`, or `wait for an owner: #n`, does not.
 
@@ -176,7 +176,7 @@ next: ask an owner     (open a pull request first if there is none)
 | `--expires <date>`      | Ask for an exception until this day, `YYYY-MM-DD`: a date after today and after the `check`, at most 365 days ahead. Without it the request asks for a permanent change.                                                      |
 | `-C, --directory <dir>` | Run in `<dir>` instead of the current directory.                                                                                                                                                                              |
 
-`archfit request` exits `2` with the reason on stderr when there is no `check` or `can` output for this tree (`run archfit check first`), when the output is `pass` or has nothing an owner may allow (`nothing to ask`), when it is `unknown`, or when `-m` or `--expires` is wrong.
+`archfit request` exits `2` with the reason on stderr when there is no `check` or `can` output for this tree (the CLI needs a current local result, not the GitHub check), when the output is `pass` or has nothing an owner may allow (`nothing to ask`), when it is `unknown`, or when `-m` or `--expires` is wrong.
 
 ### `init`
 
@@ -223,7 +223,7 @@ The list identifies exceptions, modules with no public part declared, and module
 ### `setup`
 
 Run `archfit setup` from the default branch of a checkout with a GitHub `origin`.
-Run `archfit setup` again when the output asks you to continue.
+No separate `init` is needed. With no policy, the first run prepares local files without pushing. Review them before the second run: it commits the setup files, pushes a branch and opens a pull request (or prints the compare link). A checkout that already has a policy starts from its current state.
 After setup creates `archfit/setup`, continue on that branch until the setup pull request is merged.
 Use `--no-hooks` to skip Claude Code and Codex hooks, or `-C DIR` to select a checkout.
 
@@ -245,7 +245,7 @@ Setup asks GitHub for no labels, so it takes the pull request number from the co
 Before a commit, setup runs the check against the remote default branch. A `fail` does not stop setup.
 An `unknown` stops setup before the commit and shows the check's next step.
 Then setup prints the files it commits on `archfit/setup` and says that it pushes the branch. It does not ask first.
-The first run, which writes the policy, also says that the next run commits the Claude Code and Codex hook files.
+The first run, which writes the policy, pushes nothing: it ends with `local files ready. Nothing pushed yet` and says that the next run commits the Claude Code and Codex hook files, pushes `archfit/setup` and opens the setup pull request. Setup needs no `archfit init` first; `--no-hooks` on the second run leaves out the hook files.
 To leave them out, run that next `archfit setup` with `--no-hooks`: once they are committed on `archfit/setup`, `--no-hooks` stops until you delete the branch.
 Setup commits only changed setup paths, but includes any existing edits in those paths.
 Review the pull request before merging.

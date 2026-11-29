@@ -38,7 +38,7 @@ Ask an owner. Write only the reason:
 archfit request -m "<why you need it>"
 ```
 
-`request` takes the errors of the last `check`. Then wait, or do other work.
+`request` reads the local result, not the check on GitHub. If you committed or edited files after checking, repeat the same `archfit check` or `archfit can` command before you retry the request. Once the request is open, wait for the owner or do other work.
 Do not copy code to get around a rule. A copy is an error of the `duplication`
 rule.
 
@@ -163,7 +163,8 @@ do not. Each row links to the page that holds the detail.
 
 | Owner work | Command or page |
 | --- | --- |
-| Set up a repository | `archfit init`. See [getting started](getting-started.md). |
+| Start checks on GitHub pull requests | `archfit setup`. Without a policy, review the files between the two runs. With an existing policy, review pending setup-file edits before the first run. |
+| Prepare a policy locally, without a workflow | `archfit init`. See [getting started](getting-started.md). |
 | Read the policy as a worker sees it | `archfit rules`. See [commands](commands.md). |
 | Preview a policy change | `archfit check --policy <candidate>`. See [commands](commands.md#check). |
 | See the state of the repository | `archfit report`. See [commands](commands.md#report). |

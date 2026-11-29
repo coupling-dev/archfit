@@ -24,7 +24,7 @@ const (
 	ruleGraph       = "graph"
 	ruleDuplication = "duplication"
 	flagExpires     = "--expires"
-	checkFirst      = "run archfit check first"
+	checkFirst      = "no check result for this tree: run archfit check for a change, or repeat archfit can for a dependency."
 	moduleTC        = "pkg_tc"
 )
 
@@ -82,7 +82,9 @@ func TestRequestRefusesFromTheCLI(t *testing.T) {
 		{name: "no check output", head: map[string]string{tcNetem: tcImportsUtil},
 			request: []string{"-m", whyGraph}, want: checkFirst},
 		{name: "an edit after the check", head: map[string]string{tcNetem: tcImportsUtil}, first: []string{cmdCheck}, edit: true,
-			request: []string{"-m", whyGraph}, want: checkFirst},
+			request: []string{"-m", whyGraph}, want: "the checkout changed. run archfit check again"},
+		{name: "an edit after can", first: []string{cmdCan, pkgTC, pkgUtil}, edit: true,
+			request: []string{"-m", whyGraph}, want: "the checkout changed. repeat the same archfit can command"},
 		{name: "a check by another engine", head: map[string]string{tcNetem: tcImportsUtil}, first: []string{cmdCheck}, older: true,
 			request: []string{"-m", whyGraph}, want: checkFirst},
 		{name: "a pass", head: map[string]string{runtimeGo: fixtureFiles()[runtimeGo] + "\n// Done.\n"}, first: []string{cmdCheck},

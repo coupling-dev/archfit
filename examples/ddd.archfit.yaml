@@ -1,3 +1,4 @@
+# Archfit 3 only (version 2). For current onboarding, see advisory.archfit.yaml.
 # archfit starter: DDD bounded contexts (subdomain-driven volatility)
 #
 # In Balanced Coupling terms, the subdomain sets volatility: Core -> high,
@@ -8,7 +9,6 @@
 # context boundary -> a flag). Every context declares its contract package as
 # public and the rest of its tree as internal, so public_api_only blocks an
 # import that bypasses the contract.
-# For Archfit 3 only. Run `archfit init` to convert a repository to version 1.
 version: 2
 coupling:
   min_severity: medium
