@@ -113,9 +113,8 @@ The same use past the surface of a module with V=3 has balance 8, with band
 
 ## The `coupling` rule
 
-Archfit 4 adds a built-in `coupling` rule to the check of policy version 1. It
-is not released yet. The rule judges a dependency a change adds: new knowledge
-across a module boundary needs a balance of at least 7. The balance uses the
+The built-in `coupling` rule checks new dependencies across module boundaries.
+The default minimum balance is 7. The balance uses the
 formula above at D=9. The record names its inputs: the strength, then the
 target module and its declared volatility, as in
 `balance: 7/10 (min 7): model, architecture-policy is high`.
@@ -179,7 +178,7 @@ the balance score. Owner and deploy labels do not change D=9 or make a seam
 qualify by themselves.
 
 The seam ledger, `coupling_balance`, and `unbalanced_edge` are report measurements.
-They have no stored-reference gate or metric ratchet. The Archfit 4 check applies
+They have no stored-reference gate or metric ratchet. The check applies
 the `coupling` rule to errors added by the change, independently of these report
 measurements. See [metrics](metrics.md#deltas-and-gates) and [rules](rules.md).
 

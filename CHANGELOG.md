@@ -1,6 +1,6 @@
 # Changelog
 
-History before 0.9.0 is in [docs/archived/CHANGELOG-v0-v5.md](docs/archived/CHANGELOG-v0-v5.md).
+History before 0.9.0 is in [docs/archived/CHANGELOG-v0-v5.md](https://github.com/coupling-dev/archfit/blob/c682036fcd12c16387dba075dcdb2ebd99f46edb/docs/archived/CHANGELOG-v0-v5.md).
 
 ## Unreleased
 

@@ -12,7 +12,7 @@ modules:
     paths: [cmd/**, pkg/**]
 ```
 
-For GitHub onboarding, let `archfit setup` generate this repository’s policy and workflow. Review the owners, module paths, public packages and allowed dependencies before publishing the setup branch. For local-only use, run `archfit init`. Neither path requires copying an example or setting `gate: required`.
+For GitHub checks, use the [first pull request walkthrough](try-it-on-your-pull-request.md). For local use, run `archfit init`.
 
 See the [advisory example](../examples/advisory.archfit.yaml): `httpapi` can use `template` but not `billing`. An owner who answers **Allow** for `httpapi → billing` adds `billing` to `httpapi.depends_on`. The author does not edit the policy in the feature branch. A dated exception is a different answer, not a permanent dependency.
 
@@ -62,7 +62,7 @@ An author needs four ideas for a first policy: module, `depends_on`, `public`, a
 | --- | --- | --- | --- |
 | `version` | `1` | Required. | The policy schema version. |
 | `owners` | list of GitHub logins | Required, at least one. | The people who write the policy and answer requests. |
-| `gate` | `advisory` or `required` | `advisory`: the check reports and does not block. | Whether the check blocks a pull request. |
+| `gate` | `advisory` or `required` | `advisory`: the check reports and does not block. | Check mode. To block merges, also require the App check in a branch ruleset. |
 | `layers` | list of names | No layer rule. | The layers, inner first. |
 | `modules` | map | Required, at least one. | The modules, by name. See [Layers and modules](#layers-and-modules). |
 | `builtin` | object | The default mode of each built-in rule. | The modes of the built-in rules and `min_balance`. See [Rules](rules.md#built-in-rules). |
@@ -154,7 +154,7 @@ A policy that fails a check gives the status `unknown`, and the record names the
 ## Schema and editor support
 
 The repository ships [`archfit.schema.json`](../archfit.schema.json), generated from the policy types and their comments.
-It describes policy version 1, which Archfit 4 reads.
+It describes policy version 1, which the CLI reads.
 Archfit 3 reads `version: 2` files, which this schema rejects.
 An Archfit 3 repository pins the schema from tag `v3.4.0`:
 `https://raw.githubusercontent.com/coupling-dev/archfit/2692cd6b8aab23e559d0aa76712a192d69b4229f/archfit.schema.json`.
@@ -185,7 +185,7 @@ The policy version is separate from the Archfit release version.
 
 ## Version 2 (Archfit 3)
 
-A version 2 file is the Archfit 3 format. No command reads it: each rejects it with an error that says to remove the file and run `archfit init` for a fresh version 1 policy. The full reference is the [Configuration page of v3.4.0](https://github.com/coupling-dev/archfit/blob/2692cd6b8aab23e559d0aa76712a192d69b4229f/docs/configuration.md). The five language and architecture examples marked **Archfit 3 only** use that older schema. For a current example, see [advisory.archfit.yaml](../examples/advisory.archfit.yaml).
+A version 2 file is the Archfit 3 format. No command reads it: each rejects it with an error that says to remove the file and run `archfit init` for a fresh version 1 policy. The full reference is the [Configuration page of v3.4.0](https://github.com/coupling-dev/archfit/blob/2692cd6b8aab23e559d0aa76712a192d69b4229f/docs/configuration.md). For a current example, see [advisory.archfit.yaml](../examples/advisory.archfit.yaml).
 
 ## Version 1 from Archfit 1.x
 

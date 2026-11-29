@@ -1,6 +1,6 @@
 # Commands
 
-Archfit has nine public commands. Run `archfit <command> --help` for their flags. Bare `archfit` prints a usage error; it runs no check or report.
+This reference describes the CLI in this checkout. The v0.9.0 release does not include `setup`, `status`, or `replay`. Run `archfit <command> --help` for their flags. Bare `archfit` prints a usage error; it runs no check or report.
 
 ## Policy version
 
@@ -13,6 +13,7 @@ Archfit has nine public commands. Run `archfit <command> --help` for their flags
 | Check a change: pass, fail, or unknown | `archfit check` |
 | Ask whether a dependency or library may be used | `archfit can <from> <to>` |
 | Show the rules that apply | `archfit rules [PATH... \| RULE] [--graph]` |
+| Show the local result and available pull request status | [`archfit status`](#archfit-status) |
 | Ask an owner to change the policy | `archfit request -m "<why>" [--expires DATE]` |
 | Set up advisory checks on GitHub | `archfit setup` |
 | Write the first policy and agent instructions locally | `archfit init` |
@@ -235,7 +236,7 @@ Use `--no-hooks` to skip Claude Code and Codex hooks, or `-C DIR` to select a ch
 | Pull request not opened | Prints a compare link and saves the body to `.archfit-cache/setup-pull-request.md`. The state says why: `gh is not signed in`, or `could not reach GitHub` with its cause. | Open the pull request on GitHub with the saved body. |
 | Pull request open, no App check | Prints the App install link. Setup does not re-run the workflow. | Install the App. Use the printed re-run link if the check does not start. |
 | App check present | Prints the status of `archfit/gate`. | Review and merge the setup pull request. |
-| Advisory checks on | The default branch has the policy and an Archfit workflow. | Open the setup page: an owner approves the first policy there, then makes the check required. |
+| Advisory checks on | The default branch has the policy and an Archfit workflow. | Keep advisory checks, or open the App to approve the first policy. Required mode is optional. |
 | Required checks on | The same, and the policy has `gate: required`. | Check that a branch ruleset requires `archfit/gate`: without it, a fail does not block a merge. |
 
 After writing a new policy, setup shows how it would judge up to 30 recent first-parent changes. It also includes the counts in the first setup pull request body. Replay uses the local remote-tracking default branch, does not fetch pull request labels or start CI, and stops after 60 seconds. If the local ref is unavailable, run `archfit replay` later.
@@ -353,7 +354,7 @@ The tools come in two tables:
 
 A Go repository needs only `git`. Each row shows the tool, its status (`ok`, `missing`, or `invalid`), the languages that use it, and its path or install hint. For .NET, doctor prints the SDK and helper versions that the current directory's `global.json` selects, and fails when that pin cannot be satisfied.
 
-After the tools and the LLM settings, doctor shows the hooks. For each harness (Claude Code, Codex, git), it shows whether the harness is here and whether each archfit hook runs: `active`, or `inactive` with the reason. Reasons are: not installed; for Claude Code, `disableAllHooks` in `.claude/settings.json` or `.claude/settings.local.json`; for Codex, not trusted yet. Codex keeps hook trust in `~/.codex/config.toml` (`CODEX_HOME`). doctor cannot recompute the trusted hash, so a trusted Codex hook is `active (hash not verified)`. When git ignores the settings file of a harness it found, doctor warns: other checkouts and worktrees do not get its hooks. A tracked settings file reaches every clone, so it gets no warning. Then doctor shows the target branch, the scope of the check, and whether a policy file differs from the target.
+After the tools, doctor shows the hooks. For each harness (Claude Code, Codex, git), it shows whether the harness is here and whether each archfit hook runs: `active`, or `inactive` with the reason. Reasons are: not installed; for Claude Code, `disableAllHooks` in `.claude/settings.json` or `.claude/settings.local.json`; for Codex, not trusted yet. Codex keeps hook trust in `~/.codex/config.toml` (`CODEX_HOME`). doctor cannot recompute the trusted hash, so a trusted Codex hook is `active (hash not verified)`. When git ignores the settings file of a harness it found, doctor warns: other checkouts and worktrees do not get its hooks. A tracked settings file reaches every clone, so it gets no warning. Then doctor shows the target branch, the scope of the check, and whether a policy file differs from the target.
 
 `doctor --fix` writes the hooks of each harness it finds, at the root of the repository:
 

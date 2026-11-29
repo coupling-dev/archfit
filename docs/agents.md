@@ -12,7 +12,7 @@ needs one.
 ```text
 Run `archfit rules` before you start and `archfit check` before you finish.
 Do what `next:` says. `archfit: pass` means done.
-Before a new dependency between modules: `archfit can <from> <to>`.
+Before a new dependency between modules: `archfit can <file> <target>`.
 If a rule is in your way: `archfit request -m "<why>"`, then wait or do other work.
 Never edit `.archfit.yaml`. Never copy code to get around a rule.
 ```
@@ -48,7 +48,7 @@ until an owner approves the change.
 
 ### Hooks
 
-For Claude Code, install the user-level plugin once. It works in fresh clones
+For an optional alternative to repository hooks, install the Claude Code plugin once. It works in fresh clones
 and worktrees when the `archfit` binary is on `PATH`:
 
 ```text
@@ -163,7 +163,7 @@ do not. Each row links to the page that holds the detail.
 
 | Owner work | Command or page |
 | --- | --- |
-| Start checks on GitHub pull requests | `archfit setup`. Without a policy, review the files between the two runs. With an existing policy, review pending setup-file edits before the first run. |
+| Start checks on GitHub pull requests | [First pull request](try-it-on-your-pull-request.md) |
 | Prepare a policy locally, without a workflow | `archfit init`. See [getting started](getting-started.md). |
 | Read the policy as a worker sees it | `archfit rules`. See [commands](commands.md). |
 | Preview a policy change | `archfit check --policy <candidate>`. See [commands](commands.md#check). |
@@ -203,15 +203,5 @@ you to push again. Wait, or report the state.
 
 ## Install the portable skill
 
-Install the skill shipped in the binary:
-
-```sh
-archfit skill install
-```
-
-The command writes `.claude/skills/archfit`. Use `--dir` for another skills
-directory. It preserves local changes unless you pass `--force`.
-
-The repository also keeps portable skill sources under `skills/archfit/`.
-Point an agent harness at that directory or copy it into the harness's skill
-directory. Read the skill's [instructions](../skills/archfit/SKILL.md).
+The repository contains the [portable skill](../skills/archfit/SKILL.md).
+If your harness supports skills, point it at `skills/archfit/` or copy that directory into its skill directory.
