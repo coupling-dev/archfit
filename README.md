@@ -1,43 +1,47 @@
 # Archfit
 
-Tests can pass while a change adds a forbidden dependency, a cycle, or a copy of code from another module.
-Archfit checks the change against the repository policy in `.archfit.yaml`.
-If an owner allows a dependency in the policy, the next change can use it.
+**Find architecture violations before review.**
 
-**[Start here](docs/getting-started.md)** to try Archfit on a pull request, run it locally, or use it with a coding agent.
+Tests can pass when a change adds a forbidden dependency or a cycle.
+Archfit checks your change against the repository policy in `.archfit.yaml`.
+It shows the affected code, the rule, and what to do next.
 
-![A change fails the check. The author asks for the dependency. The owner allows it in the policy. The check passes.](docs/assets/hero-loop.svg)
+**[Run a local check](docs/getting-started.md)** · [Try a GitHub pull request](docs/try-it-on-your-pull-request.md) · [All documentation](docs/README.md)
 
-In Pumba, a [feature pull request](https://github.com/alexei-led/pumba/pull/414) failed the check.
-The author [asked for the dependency](https://github.com/alexei-led/pumba/issues/415).
-The owner [allowed it in the policy](https://github.com/alexei-led/pumba/pull/418).
+## From a planned import to the next step
 
-## Read a check result
-
-This recorded probe added an import to a local checkout of [the engine](https://github.com/coupling-dev/archfit/tree/954c72c8c024e67abee3507d4bd4524dbbae2b75).
-The dependency allowed an owner request. The layer violation required a code change.
+Ask before you add a dependency. If you add the import, check the change itself.
+This shortened terminal record comes from a local probe in Archfit's own repository:
 
 ```text
+$ archfit can internal/scope/scope.go internal/policy
+analysis-scope -> architecture-policy: layers: layer support -> layer core goes against the layer order
+  next: fix the code
+
 $ archfit check
-internal/scope/scope.go:12: graph: analysis-scope -> architecture-policy is not an allowed dependency
-  why: a new dependency between modules needs an owner
-  balance: 9/10 (min 7): contract, architecture-policy is high
-  next: archfit request -m "<why you need it>"     (do not copy the code)
-internal/scope/scope.go:12: layers: analysis-scope (support) -> architecture-policy (core) goes against the layer order
-  why: a module may depend only on its own layer or an inner one
+…
+internal/scope/scope.go:6: layers: analysis-scope (support) -> architecture-policy (core) goes against the layer order
+…
   next: fix the code
 archfit: fail, 2 errors
-policy: not protected
 ```
+
+A local check needs no GitHub workflow or App. The same CLI works for developers and coding agents.
+See [how to read a result](docs/results.md#the-record) for the rule, reason, and next step in a full record.
+
+## Fix the code or ask the owner
+
+Some violations need a code change. Others let you ask an owner to change the policy.
+In Pumba, a [feature pull request](https://github.com/alexei-led/pumba/pull/414) failed a rule.
+The author [asked for the dependency](https://github.com/alexei-led/pumba/issues/415).
+The owner [allowed it in a separate policy pull request](https://github.com/alexei-led/pumba/pull/418).
+Later changes can use that dependency under the updated policy.
 
 ## Where Archfit runs
 
 Archfit checks changes in Go, TypeScript, JavaScript, Python, Rust, and .NET repositories.
-ArchUnit expresses architecture rules as JVM tests. Import Linter checks Python import contracts.
-See [language support](docs/languages.md) for the evidence Archfit can collect.
+See [language support](docs/languages.md) for tool requirements and evidence limits.
+The [Action](https://github.com/coupling-dev/archfit-action) runs the Engine in GitHub Actions, with or without the [App](https://github.com/coupling-dev/archfit-app).
+The App publishes a separate GitHub check and records owner decisions.
 
-This repository contains the CLI, the engine image, the [policy reference](docs/configuration.md), and the [first pull request walkthrough](docs/try-it-on-your-pull-request.md).
-The Archfit Action runs the engine on the GitHub Actions runner. The Archfit App records owner decisions.
-
-For engine development, see [Contributing](CONTRIBUTING.md), [Architecture](docs/architecture.md), and [Evidence](docs/evidence.md).
-For released changes, see the [changelog](CHANGELOG.md).
+[Configuration](docs/configuration.md) · [Engine architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)

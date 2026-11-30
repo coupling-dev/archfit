@@ -12,21 +12,7 @@ See the [setup command](commands.md#setup) for states and recovery.
 
 ## Pin the released Action
 
-Use this step for v0.10.1 after the deployed App accepts the release:
-
-```yaml
-- uses: coupling-dev/archfit-action@6269d23e84f66aab36681b5dd8a5ec2ca793e623 # v0.10.1
-  with:
-    endpoint: https://app.coupling.dev
-```
-
-To find the commit for the release tag, run:
-
-```sh
-git ls-remote https://github.com/coupling-dev/archfit-action.git 'refs/tags/v0.10.1' 'refs/tags/v0.10.1^{}'
-```
-
-For an annotated tag, use the SHA on the line ending in `^{}`. That line names the commit, not the tag object.
+Use the [Action workflow reference](https://github.com/coupling-dev/archfit-action#workflow) for the exact release pin and upgrade steps.
 
 ## Run the check without the Action
 

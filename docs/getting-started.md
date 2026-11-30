@@ -1,19 +1,11 @@
 # Start here
 
-Archfit checks a change against the repository policy in `.archfit.yaml`.
-It reports new dependencies, cycles, and other rule violations.
-Developers and coding agents use the same CLI.
+Use this guide to check a change on your machine.
+You need the CLI, a repository policy, and the tools for the repository languages.
+You do not need a GitHub workflow or the App.
 
-| What do you want to do? | Start here |
-| --- | --- |
-| Try Archfit on a GitHub pull request | [First pull request](try-it-on-your-pull-request.md) |
-| Try Archfit on your machine | [Install the CLI](#install-the-cli), then [create a local policy](#create-a-local-policy) |
-| Change code in a repository that already has a policy | [Work on a change](#work-on-a-change) |
-| Run Archfit in a coding agent | [Agent instructions and optional hooks](agents.md) |
-| Write or review a policy | [Configuration](configuration.md) and [rules](rules.md) |
-| Read repository measurements | [Report metrics](metrics.md) and [coupling](coupling.md) |
-| Approve a request or require a check | [Archfit App owner guide](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md) |
-| Configure a GitHub workflow | [Archfit Action workflow reference](https://github.com/coupling-dev/archfit-action#workflow) |
+For a GitHub trial, use the [first pull request walkthrough](try-it-on-your-pull-request.md).
+For other tasks, see the [documentation index](README.md).
 
 ## Install the CLI
 
@@ -55,13 +47,8 @@ The Git pre-commit hook is optional. Local checks do not require the App or a wo
 3. Run `archfit check` to compare your change with the target branch.
 4. Read each `next:` line. Fix the code, restore missing evidence, or ask the owner as directed.
 
-| Exit | Meaning |
-| --- | --- |
-| `0` | The check passed. |
-| `1` | The check failed. Read the findings. |
-| `2` | The verdict is unknown, the command is invalid, or a tool failed. Resolve the cause before proceeding. |
-
-See [Commands](commands.md) for flags, [Results](results.md) for output, and [Troubleshooting](troubleshooting.md) for recovery.
+If the result is `unknown`, resolve the named cause before you continue.
+See [Results](results.md#exit-codes) for exit codes and [Troubleshooting](troubleshooting.md) for recovery.
 
 ## Use the engine image
 
