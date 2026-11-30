@@ -552,7 +552,7 @@ func TestValidateRemoteRejectsForeignCommits(t *testing.T) {
 		return process.Run(ctx, cmd)
 	}}
 	g.Runner = mock
-	if err := g.ValidateRemote(t.Context(), "archfit/setup", "main", nil); err == nil || !strings.Contains(err.Error(), "not made by setup") {
+	if _, err := g.ValidateRemote(t.Context(), "archfit/setup", "main", nil); err == nil || !strings.Contains(err.Error(), "not made by setup") {
 		t.Fatalf("foreign commit accepted: %v", err)
 	}
 }
@@ -715,11 +715,55 @@ func TestFetchUpdatesRewrittenRemoteBranch(t *testing.T) {
 	run(root, "commit", "-m", "chore: set up archfit")
 	run(root, "push", "--force", "origin", "HEAD:refs/heads/archfit/setup")
 	g := Git{Root: root, Runner: process}
-	if err := g.ValidateRemote(t.Context(), "archfit/setup", "main", []string{"AGENTS.md"}); err != nil {
-		t.Fatal(err)
+	if head, err := g.ValidateRemote(t.Context(), "archfit/setup", "main", []string{"AGENTS.md"}); err != nil || head != run(root, "rev-parse", "HEAD") {
+		t.Fatalf("validated head %q, error %v", head, err)
 	}
 	if got := run(root, "rev-parse", "refs/remotes/origin/archfit/setup"); got == old {
 		t.Fatal("tracking ref remained stale")
+	}
+}
+
+func TestPushedDistinguishesLocalAndRemoteUpdates(t *testing.T) {
+	root := t.TempDir()
+	remote := filepath.Join(t.TempDir(), "origin.git")
+	g := Git{Root: root, Runner: toolrun.New()}
+	run := func(args ...string) {
+		t.Helper()
+		if _, err := g.run(t.Context(), args...); err != nil {
+			t.Fatalf("git %v: %v", args, err)
+		}
+	}
+	run("init", "--initial-branch=main")
+	run("config", "user.name", "Setup Author")
+	run("config", "user.email", "author@example.invalid")
+	run("config", "commit.gpgsign", "false")
+	run("commit", "--allow-empty", "-m", "base")
+	run("init", "--bare", remote)
+	run("remote", "add", "origin", remote)
+	const branch = "archfit/setup"
+	run("switch", "-c", branch)
+	check := func(wantPushed, wantStale bool) {
+		t.Helper()
+		pushed, err := g.Pushed(t.Context(), branch)
+		var stale branchError
+		if pushed != wantPushed || (err != nil) != wantStale || errors.As(err, &stale) != wantStale {
+			t.Fatalf("pushed %v, error %v; want pushed %v, stale %v", pushed, err, wantPushed, wantStale)
+		}
+	}
+	check(false, false)
+	run("push", "origin", "HEAD:refs/heads/"+branch)
+	check(true, false)
+	run("commit", "--allow-empty", "-m", "local setup update")
+	check(false, false)
+	run("switch", "-c", "other-checkout", "main")
+	run("commit", "--allow-empty", "-m", "remote setup update")
+	run("push", "origin", "HEAD:refs/heads/"+branch)
+	check(false, true)
+	run("switch", branch)
+	run("reset", "--keep", "main")
+	check(false, true)
+	if originHead, err := g.run(t.Context(), "rev-parse", OriginRef(branch)); err != nil || originHead == "" {
+		t.Fatalf("remote tracking ref not refreshed: %q, %v", originHead, err)
 	}
 }
 

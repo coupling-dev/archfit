@@ -9,6 +9,19 @@ History before 0.9.0 is in [docs/archived/CHANGELOG-v0-v5.md](https://github.com
 - Add `archfit setup` to write the first policy and pin the Action, then open an advisory setup pull request.
 - `archfit setup` names the changes to show an owner, says what it commits and pushes before the commit, explains a `# candidate` pin in the pull request body, and no longer prints a pin line it cannot act on.
 
+## v0.10.1
+
+### Summary
+
+`archfit setup` prepares local files or reports progress. It does not commit, push, or open a pull request. On a pushed branch, it lists pending setup edits before it reports checks on the current pull request commit.
+
+### Upgrade
+
+1. Review the files listed by `archfit setup`. Run `archfit setup --publish` to commit those paths, push the setup branch, and open its pull request.
+2. Update scripts that call bare `archfit setup` to publish. Without `--publish`, they will no longer publish the setup branch.
+
+Existing pull request workflows do not need to change to keep running their pinned Action. This pre-beta change does not change the policy, result JSON, or exit codes.
+
 ## v0.9.0
 
 ### Summary
