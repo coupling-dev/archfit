@@ -1,8 +1,8 @@
 ---
 name: archfit
-description: Keep a code change inside the repository's architecture policy with archfit. Use when a repository has .archfit.yaml and you add imports, move code between modules, or finish a change. Not for writing or approving the policy itself (owners: see docs/agents.md).
+description: Onboard a repository to Archfit or check a code change against its architecture policy. Use for local trials, GitHub pull request setup, or work in a repo with .archfit.yaml. For owner approval and operator tasks, use the Archfit App guides.
 license: Apache-2.0
-compatibility: Needs a shell with the archfit binary and git.
+compatibility: Needs the archfit binary and Git. GitHub setup needs Archfit v0.10.0 or later and a GitHub origin.
 metadata:
   author: alexei-led
   tags:
@@ -10,19 +10,27 @@ metadata:
     - archfit
 ---
 
-# archfit: the worker loop
+# Archfit
 
-1. Before you start: `archfit rules`. It lists the rules for the files you
-   change.
-2. Before a new dependency between modules: `archfit can <from> <to>`.
-   `no` names the rule and what to do instead.
-3. Before you finish: `archfit check`. Read the default text record; do what each `next:` line says.
-   `archfit: pass` (exit 0) means done.
-   - `fail` (exit 1): use the record’s `next:` step. If it asks for an owner, run `archfit request -m "<why>"` with a current local `check` or `can` result. If only the GitHub check reports the error, reply on that pull request with `/archfit request <why>` instead.
-   - `unknown` (exit 2): do what `next:` says (install a tool, git fetch)
-     and run it again. If it names the policy, stop and ask an owner.
-     Wrong usage and tool errors also exit 2; they are not a pass.
-4. Never edit `.archfit.yaml`. Never copy code to get around a rule.
-5. Claude: `/plugin marketplace add coupling-dev/archfit`, then
-   `/plugin install archfit@archfit`. Remove: `/plugin uninstall archfit@archfit`.
-   Or use `archfit doctor --fix` per checkout, not both. See docs/agents.md.
+Choose the route by the requested outcome. A repository with a policy can still need GitHub setup. If the user only wants to try Archfit, start locally. For installation and tool requirements, see [Start here](https://github.com/coupling-dev/archfit/blob/main/docs/getting-started.md).
+
+## Onboard a repository
+
+1. Check `archfit --version`, the Git branch and origin, `.archfit.yaml`, existing workflows, and pending edits. If a tool is missing, report the installation step. Do not install tools, plugins, or hooks without authorization.
+2. **Local checks:** If the user authorizes local preparation and there is no policy, run `archfit init --no-hooks`. Show the owner the generated policy, especially owners, module boundaries, dependencies, and dated exceptions. Leave an incompatible policy intact and report the error. Run `archfit check` and report its verdict. Do not create a workflow or push for this route.
+3. **GitHub pull request checks:** Follow [the first pull request guide](https://github.com/coupling-dev/archfit/blob/main/docs/try-it-on-your-pull-request.md). Use `archfit setup --help` to check the installed CLI's behavior. No separate `init` is required. In v0.10.0, the first `setup` run can commit and push if a policy already exists. Before any run that can publish, name the repository, setup paths, target branch, and intended pull request. Obtain authorization to commit, push, and open it. Keep `--no-hooks` on each run unless the user authorizes repository hooks.
+4. Read `state:` and `next:` after each run. A zero setup exit code can mean that a person must act. If installation, admission, rerun, or merge is pending, report the actor, exact URL, and resume command. Do not change GitHub permissions, install the App, merge, or enable required checks on the user's behalf without authorization. Passkey confirmation stays with the human owner.
+
+On GitHub, read the App's `archfit/gate` check for the **current pull request commit**. A green Actions job does not prove that the App received the result. A neutral advisory check is not enforcement. For owner answers and branch rulesets, use the [App owner guide](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md).
+
+## Work in an onboarded repository
+
+1. Run `archfit rules` before editing. Before a new dependency, run `archfit can <file> <target>`.
+2. Run `archfit check` before finishing. Exit `0` means the local check passed. Exit `1` means it failed. Exit `2` is not a verdict: report the cause and clear it if authorized.
+3. If the current local result asks for an owner, use `archfit request -m "<why>"` only with authorization to post it. After an edit or commit, repeat the original `check` or `can` command first. If only GitHub reported the error, draft `/archfit request <why>` on that pull request instead. Report the request link and wait for the owner.
+
+Do not edit the policy to make a code change pass. Do not copy code to bypass a rule. If the user requests a policy review, show the proposed change to the owner. Policy approval is separate from code review.
+
+The Claude Code marketplace plugin installs hooks only. It does not install the CLI or this skill. See the [agent guide](https://github.com/coupling-dev/archfit/blob/main/docs/agents.md) for optional hook installation. Do not combine the plugin with the equivalent repository Claude hooks.
+
+Done when the relevant checks pass on what you changed, or you name each check that did not run and why. Without write access, report proposed changes instead of applying them.
