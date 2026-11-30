@@ -10,6 +10,24 @@ It uses the default branch and pins the Action by commit.
 A release build resolves the matching Action tag. A candidate build can supply a commit and a different App endpoint.
 See the [setup command](commands.md#setup) for states and recovery.
 
+## Pin the released Action
+
+Use this step for v0.10.0 after the deployed App accepts the release:
+
+```yaml
+- uses: coupling-dev/archfit-action@69fda69b0484b284cc75917026a0ef13f3ae27d8 # v0.10.0
+  with:
+    endpoint: https://app.coupling.dev
+```
+
+To find the commit for the release tag, run:
+
+```sh
+git ls-remote https://github.com/coupling-dev/archfit-action.git 'refs/tags/v0.10.0' 'refs/tags/v0.10.0^{}'
+```
+
+For an annotated tag, use the SHA on the line ending in `^{}`. That line names the commit, not the tag object.
+
 ## Run the check without the Action
 
 Install the CLI and the [tools for the repository languages](languages.md#analyzer-tools) on the runner.

@@ -51,8 +51,8 @@ Do not create the GitHub release by hand. The workflow owns that step.
 A release candidate uses a prerelease tag `vX.Y.Z-rc.N`, created and pushed the same way:
 
 ```sh
-git tag -a v0.9.0-rc.1 -F /tmp/archfit-release-notes.md
-git push origin v0.9.0-rc.1
+git tag -a v0.11.0-rc.1 -F /tmp/archfit-release-notes.md
+git push origin v0.11.0-rc.1
 ```
 
 The first job runs `scripts/release-channel.sh` on the tag. It gives `final` for `vX.Y.Z` and `prerelease` for
