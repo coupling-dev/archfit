@@ -203,5 +203,5 @@ you to push again. Wait, or report the state.
 
 ## Install the portable skill
 
-The repository contains the [portable skill](../skills/archfit/SKILL.md).
+The repository contains the [portable skill](../skills/archfit/SKILL.md) for onboarding and for checking code changes. The marketplace plugin installs hooks only. It does not install the CLI or the portable skill.
 If your harness supports skills, point it at `skills/archfit/` or copy that directory into its skill directory.
