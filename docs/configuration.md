@@ -189,7 +189,16 @@ A version 2 file is the Archfit 3 format. No command reads it: each rejects it w
 
 ## Version 1 from Archfit 1.x
 
-Archfit 1.x and older wrote `version: 1` with another schema. `check` rejects such a file with one error when it has a key of that format, such as a top-level `coupling` or `ai`. See [Troubleshooting](troubleshooting.md#policy-from-archfit-1x-or-older).
+Archfit 1.x and older wrote `version: 1` with a different schema. Archfit cannot convert that format.
+The check names the old format when it finds a key from that schema:
+
+- A top-level `coupling` or `ai` key.
+- A `type` key in a rule.
+- A `scip` or `clones` key under `analyzers`.
+
+1. Move the old `.archfit.yaml` aside. Keep it as a reference.
+2. Run `archfit init` from the repository root.
+3. Review the new `.archfit.yaml` before you use it. Do not copy legacy keys into the new policy.
 
 ### AI provider
 
