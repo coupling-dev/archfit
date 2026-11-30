@@ -11,17 +11,19 @@ import (
 )
 
 const (
-	workflowAction  = "workflow"
-	createAction    = "create"
-	switchAction    = "switch"
-	pushAction      = "push"
-	commitAction    = "commit"
-	checkAction     = "check"
-	writeBodyAction = "body"
-	fixtureBranch   = "main"
-	devBuild        = "dev"
-	setupPRURL      = "https://github.com/o/r/pull/7"
-	runURL          = "https://github.com/o/r/actions/runs/42"
+	workflowAction    = "workflow"
+	createAction      = "create"
+	switchAction      = "switch"
+	pushAction        = "push"
+	commitAction      = "commit"
+	checkAction       = "check"
+	writeBodyAction   = "body"
+	fixtureBranch     = "main"
+	fixturePolicyPath = ".archfit.yaml"
+	fixtureClaudeHook = ".claude/settings.json"
+	devBuild          = "dev"
+	setupPRURL        = "https://github.com/o/r/pull/7"
+	runURL            = "https://github.com/o/r/actions/runs/42"
 )
 
 func TestSetupResumesAcrossExternalSteps(t *testing.T) {
@@ -33,21 +35,21 @@ func TestSetupResumesAcrossExternalSteps(t *testing.T) {
 		wantState    State
 		wantActions  []string
 	}{
-		{"signed in", true, true, "", nil, Unpublished, []string{workflowAction, checkAction, switchAction, commitAction, pushAction, writeBodyAction, createAction}},
-		{"no gh", false, false, "", nil, ManualPR, []string{workflowAction, checkAction, switchAction, commitAction, pushAction, writeBodyAction}},
-		{"gh cannot reach GitHub", false, false, tlsFailure, nil, OfflinePR, []string{workflowAction, checkAction, switchAction, commitAction, pushAction, writeBodyAction}},
-		{"missing scope", true, false, "", nil, NeedsScope, []string{workflowAction, checkAction, switchAction, commitAction}},
-		{"cannot create pull request", true, true, "", errors.New("no access"), ComparePR, []string{workflowAction, checkAction, switchAction, commitAction, pushAction, writeBodyAction, createAction}},
+		{"signed in", true, true, "", nil, OpenPR, []string{checkAction, switchAction, commitAction, pushAction, writeBodyAction, createAction}},
+		{"no gh", false, false, "", nil, ManualPR, []string{checkAction, switchAction, commitAction, pushAction, writeBodyAction}},
+		{"gh cannot reach GitHub", false, false, tlsFailure, nil, OfflinePR, []string{checkAction, switchAction, commitAction, pushAction, writeBodyAction}},
+		{"missing scope", true, false, "", nil, NeedsScope, []string{checkAction, switchAction, commitAction}},
+		{"cannot create pull request", true, true, "", errors.New("no access"), ComparePR, []string{checkAction, switchAction, commitAction, pushAction, writeBodyAction, createAction}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := setupFixture{branch: fixtureBranch, ready: tc.ready, scope: tc.scope, unreachable: tc.unreachable, createErr: tc.createErr}
 			deps := f.deps(t)
-			init := Run(t.Context(), deps)
-			assertOutcome(t, init, NoPolicy, 0, "archfit setup", "for the owner to decide:")
-			assertActions(t, f.actions, "init")
+			init := Run(t.Context(), deps, false)
+			assertOutcome(t, init, Draft, 0, "archfit setup --publish", "for the owner to decide:")
+			assertActions(t, f.actions, "init", workflowAction)
 			f.actions = nil
-			second := Run(t.Context(), deps)
-			assertOutcome(t, second, tc.wantState, 0, Next(second.Progress), "kept .archfit.yaml", "check: fail against origin/main")
+			second := Run(t.Context(), deps, true)
+			assertOutcome(t, second, tc.wantState, 0, Next(second.Progress), "check: fail against origin/main")
 			assertActions(t, f.actions, tc.wantActions...)
 			if tc.wantState == OfflinePR {
 				assertOutcome(t, second, OfflinePR, 0, Next(second.Progress), "could not reach GitHub: "+tlsFailure, "gh cannot show it")
@@ -58,16 +60,16 @@ func TestSetupResumesAcrossExternalSteps(t *testing.T) {
 			}
 			f.createErr = nil
 			f.actions = nil
-			third := Run(t.Context(), deps)
+			third := Run(t.Context(), deps, tc.wantState == NeedsScope || tc.wantState == ComparePR)
 			switch tc.wantState {
 			case NeedsScope:
-				assertOutcome(t, third, Unpublished, 0, Next(third.Progress))
+				assertOutcome(t, third, OpenPR, 0, Next(third.Progress))
 				assertActions(t, f.actions, pushAction, writeBodyAction, createAction)
 			case ComparePR:
-				assertOutcome(t, third, Unpublished, 0, Next(third.Progress))
+				assertOutcome(t, third, OpenPR, 0, Next(third.Progress))
 				assertActions(t, f.actions, createAction)
 			case ManualPR, OfflinePR:
-				assertOutcome(t, third, tc.wantState, 0, Next(third.Progress))
+				assertOutcome(t, third, tc.wantState, 0, Command+" --publish", BodyPath, Next(third.Progress))
 				assertActions(t, f.actions)
 				if !strings.Contains(f.body, InstallURL) || strings.Contains(f.body, "suggested_target_id") {
 					t.Errorf("body should contain the plain install link: %s", f.body)
@@ -79,25 +81,25 @@ func TestSetupResumesAcrossExternalSteps(t *testing.T) {
 					t.Errorf("no manual re-run link: %v", third.After)
 				}
 				want := InstallURL + "/permissions?suggested_target_id=123&repository_ids[]=456"
-				if third.Next != "install the App: "+want || !strings.Contains(f.body, want) {
+				if third.Next != "confirm App access for this repository: "+want || !strings.Contains(f.body, want) {
 					t.Errorf("missing prefilled install link: %s / %s", third.Next, f.body)
 				}
 			}
 			f.actions = nil
 			if f.pr.Number != 0 {
 				f.check = AppCheck{Status: "completed", Title: "merge to start", Conclusion: "neutral", HTMLURL: runURL}
-				checked := Run(t.Context(), deps)
-				assertOutcome(t, checked, CheckPresent, 0, "merge #7: "+setupPRURL, `App check "merge to start" (neutral)`)
+				checked := Run(t.Context(), deps, false)
+				assertOutcome(t, checked, ReviewCheck, 0, "review the checks: "+setupPRURL+"/checks", `App check "merge to start" (neutral)`)
 				assertActions(t, f.actions)
-				checkedAgain := Run(t.Context(), deps)
-				assertOutcome(t, checkedAgain, CheckPresent, 0, "merge #7: "+setupPRURL)
+				checkedAgain := Run(t.Context(), deps, false)
+				assertOutcome(t, checkedAgain, ReviewCheck, 0, "review the checks: "+setupPRURL+"/checks")
 				assertActions(t, f.actions)
 			}
 			f.merged, f.ready = true, false
-			merged := Run(t.Context(), deps)
+			merged := Run(t.Context(), deps, false)
 			assertOutcome(t, merged, Advisory, 0, "open the setup page: "+AppURL, "advisory:")
 			assertActions(t, f.actions)
-			mergedAgain := Run(t.Context(), deps)
+			mergedAgain := Run(t.Context(), deps, false)
 			assertOutcome(t, mergedAgain, Advisory, 0, "open the setup page: "+AppURL, "advisory:")
 			assertActions(t, f.actions)
 		})
@@ -121,7 +123,7 @@ func TestSetupAfterTheMerge(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := setupFixture{branch: tc.branch, policy: true, workflow: true, merged: true, required: tc.required, setupBranch: true}
-			out := Run(t.Context(), f.deps(t))
+			out := Run(t.Context(), f.deps(t), true)
 			assertOutcome(t, out, tc.want, 0, tc.next, tc.line)
 			assertActions(t, f.actions)
 		})
@@ -132,7 +134,7 @@ func TestSetupAfterTheMerge(t *testing.T) {
 // branch, so setup on the default branch sends the user there.
 func TestSetupBranchBeforeTheMerge(t *testing.T) {
 	f := setupFixture{branch: fixtureBranch, policy: true, workflow: true, setupBranch: true}
-	out := Run(t.Context(), f.deps(t))
+	out := Run(t.Context(), f.deps(t), true)
 	assertOutcome(t, out, Blocked, 2, "git switch archfit/setup, then archfit setup", "the setup branch already exists")
 	assertActions(t, f.actions)
 }
@@ -149,12 +151,13 @@ func TestSetupStopsWithoutPublishing(t *testing.T) {
 		{"non-v1 policy", func(f *setupFixture, _ *Dependencies) { f.policyErr = errors.New("version 2") }, "fix .archfit.yaml, then archfit setup", "version 2", nil},
 		{"foreign workflow", func(f *setupFixture, _ *Dependencies) { f.workflowErr = errors.New("foreign workflow") }, "fix or rename " + WorkflowPath + ", then archfit setup", "foreign workflow", nil},
 		{devBuild, func(_ *setupFixture, d *Dependencies) { d.Version = devBuild }, "install a released archfit (brew install coupling-dev/tap/archfit), then archfit setup", "development build", nil},
-		{"no author", func(f *setupFixture, _ *Dependencies) { f.noAuthor = true }, "set git user.name and user.email, then archfit setup", "git author name or email is missing", []string{workflowAction}},
-		{"unknown", func(_ *setupFixture, d *Dependencies) {
+		{"no author", func(f *setupFixture, _ *Dependencies) { f.workflow, f.noAuthor = true, true }, "set git user.name and user.email, then archfit setup", "git author name or email is missing", nil},
+		{"unknown", func(f *setupFixture, d *Dependencies) {
+			f.workflow = true
 			d.Check = func(context.Context, string) (CheckResult, error) {
 				return CheckResult{Status: "unknown", Next: "read the missing evidence"}, nil
 			}
-		}, "read the missing evidence", "check: unknown", []string{workflowAction}},
+		}, "read the missing evidence", "check: unknown", nil},
 		{"closed", func(f *setupFixture, _ *Dependencies) {
 			f.branch, f.workflow, f.pushed, f.pending, f.ready = Branch, true, true, false, true
 			f.pr = PullRequest{Number: 7, State: "CLOSED", URL: setupPRURL}
@@ -166,7 +169,7 @@ func TestSetupStopsWithoutPublishing(t *testing.T) {
 			tc.mutate(&f, &deps)
 			for _, actions := range [][]string{tc.actions, nil} {
 				f.actions = nil
-				out := Run(t.Context(), deps)
+				out := Run(t.Context(), deps, tc.name != devBuild)
 				assertOutcome(t, out, Blocked, 2, tc.next, tc.line)
 				assertActions(t, f.actions, actions...)
 				if text := strings.Join(out.Lines, "\n"); strings.Contains(text, "setup commits") {
@@ -226,7 +229,8 @@ func (f *setupFixture) deps(t *testing.T) Dependencies {
 			}
 			return CheckResult{Status: "fail"}, nil
 		},
-		Hooks: func(context.Context) string { return "" },
+		HooksReady: func() bool { return true },
+		Hooks:      func(context.Context) string { return "" },
 	}
 }
 
@@ -252,7 +256,7 @@ func (f *setupFixture) WriteBody(body string) error {
 }
 func (f *setupFixture) ValidationPaths() []string { return f.Paths() }
 func (f *setupFixture) Paths() []string {
-	return slices.Concat([]string{".archfit.yaml", WorkflowPath}, f.hooks)
+	return slices.Concat([]string{fixturePolicyPath, WorkflowPath}, f.hooks)
 }
 func (f *setupFixture) HookPaths() []string { return f.hooks }
 
@@ -295,8 +299,8 @@ func (g fixtureGit) Commit(context.Context, []string) error {
 	return nil
 }
 func (g fixtureGit) Pushed(context.Context, string) (bool, error) { return g.pushed, nil }
-func (g fixtureGit) ValidateRemote(context.Context, string, string, []string) error {
-	return g.remoteErr
+func (g fixtureGit) ValidateRemote(context.Context, string, string, []string) (string, error) {
+	return "fedcba98765", g.remoteErr
 }
 func (g fixtureGit) PushSafety(context.Context, string, []string) (bool, error) {
 	return !g.ssh, g.pushSafetyErr
@@ -335,7 +339,7 @@ func TestPushDestinationErrorsStopBeforePush(t *testing.T) {
 	for _, destinationErr := range []error{fixtureDestinationError("multiple"), fixtureDestinationError("different")} {
 		t.Run(destinationErr.Error(), func(t *testing.T) {
 			f := setupFixture{branch: Branch, policy: true, workflow: true, ready: true, scope: true, pushSafetyErr: destinationErr}
-			out := Run(t.Context(), f.deps(t))
+			out := Run(t.Context(), f.deps(t), true)
 			assertOutcome(t, out, Blocked, 2, "fix the origin push URL, then archfit setup", destinationErr.Error())
 			assertActions(t, f.actions)
 		})
@@ -349,12 +353,12 @@ func TestWorkflowScopeOnlyForHTTPS(t *testing.T) {
 		want    State
 		actions []string
 	}{
-		{"ssh skips scope", true, Unpublished, []string{pushAction, writeBodyAction, createAction}},
+		{"ssh skips scope", true, OpenPR, []string{pushAction, writeBodyAction, createAction}},
 		{"https needs scope", false, NeedsScope, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := setupFixture{branch: Branch, policy: true, workflow: true, ready: true, ssh: tc.ssh}
-			out := Run(t.Context(), f.deps(t))
+			out := Run(t.Context(), f.deps(t), true)
 			assertOutcome(t, out, tc.want, 0, Next(out.Progress))
 			assertActions(t, f.actions, tc.actions...)
 		})
@@ -363,7 +367,7 @@ func TestWorkflowScopeOnlyForHTTPS(t *testing.T) {
 
 func TestWorkflowPushRejectionExplainsPermission(t *testing.T) {
 	f := setupFixture{branch: Branch, policy: true, workflow: true, pushErr: errors.New("refusing to update workflow")}
-	out := Run(t.Context(), f.deps(t))
+	out := Run(t.Context(), f.deps(t), true)
 	assertOutcome(t, out, Blocked, 2, "give your token permission to change workflows (gh auth refresh -s workflow for gh), then archfit setup", "refusing to update workflow")
 	assertActions(t, f.actions, pushAction)
 }
@@ -378,7 +382,7 @@ func TestRemoteValidationFailureHasSafeNext(t *testing.T) {
 	} {
 		t.Run(tc.next, func(t *testing.T) {
 			f := setupFixture{branch: Branch, policy: true, workflow: true, pushed: true, remoteErr: tc.err}
-			out := Run(t.Context(), f.deps(t))
+			out := Run(t.Context(), f.deps(t), true)
 			assertOutcome(t, out, Blocked, 2, tc.next)
 		})
 	}
@@ -401,7 +405,7 @@ func (fixtureHookError) HookHistory()    {}
 
 func TestNoHooksHistoryGivesSpecificNext(t *testing.T) {
 	f := setupFixture{branch: Branch, policy: true, workflow: true, pushSafetyErr: fixtureHookError("hook history")}
-	out := Run(t.Context(), f.deps(t))
+	out := Run(t.Context(), f.deps(t), true)
 	assertOutcome(t, out, Blocked, 2, "delete the branch archfit/setup only if you do not need its commits (it contains hook settings), then archfit setup --no-hooks")
 }
 
@@ -423,9 +427,7 @@ func TestCandidateActionPin(t *testing.T) {
 			f := setupFixture{branch: fixtureBranch, ready: true, scope: true}
 			deps := f.deps(t)
 			deps.ActionRef, deps.ActionRefNote = tc.ref, tc.note
-			Run(t.Context(), deps)
-			f.actions = nil
-			out := Run(t.Context(), deps)
+			out := Run(t.Context(), deps, false)
 			if !tc.wantOK {
 				assertOutcome(t, out, Blocked, 2, "fix the Action pin or workflow error, then archfit setup", tc.wantLine)
 				if f.workflow {
@@ -433,8 +435,9 @@ func TestCandidateActionPin(t *testing.T) {
 				}
 				return
 			}
-			if out.State != Unpublished || out.Exit != 0 {
-				t.Fatalf("state %s, exit %d; want %s, 0\n%s", out.State, out.Exit, Unpublished, strings.Join(out.Lines, "\n"))
+			out = Run(t.Context(), deps, true)
+			if out.State != OpenPR || out.Exit != 0 {
+				t.Fatalf("state %s, exit %d; want %s, 0\n%s", out.State, out.Exit, OpenPR, strings.Join(out.Lines, "\n"))
 			}
 			if f.workflowSHA != tc.ref || f.workflowTag != tc.note {
 				t.Fatalf("workflow pinned %q@%q, want %q@%q", f.workflowTag, f.workflowSHA, tc.note, tc.ref)
@@ -450,7 +453,7 @@ func TestCandidateActionPin(t *testing.T) {
 // branch after the check and before the commit, and the run before it says how to leave out the
 // hooks, while --no-hooks can still do that.
 func TestSetupSaysWhatItCommits(t *testing.T) {
-	hooks := []string{".claude/settings.json", ".codex/hooks.json"}
+	hooks := []string{fixtureClaudeHook, ".codex/hooks.json"}
 	for _, tc := range []struct {
 		name      string
 		hooks     []string
@@ -458,24 +461,24 @@ func TestSetupSaysWhatItCommits(t *testing.T) {
 		committed string
 	}{
 		{"with hooks", hooks,
-			"the next archfit setup commits the setup files, with .claude/settings.json and .codex/hooks.json, on archfit/setup and pushes the branch; add --no-hooks to that run to leave out the hook files",
+			"review .claude/settings.json and .codex/hooks.json or use --no-hooks",
 			"setup commits .archfit.yaml, .github/workflows/archfit.yaml, .claude/settings.json, .codex/hooks.json on archfit/setup and pushes the branch"},
 		{"no hooks", nil, "", "setup commits .archfit.yaml, .github/workflows/archfit.yaml on archfit/setup and pushes the branch"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := setupFixture{branch: fixtureBranch, ready: true, scope: true, hooks: tc.hooks}
 			deps := f.deps(t)
-			first := strings.Join(Run(t.Context(), deps).Lines, "\n")
+			first := strings.Join(Run(t.Context(), deps, false).Lines, "\n")
 			if tc.firstRun == "" && strings.Contains(first, "--no-hooks") {
 				t.Errorf("hook line without hooks:\n%s", first)
 			}
 			if !strings.Contains(first, tc.firstRun) {
 				t.Errorf("missing %q in:\n%s", tc.firstRun, first)
 			}
-			if !strings.Contains(first, "Local files ready. Nothing pushed yet.") || !strings.Contains(first, "push archfit/setup") {
+			if !strings.Contains(first, "review changes to: ") || !strings.Contains(first, "push archfit/setup") {
 				t.Errorf("first run does not explain the checkpoint:\n%s", first)
 			}
-			second := strings.Join(Run(t.Context(), deps).Lines, "\n")
+			second := strings.Join(Run(t.Context(), deps, true).Lines, "\n")
 			check, says, done := strings.Index(second, "check: fail against origin/main"), strings.Index(second, tc.committed), strings.Index(second, "committed as Setup Author <author@example.invalid>")
 			if check < 0 || says < check || done < says {
 				t.Errorf("want the check, then %q, then the commit, in:\n%s", tc.committed, second)
@@ -486,5 +489,131 @@ func TestSetupSaysWhatItCommits(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestPublishRequiresCompleteDraft(t *testing.T) {
+	for _, tc := range []struct {
+		name                    string
+		policy, workflow, hooks bool
+	}{
+		{"empty", false, false, false},
+		{"policy only", true, false, true},
+		{"workflow only", false, true, true},
+		{"missing hooks", true, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := setupFixture{branch: fixtureBranch, policy: tc.policy, workflow: tc.workflow, pending: true}
+			d := f.deps(t)
+			hooks := tc.hooks
+			d.HooksReady = func() bool { return hooks }
+			d.Hooks = func(context.Context) string {
+				f.actions = append(f.actions, "hooks")
+				hooks = true
+				return "installed hooks"
+			}
+			out := Run(t.Context(), d, true)
+			assertOutcome(t, out, Blocked, 2, Command)
+			assertActions(t, f.actions)
+			for range 2 {
+				assertOutcome(t, Run(t.Context(), d, false), Draft, 0, Command+" --publish")
+			}
+			var want []string
+			if !tc.policy {
+				want = append(want, "init")
+			}
+			if !tc.workflow {
+				want = append(want, workflowAction)
+			}
+			if !tc.hooks {
+				want = append(want, "hooks")
+			}
+			assertActions(t, f.actions, want...)
+			if !hooks || !f.policy || !f.workflow {
+				t.Fatalf("draft incomplete or repeated writes: %+v", f)
+			}
+		})
+	}
+}
+
+func TestSetupRecoversPushedBranchWithoutPR(t *testing.T) {
+	f := setupFixture{branch: Branch, policy: true, workflow: true, pushed: true, ready: true, scope: true}
+	d := f.deps(t)
+	for range 2 {
+		out := Run(t.Context(), d, false)
+		assertOutcome(t, out, ComparePR, 0, Command+" --publish", "https://github.com/o/r/compare/main...archfit/setup?expand=1")
+		assertActions(t, f.actions)
+	}
+	out := Run(t.Context(), d, true)
+	assertOutcome(t, out, OpenPR, 0, Next(out.Progress))
+	assertActions(t, f.actions, writeBodyAction, createAction)
+	f.actions = nil
+	for _, publish := range []bool{true, false} {
+		out = Run(t.Context(), d, publish)
+		assertOutcome(t, out, NoCheck, 0, Next(out.Progress), setupPRURL)
+		assertActions(t, f.actions)
+	}
+}
+
+func TestPushedDraftListsPendingFilesBeforeReadingProgress(t *testing.T) {
+	for _, tc := range []struct {
+		name             string
+		workflow, hooks  bool
+		openPR, pushed   bool
+		next, reviewPath string
+	}{
+		{"edited without PR", true, true, false, true, Command + " --publish", fixturePolicyPath},
+		{"edited with PR", true, true, true, true, Command + " --publish", fixturePolicyPath},
+		{"deleted workflow", false, true, true, true, "restore the missing policy or workflow, then " + Command, WorkflowPath},
+		{"deleted workflow after local commit", false, true, true, false, "restore the missing policy or workflow, then " + Command, WorkflowPath},
+		{"incomplete hooks", true, false, true, true, "repair the hook settings, then " + Command, fixtureClaudeHook},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := setupFixture{branch: Branch, policy: true, workflow: tc.workflow, pushed: tc.pushed, pending: true, ready: true,
+				hooks: []string{fixtureClaudeHook}, remoteErr: errors.New("progress should not be read")}
+			if tc.openPR {
+				f.pr = PullRequest{Number: 7, State: "OPEN", URL: setupPRURL}
+			}
+			d := f.deps(t)
+			d.HooksReady = func() bool { return tc.hooks }
+			d.Hooks = func(context.Context) string { t.Fatal("progress installed hooks"); return "" }
+			out := Run(t.Context(), d, false)
+			assertOutcome(t, out, Draft, 0, tc.next, "review changes to: .archfit.yaml", tc.reviewPath)
+			assertActions(t, f.actions)
+			if f.workflow != tc.workflow || strings.Contains(strings.Join(out.Lines, "\n"), "--no-hooks") {
+				t.Fatalf("progress changed the workflow or offered to skip committed hooks: %+v", out)
+			}
+		})
+	}
+}
+
+func TestManualRecoveryAfterInterruptedPush(t *testing.T) {
+	for _, offline := range []string{"", tlsFailure} {
+		f := setupFixture{branch: Branch, policy: true, workflow: true, pushed: true, unreachable: offline}
+		d := f.deps(t)
+		d.HooksReady = func() bool { return false }
+		d.Hooks = func(context.Context) string { t.Fatal("progress installed hooks"); return "" }
+		for _, publish := range []bool{false, true, false} {
+			out := Run(t.Context(), d, publish)
+			text := strings.Join(append(out.Lines, out.After...), "\n")
+			for _, want := range []string{BodyPath, InstallURL, "Checks", "archfit/gate"} {
+				if !strings.Contains(text, want) {
+					t.Errorf("missing %q in %s", want, text)
+				}
+			}
+			compare := "https://github.com/o/r/compare/main...archfit/setup?expand=1"
+			if publish {
+				assertActions(t, f.actions, writeBodyAction)
+				if !strings.Contains(out.Next, compare) || !strings.Contains(f.body, "Open Checks") {
+					t.Fatal(out, f.body)
+				}
+				f.actions = nil
+			} else {
+				assertActions(t, f.actions)
+				if !strings.Contains(text, compare) || !strings.Contains(out.Next, Command+" --publish") {
+					t.Fatal(out)
+				}
+			}
+		}
 	}
 }
