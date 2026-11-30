@@ -55,28 +55,26 @@ func setupDependencies(deps *appDeps, dir string, noHooks bool) (setup.Dependenc
 		Init: func(ctx context.Context) (string, error) {
 			return runInit(ctx, &local, co, noHooks, true)
 		},
-		Hooks: func(ctx context.Context) string {
+		HooksReady: func() bool {
 			if noHooks {
-				return ""
+				return true
 			}
 			// Check installed commands rather than Codex trust: reinstalling an
 			// untrusted hook cannot grant trust and would rewrite it every run.
-			active := true
 			for _, harness := range []string{harnessClaude, harnessCodex} {
 				positions, err := installedHooks(filepath.Join(co.root, harnessConfigFile(harness)))
 				if err != nil {
-					active = false
-					break
+					return false
 				}
 				for _, h := range harnessHooks(harness) {
 					if _, ok := positions[h.event+" "+h.run]; !ok {
-						active = false
+						return false
 					}
 				}
 			}
-			if active {
-				return "hooks: active"
-			}
+			return true
+		},
+		Hooks: func(ctx context.Context) string {
 			var b strings.Builder
 			installInitHooks(ctx, &local, co.root, &b)
 			return b.String()

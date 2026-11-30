@@ -9,24 +9,20 @@ Authors can use advisory checks without signing in to the App or registering a p
 
 1. [Install the CLI and check the tools](getting-started.md#install-the-cli).
 2. Start on the default branch of a checkout with a GitHub `origin`.
-   Use Archfit `v0.10.0` or later for guided setup.
-   If a policy already exists, review pending edits to setup files **before the first run**.
-   Setup can commit those edits and push on that run.
-3. Run `archfit setup`. To omit the optional repository hooks, use `archfit setup --no-hooks` each time.
-   Setup can create the policy itself.
-4. If setup creates a policy, review the local files before you run setup again.
-   Check the owners, module boundaries, dependencies, and exception dates.
-   The next run can commit the setup files, push `archfit/setup`, and open the pull request.
-   If setup prints a compare link, open the pull request yourself. Use the saved body that setup names.
+   Check `archfit setup --help` for `--publish`, added in v0.10.1. For v0.10.0, follow the [guide at that tag](https://github.com/coupling-dev/archfit/blob/v0.10.0/docs/try-it-on-your-pull-request.md). Bare setup in that version can publish an existing policy or draft.
+3. On a CLI with `--publish`, run `archfit setup`. It prepares missing local files. To omit the optional repository hooks, add `--no-hooks` to each setup command.
+4. Review the listed files, including owners, module boundaries, dependencies, exception dates and the workflow pin.
+5. Run `archfit setup --publish` to commit the reviewed setup paths, push `archfit/setup`, and open its pull request.
+   For manual setup, open the compare link and use the body saved by the current `--publish` run. If setup stopped before saving it, rerun `--publish`.
+   With a signed-in `gh`, bare setup on the pushed branch lists pending edits first, then reports PR progress when the setup files are clean.
 
 ## Review the setup check
 
 1. Install the App for this repository from the setup link for your environment. For production, install [Archfit Review](https://github.com/apps/archfit-review/installations/new).
    If the account needs beta access, use the admission link in the job summary.
-2. Look for the App result on the current commit. A green Actions job alone does not confirm an upload.
+2. Open **Checks** on the setup pull request and read `archfit/gate` on the current commit. A green Actions job alone does not confirm an upload.
    If the App requests another upload, rerun the Archfit job for that commit.
-3. When the App reports that the setup check finished, review **Files changed** on that pull request. The result is not approval to merge.
-   Merge the setup pull request to start advisory checks.
+3. When the App confirms setup is ready to start advisory checks, review the policy and workflow in **Files changed**. The reviewer decides whether to merge.
 
 ## Check a feature pull request
 
