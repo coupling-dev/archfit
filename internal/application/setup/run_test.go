@@ -11,17 +11,19 @@ import (
 )
 
 const (
-	workflowAction  = "workflow"
-	createAction    = "create"
-	switchAction    = "switch"
-	pushAction      = "push"
-	commitAction    = "commit"
-	checkAction     = "check"
-	writeBodyAction = "body"
-	fixtureBranch   = "main"
-	devBuild        = "dev"
-	setupPRURL      = "https://github.com/o/r/pull/7"
-	runURL          = "https://github.com/o/r/actions/runs/42"
+	workflowAction    = "workflow"
+	createAction      = "create"
+	switchAction      = "switch"
+	pushAction        = "push"
+	commitAction      = "commit"
+	checkAction       = "check"
+	writeBodyAction   = "body"
+	fixtureBranch     = "main"
+	fixturePolicyPath = ".archfit.yaml"
+	fixtureClaudeHook = ".claude/settings.json"
+	devBuild          = "dev"
+	setupPRURL        = "https://github.com/o/r/pull/7"
+	runURL            = "https://github.com/o/r/actions/runs/42"
 )
 
 func TestSetupResumesAcrossExternalSteps(t *testing.T) {
@@ -254,7 +256,7 @@ func (f *setupFixture) WriteBody(body string) error {
 }
 func (f *setupFixture) ValidationPaths() []string { return f.Paths() }
 func (f *setupFixture) Paths() []string {
-	return slices.Concat([]string{".archfit.yaml", WorkflowPath}, f.hooks)
+	return slices.Concat([]string{fixturePolicyPath, WorkflowPath}, f.hooks)
 }
 func (f *setupFixture) HookPaths() []string { return f.hooks }
 
@@ -451,7 +453,7 @@ func TestCandidateActionPin(t *testing.T) {
 // branch after the check and before the commit, and the run before it says how to leave out the
 // hooks, while --no-hooks can still do that.
 func TestSetupSaysWhatItCommits(t *testing.T) {
-	hooks := []string{".claude/settings.json", ".codex/hooks.json"}
+	hooks := []string{fixtureClaudeHook, ".codex/hooks.json"}
 	for _, tc := range []struct {
 		name      string
 		hooks     []string
@@ -560,15 +562,15 @@ func TestPushedDraftListsPendingFilesBeforeReadingProgress(t *testing.T) {
 		openPR, pushed   bool
 		next, reviewPath string
 	}{
-		{"edited without PR", true, true, false, true, Command + " --publish", ".archfit.yaml"},
-		{"edited with PR", true, true, true, true, Command + " --publish", ".archfit.yaml"},
+		{"edited without PR", true, true, false, true, Command + " --publish", fixturePolicyPath},
+		{"edited with PR", true, true, true, true, Command + " --publish", fixturePolicyPath},
 		{"deleted workflow", false, true, true, true, "restore the missing policy or workflow, then " + Command, WorkflowPath},
 		{"deleted workflow after local commit", false, true, true, false, "restore the missing policy or workflow, then " + Command, WorkflowPath},
-		{"incomplete hooks", true, false, true, true, "repair the hook settings, then " + Command, ".claude/settings.json"},
+		{"incomplete hooks", true, false, true, true, "repair the hook settings, then " + Command, fixtureClaudeHook},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			f := setupFixture{branch: Branch, policy: true, workflow: tc.workflow, pushed: tc.pushed, pending: true, ready: true,
-				hooks: []string{".claude/settings.json"}, remoteErr: errors.New("progress should not be read")}
+				hooks: []string{fixtureClaudeHook}, remoteErr: errors.New("progress should not be read")}
 			if tc.openPR {
 				f.pr = PullRequest{Number: 7, State: "OPEN", URL: setupPRURL}
 			}
