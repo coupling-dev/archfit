@@ -8,17 +8,13 @@ Authors can use advisory checks without signing in to the App or registering a p
 ## Prepare the setup pull request
 
 1. [Install the CLI and check the tools](getting-started.md#install-the-cli).
-2. Run `archfit setup --help` to see whether your build supports guided setup.
-   The v0.9.0 release has no `setup` command. With that release, run `archfit init` for a missing policy.
-   Add the workflow from the [Action workflow reference](https://github.com/coupling-dev/archfit-action#workflow) and open a setup pull request from `archfit/setup`.
-   Then continue at [Review the setup check](#review-the-setup-check).
-3. For guided setup, start on the default branch of a checkout with a GitHub `origin`.
-   Use the candidate CLI supplied for your beta environment if applicable.
+2. Start on the default branch of a checkout with a GitHub `origin`.
+   Use Archfit `v0.10.0` or later for guided setup.
    If a policy already exists, review pending edits to setup files **before the first run**.
    Setup can commit those edits and push on that run.
-4. Run `archfit setup`. To omit the optional repository hooks, use `archfit setup --no-hooks` each time.
+3. Run `archfit setup`. To omit the optional repository hooks, use `archfit setup --no-hooks` each time.
    Setup can create the policy itself.
-5. If setup creates a policy, review the local files before you run setup again.
+4. If setup creates a policy, review the local files before you run setup again.
    Check the owners, module boundaries, dependencies, and exception dates.
    The next run can commit the setup files, push `archfit/setup`, and open the pull request.
    If setup prints a compare link, open the pull request yourself. Use the saved body that setup names.

@@ -1,6 +1,6 @@
 # Commands
 
-This reference describes the CLI in this checkout. The v0.9.0 release does not include `setup`, `status`, or `replay`. Run `archfit <command> --help` for their flags. Bare `archfit` prints a usage error; it runs no check or report.
+This reference describes the CLI in this checkout. Use `v0.10.0` or later for `setup`, `status`, and `replay`. Run `archfit <command> --help` for their flags. Bare `archfit` prints a usage error; it runs no check or report.
 
 ## Policy version
 
@@ -345,7 +345,7 @@ Doctor checks whether the policy names a person as an owner. A placeholder or an
 
 `archfit doctor [flags]` checks this checkout: the tools archfit uses and the hooks of the agent loop. `--fix` installs the hooks.
 
-The text report lists tools for languages found in the checkout. It checks the workflow pin using the Action step’s trailing version comment, such as `# v0.9.0`. A missing or conflicting comment gives “cannot tell.” Doctor does not fetch the version. The JSON format still lists all known tools.
+The text report lists tools for languages found in the checkout. It checks the workflow pin using the Action step’s trailing version comment, such as `# v0.10.0`. A missing or conflicting comment gives “cannot tell.” Doctor does not fetch the version. The JSON format still lists all known tools.
 
 The tools come in two tables:
 
