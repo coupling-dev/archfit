@@ -62,6 +62,9 @@ ENV PATH="/opt/archfit/analyzers/node/node_modules/.bin:/opt/archfit/bin:/opt/ar
     NUGET_PACKAGES=/tmp/archfit-nuget \
     ARCHFIT_DOTNET_ROSLYN=/opt/archfit/dotnet-roslyn \
     PYTHONNOUSERSITE=1
+# A mounted checkout is the working directory. The directory belongs to root, so
+# a mount over it works for any numeric user and an unmounted run cannot write.
+WORKDIR /src
 USER 65532:65532
 LABEL org.opencontainers.image.title="archfit" \
       org.opencontainers.image.description="Architecture fitness checker for Go, TypeScript, JavaScript, Python, Rust and C#" \

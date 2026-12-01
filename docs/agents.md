@@ -12,7 +12,7 @@ needs one.
 ```text
 Run `archfit rules` before you start and `archfit check` before you finish.
 Do what `next:` says. `archfit: pass` means done.
-Before a new dependency between modules: `archfit can <from> <to>`.
+Before a new dependency between modules: `archfit can <file> <target>`.
 If a rule is in your way: `archfit request -m "<why>"`, then wait or do other work.
 Never edit `.archfit.yaml`. Never copy code to get around a rule.
 ```
@@ -38,7 +38,7 @@ Ask an owner. Write only the reason:
 archfit request -m "<why you need it>"
 ```
 
-`request` takes the errors of the last `check`. Then wait, or do other work.
+`request` reads the local result, not the check on GitHub. If you committed or edited files after checking, repeat the same `archfit check` or `archfit can` command before you retry the request. Once the request is open, wait for the owner or do other work.
 Do not copy code to get around a rule. A copy is an error of the `duplication`
 rule.
 
@@ -48,7 +48,7 @@ until an owner approves the change.
 
 ### Hooks
 
-For Claude Code, install the user-level plugin once. It works in fresh clones
+For an optional alternative to repository hooks, install the Claude Code plugin once. It works in fresh clones
 and worktrees when the `archfit` binary is on `PATH`:
 
 ```text
@@ -131,7 +131,7 @@ The git pre-commit hook works with every harness. Install it with
 ```yaml
 repos:
   - repo: https://github.com/coupling-dev/archfit
-    rev: v0.9.0
+    rev: v0.10.2
     hooks:
       - id: archfit
 ```
@@ -163,7 +163,8 @@ do not. Each row links to the page that holds the detail.
 
 | Owner work | Command or page |
 | --- | --- |
-| Set up a repository | `archfit init`. See [getting started](getting-started.md). |
+| Start checks on GitHub pull requests | [First pull request](try-it-on-your-pull-request.md) |
+| Prepare a policy locally, without a workflow | `archfit init`. See [getting started](getting-started.md). |
 | Read the policy as a worker sees it | `archfit rules`. See [commands](commands.md). |
 | Preview a policy change | `archfit check --policy <candidate>`. See [commands](commands.md#check). |
 | See the state of the repository | `archfit report`. See [commands](commands.md#report). |
@@ -202,15 +203,5 @@ you to push again. Wait, or report the state.
 
 ## Install the portable skill
 
-Install the skill shipped in the binary:
-
-```sh
-archfit skill install
-```
-
-The command writes `.claude/skills/archfit`. Use `--dir` for another skills
-directory. It preserves local changes unless you pass `--force`.
-
-The repository also keeps portable skill sources under `skills/archfit/`.
-Point an agent harness at that directory or copy it into the harness's skill
-directory. Read the skill's [instructions](../skills/archfit/SKILL.md).
+The repository contains the [portable skill](../skills/archfit/SKILL.md) for onboarding and for checking code changes. The marketplace plugin installs hooks only. It does not install the CLI or the portable skill.
+If your harness supports skills, point it at `skills/archfit/` or copy that directory into its skill directory.

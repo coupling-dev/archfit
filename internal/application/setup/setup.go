@@ -55,6 +55,8 @@ type Files interface {
 	WriteWorkflow(branch, tag, sha string) error
 	PinNote() string
 	Exceptions() ([]string, error)
+	// OwnerNamed reports whether the policy names a person as an owner.
+	OwnerNamed() (bool, error)
 	WriteBody(body string) error
 	Paths() []string
 	ValidationPaths() []string
@@ -82,7 +84,7 @@ type Git interface {
 	Commit(context.Context, []string) error
 	Pushed(context.Context, string) (bool, error)
 	PushSafety(context.Context, string, []string) (https bool, err error)
-	ValidateRemote(context.Context, string, string, []string) error
+	ValidateRemote(context.Context, string, string, []string) (string, error)
 	Push(context.Context, string) error
 }
 
@@ -118,20 +120,25 @@ type GitHub interface {
 
 // Dependencies contains the ports that carry out setup.
 type Dependencies struct {
-	Files     Files
-	Git       Git
-	GitHub    GitHub
-	Init      func(context.Context) (string, error)
-	Check     func(context.Context, string) (CheckResult, error)
-	Hooks     func(context.Context) string
-	Replay    func(context.Context, string) (ReplaySummary, error)
-	Decisions func() ([]string, error)
-	Version   string
+	Files      Files
+	Git        Git
+	GitHub     GitHub
+	Init       func(context.Context) (string, []Unread, error)
+	Check      func(context.Context, string) (CheckResult, error)
+	HooksReady func() bool
+	Hooks      func(context.Context) string
+	Replay     func(context.Context, string) (ReplaySummary, error)
+	Decisions  func() ([]string, error)
+	Version    string
 	// ActionRef and ActionRefNote pin the Action to an exact commit instead of
 	// a released tag. Only a candidate build sets both; the defaults are empty,
 	// and setup refuses a partial override instead of guessing.
 	ActionRef, ActionRefNote string
 }
+
+// Unread is evidence the draft policy could not read. Path is empty when a
+// missing tool affects the whole checkout; Fix is empty when no step is known.
+type Unread struct{ Path, Fix string }
 
 // ReplaySummary counts where the current policy would have asked for help.
 type ReplaySummary struct {
@@ -168,13 +175,15 @@ const (
 	Required     State = "required checks on"
 	NoPolicy     State = "no workflow yet"
 	NoWorkflow   State = "policy, no workflow"
-	Unpublished  State = "setup pull request open; the App is not installed"
+	Draft        State = "local draft ready"
+	OpenPR       State = "setup pull request open"
+	PendingCheck State = "App check in progress"
+	ReviewCheck  State = "App check requires review"
 	ComparePR    State = "setup pull request not opened"
-	ManualPR     State = "setup pull request not opened; gh is not signed in"
-	OfflinePR    State = "setup pull request not opened; could not reach GitHub"
+	ManualPR     State = "pull request status unknown; gh is not signed in"
+	OfflinePR    State = "pull request status unknown; could not reach GitHub"
 	NeedsScope   State = "stopped before the push"
-	NoCheck      State = "waiting for the App"
-	CheckPresent State = "waiting for the merge"
+	NoCheck      State = "no App check on the current head"
 	Closed       State = "closed"
 )
 
@@ -192,6 +201,24 @@ type Outcome struct {
 	Next  string
 	Exit  int
 	After []string
+
+	unread []Unread
+}
+
+// Actor names the person or service responsible for the next stage.
+func (o Outcome) Actor() string {
+	switch o.State {
+	case NoCheck, OpenPR, Required:
+		return "repository administrator"
+	case Advisory:
+		return "policy owner"
+	case ReviewCheck:
+		return "pull request reviewer"
+	case PendingCheck:
+		return "GitHub Actions and the Archfit App"
+	default:
+		return "developer"
+	}
 }
 
 // Next describes the single action to take after a step.
@@ -201,17 +228,21 @@ func Next(p Progress) string {
 		link = InstallURL
 	}
 	switch p.State {
-	case NoPolicy:
+	case NoPolicy, NoWorkflow:
 		return Command
+	case Draft:
+		return Command + " --publish"
 	case NeedsScope:
 		return refreshNext
-	case NoWorkflow, Unpublished, NoCheck:
-		return "install the App: " + link
+	case OpenPR, NoCheck:
+		return "confirm App access for this repository: " + link
+	case PendingCheck:
+		return "wait for the check: " + p.PR.URL + "/checks"
+	case ReviewCheck:
+		return "review the checks: " + p.PR.URL + "/checks"
 	case ManualPR, OfflinePR, ComparePR:
 		return fmt.Sprintf("open the pull request: https://github.com/%s/compare/%s...%s?expand=1",
 			p.Repo, url.PathEscape(p.Default), Branch)
-	case CheckPresent:
-		return fmt.Sprintf("merge #%d: %s", p.PR.Number, p.PR.URL)
 	case Closed:
 		return fmt.Sprintf("pull request #%d was closed; reopen it, or delete the branch archfit/setup, then archfit setup", p.PR.Number)
 	case Advisory:
@@ -286,16 +317,17 @@ func Body(version, link, pinNote string, replay *ReplaySummary, decisions []stri
 			fmt.Fprintf(&b, "- %s\n", line)
 		}
 	}
-	fmt.Fprintf(&b, "\n## Next\n\n1. Install the Archfit App: %s\n2. Merge this pull request.\n", link)
+	fmt.Fprintf(&b, "\n## Next\n\n1. Install the Archfit App: %s\n2. Open Checks on this pull request and read `archfit/gate` on the current commit. Follow any request for a fresh run.\n3. Review Files changed before deciding whether to merge.\n", link)
 	return b.String()
 }
 
 // Detection is the state and branch metadata read before setup advances.
 type Detection struct {
 	Progress
-	branch string
-	pushed bool
-	login  Login
+	branch   string
+	workflow bool
+	pushed   bool
+	login    Login
 }
 
 // Detect reads the checkout and the remote default branch before any setup writes.
@@ -365,26 +397,32 @@ func Detect(ctx context.Context, d Dependencies, out *Outcome) (Detection, bool)
 			return s, false
 		}
 	}
+	if s.branch == Branch {
+		s.pushed, err = d.Git.Pushed(ctx, Branch)
+		if err != nil {
+			next := "check the remote setup branch, then " + Command
+			var branch unsafeBranch
+			if errors.As(err, &branch) {
+				next = "sync " + Branch + " with origin/" + Branch + ", then " + Command
+			}
+			out.stop(err, next)
+			return s, false
+		}
+	}
+	s.workflow = workflow
 	switch {
 	case !policy:
 		s.State = NoPolicy
 	case !workflow:
 		s.State = NoWorkflow
 	default:
-		s.State = Unpublished
-		if s.branch == Branch {
-			s.pushed, err = d.Git.Pushed(ctx, Branch)
-			if err != nil {
-				out.stop(err, "check the remote setup branch, then archfit setup")
-				return s, false
-			}
-		}
+		s.State = Draft
 	}
 	return s, true
 }
 
 // Run detects the current state and advances to the next manual step.
-func Run(ctx context.Context, d Dependencies) Outcome {
+func Run(ctx context.Context, d Dependencies, publishDraft bool) Outcome {
 	var out Outcome
 	s, ok := Detect(ctx, d, &out)
 	if !ok {
@@ -398,35 +436,39 @@ func Run(ctx context.Context, d Dependencies) Outcome {
 	case Required:
 		out.add("required: a fail blocks a merge when a branch ruleset requires archfit/gate")
 		out.add("setup page: %s", AppURL)
-	case NoPolicy:
-		lines, err := d.Init(ctx)
-		out.append(lines)
-		if err != nil {
-			out.stop(err, "fix the init error, then archfit setup")
-			return out
-		}
-		if summary := out.replay(ctx, s.Default, d.Replay); summary != nil {
-			out.add("replay: %d merged pull requests read: %s", summary.Read, summary.counts())
-		}
-		decisions, err := decisionLines(d)
-		if err != nil {
-			out.stop(err, "fix .archfit.yaml")
-			return out
-		}
-		if len(decisions) != 0 {
-			out.add("for the owner to decide:")
-			for _, line := range decisions {
-				out.add("  %s", line)
-			}
-		}
-		// The run that commits prints its lines only at its end, so this is
-		// the last point where --no-hooks keeps the hooks out of the branch.
-		if hooks := d.Files.HookPaths(); len(hooks) > 0 {
-			out.add("the next %s commits the setup files, with %s, on %s and pushes the branch; add --no-hooks to that run to leave out the hook files",
-				Command, strings.Join(hooks, " and "), Branch)
-		}
 	default:
-		publish(ctx, d, s, &out)
+		if publishDraft && (s.State == NoPolicy || !s.workflow) {
+			out.stop(errors.New("local setup files are incomplete"), Command)
+			return out
+		}
+		if s.branch != Branch && !publishDraft {
+			prepare(ctx, d, s, &out)
+			break
+		}
+		paths, err := d.Git.Pending(ctx, d.Files.Paths())
+		if err != nil {
+			out.stop(err, "fix the git error, then archfit setup")
+			return out
+		}
+		switch {
+		case s.pushed && len(paths) == 0:
+			s.login = d.GitHub.Auth(ctx)
+			readPublished(ctx, d, s, &out, publishDraft)
+		case !publishDraft:
+			reviewDraft(d, paths, &out, true)
+			if s.State == NoPolicy || !s.workflow {
+				out.Next = "restore the missing policy or workflow, then " + Command
+			} else if !d.HooksReady() {
+				out.Next = "repair the hook settings, then " + Command
+			}
+		case !d.HooksReady():
+			out.stop(errors.New("local setup files are incomplete"), Command)
+		default:
+			publish(ctx, d, s, &out, paths)
+		}
+	}
+	if out.State == Draft && out.Next == "" {
+		draftSteps(d, &out)
 	}
 	if out.Next == "" {
 		out.Next = Next(out.Progress)
@@ -434,10 +476,91 @@ func Run(ctx context.Context, d Dependencies) Outcome {
 	return out
 }
 
-func publish(ctx context.Context, d Dependencies, s Detection, out *Outcome) {
-	// A draft is checked and committed only when there are setup paths to publish.
-	out.add("kept .archfit.yaml")
-	if s.State == NoWorkflow {
+// ownerNext is the first step while the policy names no person as owner.
+const ownerNext = "put your GitHub login in owners in .archfit.yaml, then " + Command
+
+// draftSteps puts the owner before publication when the policy names none, and
+// shows what the draft could not read. Publication stays the explicit step
+// after them; setup never runs it for the person.
+func draftSteps(d Dependencies, out *Outcome) {
+	named, err := d.Files.OwnerNamed()
+	if err != nil {
+		out.stop(err, "fix .archfit.yaml, then "+Command)
+		return
+	}
+	out.After = append(out.After, unreadSteps(out.unread)...)
+	if !named {
+		out.Next = ownerNext
+		out.After = append(out.After, "then: "+Command+" --publish")
+	}
+}
+
+// maxUnreadPaths bounds the paths one step names; the rest are counted.
+const maxUnreadPaths = 3
+
+// unreadSteps names, for each fix, the paths it reads, in first-seen order.
+func unreadSteps(items []Unread) []string {
+	type group struct {
+		fix   string
+		paths []string
+	}
+	var groups []*group
+	for _, u := range items {
+		i := slices.IndexFunc(groups, func(g *group) bool { return g.fix == u.Fix })
+		if i < 0 {
+			groups = append(groups, &group{fix: u.Fix})
+			i = len(groups) - 1
+		}
+		if u.Path != "" && !slices.Contains(groups[i].paths, u.Path) {
+			groups[i].paths = append(groups[i].paths, u.Path)
+		}
+	}
+	var steps []string
+	for _, g := range groups {
+		shown := min(len(g.paths), maxUnreadPaths)
+		list := strings.Join(g.paths[:shown], ", ")
+		if more := len(g.paths) - shown; more > 0 {
+			list += fmt.Sprintf(" and %d more", more)
+		}
+		switch {
+		case g.fix != "" && list != "":
+			steps = append(steps, "to read "+list+": "+g.fix)
+		case g.fix != "":
+			steps = append(steps, "to finish reading: "+g.fix)
+		case list != "":
+			steps = append(steps, "check "+list)
+		}
+	}
+	return steps
+}
+
+func prepare(ctx context.Context, d Dependencies, s Detection, out *Outcome) {
+	if s.State == NoPolicy {
+		lines, unread, err := d.Init(ctx)
+		out.append(lines)
+		out.unread = unread
+		if err != nil {
+			out.stop(err, "fix the init error, then archfit setup")
+			return
+		}
+		if summary := out.replay(ctx, s.Default, d.Replay); summary != nil {
+			out.add("replay: %d merged pull requests read: %s", summary.Read, summary.counts())
+		}
+		decisions, err := decisionLines(d)
+		if err != nil {
+			out.stop(err, "fix .archfit.yaml")
+			return
+		}
+		if len(decisions) != 0 {
+			out.add("for the owner to decide:")
+			for _, line := range decisions {
+				out.add("  %s", line)
+			}
+		}
+	} else {
+		out.add("kept .archfit.yaml")
+	}
+	if !s.workflow {
 		tag, sha := d.ActionRefNote, d.ActionRef
 		overridden := tag != "" || sha != ""
 		var err error
@@ -462,7 +585,13 @@ func publish(ctx context.Context, d Dependencies, s Detection, out *Outcome) {
 	} else {
 		out.append(d.Files.PinNote())
 	}
-	out.append(d.Hooks(ctx))
+	if !d.HooksReady() {
+		out.append(d.Hooks(ctx))
+		if !d.HooksReady() {
+			out.stop(errors.New("hook setup is incomplete"), "repair the hook settings or run archfit setup --no-hooks")
+			return
+		}
+	}
 	if next, err := d.Files.SafePaths(); err != nil {
 		out.stop(err, next)
 		return
@@ -471,6 +600,26 @@ func publish(ctx context.Context, d Dependencies, s Detection, out *Outcome) {
 	if err != nil {
 		out.stop(err, "fix the git error, then archfit setup")
 		return
+	}
+	reviewDraft(d, paths, out, false)
+}
+
+func reviewDraft(d Dependencies, paths []string, out *Outcome, onSetupBranch bool) {
+	out.State = Draft
+	if len(paths) > 0 {
+		out.add("review changes to: %s", strings.Join(paths, ", "))
+	}
+	out.add("Publication will push %s and open a pull request or give you a link to open it.", Branch)
+	if hooks := d.Files.HookPaths(); !onSetupBranch && len(hooks) > 0 {
+		out.add("review %s or use --no-hooks to exclude those paths", strings.Join(hooks, " and "))
+	}
+}
+
+func publish(ctx context.Context, d Dependencies, s Detection, out *Outcome, paths []string) {
+	if s.pushed {
+		if _, ok := validatePublished(ctx, d, s, out); !ok {
+			return
+		}
 	}
 	if len(paths) > 0 && !commit(ctx, d, &s, out, paths) {
 		return
@@ -514,7 +663,19 @@ func publish(ctx context.Context, d Dependencies, s Detection, out *Outcome) {
 		}
 		out.add("pushed %s", Branch)
 	}
-	if err := d.Git.ValidateRemote(ctx, Branch, s.Default, d.Files.Paths()); err != nil {
+	readPublished(ctx, d, s, out, true)
+}
+
+func readPublished(ctx context.Context, d Dependencies, s Detection, out *Outcome, publishDraft bool) {
+	if head, ok := validatePublished(ctx, d, s, out); ok {
+		out.State = OpenPR
+		publishPR(ctx, d, s, out, publishDraft, head)
+	}
+}
+
+func validatePublished(ctx context.Context, d Dependencies, s Detection, out *Outcome) (string, bool) {
+	head, err := d.Git.ValidateRemote(ctx, Branch, s.Default, d.Files.Paths())
+	if err != nil {
 		next := "could not reach origin; check the connection, then archfit setup"
 		var branch unsafeBranch
 		if errors.As(err, &branch) {
@@ -525,10 +686,9 @@ func publish(ctx context.Context, d Dependencies, s Detection, out *Outcome) {
 			next = "delete the branch archfit/setup only if you do not need its commits (it contains hook settings), then archfit setup --no-hooks"
 		}
 		out.stop(err, next)
-		return
+		return "", false
 	}
-	out.State = Unpublished
-	publishPR(ctx, d, s, out)
+	return head, true
 }
 
 func commit(ctx context.Context, d Dependencies, s *Detection, out *Outcome, paths []string) bool {
@@ -576,7 +736,7 @@ func decisionLines(d Dependencies) ([]string, error) {
 	return d.Files.Exceptions()
 }
 
-func publishPR(ctx context.Context, d Dependencies, s Detection, out *Outcome) {
+func publishPR(ctx context.Context, d Dependencies, s Detection, out *Outcome, publishDraft bool, head string) {
 	out.InstallURL = InstallURL
 	switch {
 	case s.login.Ready:
@@ -589,7 +749,12 @@ func publishPR(ctx context.Context, d Dependencies, s Detection, out *Outcome) {
 			if pr.State == "OPEN" {
 				out.InstallURL = installLink(d.GitHub.InstallTarget(ctx, s.Repo))
 			}
-			showPR(ctx, d.GitHub, pr, s.Repo, out)
+			showPR(ctx, d.GitHub, pr, s.Repo, head, out)
+			return
+		}
+		if !publishDraft {
+			out.State = ComparePR
+			manualRecovery(out, false)
 			return
 		}
 		out.InstallURL = installLink(d.GitHub.InstallTarget(ctx, s.Repo))
@@ -597,11 +762,16 @@ func publishPR(ctx context.Context, d Dependencies, s Detection, out *Outcome) {
 			out.add("warning: fork pull requests do not receive an id-token")
 		}
 	case s.login.Unreachable != "":
-		// Not knowing is not the same as no pull request: say both.
+		out.State = OfflinePR
 		out.add("could not reach GitHub: %s", s.login.Unreachable)
 		out.add("pull request: open it, or check on GitHub; gh cannot show it")
 	default:
+		out.State = ManualPR
 		out.add("pull request: open it, or check on GitHub; gh cannot show it")
+	}
+	if !publishDraft {
+		manualRecovery(out, false)
+		return
 	}
 	decisions, err := decisionLines(d)
 	if err != nil {
@@ -616,8 +786,7 @@ func publishPR(ctx context.Context, d Dependencies, s Detection, out *Outcome) {
 		out.stop(err, "fix the pull request body file")
 		return
 	}
-	switch {
-	case s.login.Ready:
+	if s.login.Ready {
 		pr, err := d.GitHub.Create(ctx, s.Repo, s.Default, Branch)
 		if err == nil {
 			out.add("opened setup pull request #%d: %s", pr.Number, pr.URL)
@@ -625,22 +794,33 @@ func publishPR(ctx context.Context, d Dependencies, s Detection, out *Outcome) {
 		}
 		out.add("could not open the pull request: %v", err)
 		out.State = ComparePR
-	case s.login.Unreachable != "":
-		out.State = OfflinePR
-	default:
-		out.State = ManualPR
 	}
-	out.add("pull request body: %s", BodyPath)
-	out.After = append(out.After, "the App, once the pull request is open: "+out.InstallURL)
+	manualRecovery(out, true)
 }
 
-func showPR(ctx context.Context, gh GitHub, pr PullRequest, repo string, out *Outcome) {
+func manualRecovery(out *Outcome, bodySaved bool) {
+	if bodySaved {
+		out.add("pull request body: %s", BodyPath)
+	} else {
+		out.add("%s", Next(out.Progress))
+		out.add("rerun publication to generate the pull request body at %s for the current branch", BodyPath)
+		out.Next = Command + " --publish"
+	}
+	out.After = append(out.After, "once the pull request is open, confirm App access: "+out.InstallURL,
+		"open Checks on that pull request and read archfit/gate on its current commit")
+}
+
+func showPR(ctx context.Context, gh GitHub, pr PullRequest, repo, head string, out *Outcome) {
 	out.PR = pr
 	if pr.State != "OPEN" {
 		out.stop(fmt.Errorf("setup pull request #%d was closed without a merge: %s", pr.Number, pr.URL), Next(Progress{State: Closed, PR: pr}))
 		return
 	}
-	check, err := gh.Check(ctx, repo, pr.HeadRefOid)
+	if head == "" || pr.HeadRefOid != head {
+		out.stop(fmt.Errorf("pull request #%d head does not match the validated setup commit: %s", pr.Number, pr.URL), "run archfit setup again to check the current head")
+		return
+	}
+	check, err := gh.Check(ctx, repo, head)
 	if err != nil {
 		out.stop(err, "fix the App check lookup, then archfit setup")
 		return
@@ -648,6 +828,7 @@ func showPR(ctx context.Context, gh GitHub, pr PullRequest, repo string, out *Ou
 	out.add("setup pull request #%d is open: %s", pr.Number, pr.URL)
 	if check.Status == "" {
 		out.State = NoCheck
+		out.add("checks: %s/checks", pr.URL)
 		if link := gh.RerunLink(ctx, repo, pr.HeadRefOid); link != "" {
 			out.After = append(out.After, "if the check does not start within a minute, re-run it: "+link)
 		}
@@ -655,7 +836,12 @@ func showPR(ctx context.Context, gh GitHub, pr PullRequest, repo string, out *Ou
 		out.add("setup page: %s", AppURL)
 		return
 	}
-	out.State = CheckPresent
+	if check.Status != "completed" {
+		out.State = PendingCheck
+	} else {
+		out.add("Files changed: %s/files", pr.URL)
+		out.State = ReviewCheck
+	}
 	label := check.Status
 	if check.Conclusion != "" {
 		label += ", " + check.Conclusion

@@ -144,9 +144,13 @@ func (g Git) Fetch(ctx context.Context, branch string) error {
 // Aligned reports whether the local default branch has no unpublished commits.
 // A local branch behind origin after a squash merge is still set up.
 func (g Git) Aligned(ctx context.Context, branch string) (bool, error) {
+	return g.isAncestor(ctx, headsRef+branch, OriginRef(branch))
+}
+
+func (g Git) isAncestor(ctx context.Context, older, newer string) (bool, error) {
 	o, err := (NonInteractive{g.Runner}).Run(ctx, toolrun.ToolCmd{
 		Name: gitBinary, WorkDir: g.Root, Timeout: gitTimeout,
-		Args: []string{"merge-base", "--is-ancestor", headsRef + branch, OriginRef(branch)},
+		Args: []string{"merge-base", "--is-ancestor", older, newer},
 	})
 	switch {
 	case err != nil:
@@ -293,7 +297,8 @@ func (g Git) Commit(ctx context.Context, paths []string) error {
 	return err
 }
 
-// Pushed checks the live remote, not a possibly stale tracking ref.
+// Pushed checks the live remote. An absent or older remote can be published;
+// a newer or diverged remote must be reconciled first.
 func (g Git) Pushed(ctx context.Context, branch string) (bool, error) {
 	local, err := g.run(ctx, "rev-parse", "--verify", headsRef+branch)
 	if err != nil {
@@ -305,9 +310,27 @@ func (g Git) Pushed(ctx context.Context, branch string) (bool, error) {
 	}
 	for line := range strings.SplitSeq(remote, "\n") {
 		sha, ref, _ := strings.Cut(line, "\t")
-		if ref == headsRef+branch {
-			return sha == local, nil
+		if ref != headsRef+branch {
+			continue
 		}
+		if sha == local {
+			return true, nil
+		}
+		if err := g.Fetch(ctx, branch); err != nil {
+			return false, err
+		}
+		remoteHead, err := g.run(ctx, "rev-parse", OriginRef(branch))
+		if err != nil || remoteHead == local {
+			return remoteHead == local, err
+		}
+		canPush, err := g.isAncestor(ctx, remoteHead, local)
+		if err != nil {
+			return false, err
+		}
+		if !canPush {
+			return false, branchError("the local setup branch is behind or has diverged from origin/" + branch)
+		}
+		return false, nil
 	}
 	return false, nil
 }
@@ -336,23 +359,26 @@ func (g Git) PushSafety(ctx context.Context, base string, paths []string) (bool,
 }
 
 // ValidateRemote fetches and validates the actual branch used for the pull request.
-func (g Git) ValidateRemote(ctx context.Context, branch, base string, paths []string) error {
+func (g Git) ValidateRemote(ctx context.Context, branch, base string, paths []string) (string, error) {
 	ref := OriginRef(branch)
 	if _, err := g.run(ctx, "fetch", "--no-tags", "origin", "+"+headsRef+branch+":"+ref); err != nil {
-		return err
+		return "", err
 	}
 	remote, err := g.run(ctx, "rev-parse", ref)
 	if err != nil {
-		return err
+		return "", err
 	}
 	local, err := g.run(ctx, "rev-parse", gitHead)
 	if err != nil {
-		return err
+		return "", err
 	}
 	if remote != local {
-		return branchError("remote setup branch does not match the local branch")
+		return "", branchError("remote setup branch does not match the local branch")
 	}
-	return g.validateRange(ctx, base, ref, paths)
+	if err := g.validateRange(ctx, base, remote, paths); err != nil {
+		return "", err
+	}
+	return remote, nil
 }
 
 func (g Git) validateRange(ctx context.Context, base, head string, paths []string) error {

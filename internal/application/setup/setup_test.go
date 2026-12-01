@@ -15,13 +15,13 @@ func TestNext(t *testing.T) {
 		want  string
 	}{
 		{NoPolicy, "archfit setup"},
-		{NoWorkflow, "install the App: " + InstallURL},
-		{Unpublished, "install the App: " + InstallURL},
+		{NoWorkflow, Command},
+		{OpenPR, "confirm App access for this repository: " + InstallURL},
 		{NeedsScope, "gh auth refresh -s workflow"},
 		{ManualPR, "open the pull request: https://github.com/o/r/compare/release%2Fmain...archfit/setup?expand=1"},
 		{OfflinePR, "open the pull request: https://github.com/o/r/compare/release%2Fmain...archfit/setup?expand=1"},
-		{NoCheck, "install the App: " + InstallURL},
-		{CheckPresent, "merge #7: https://github.com/o/r/pull/7"},
+		{NoCheck, "confirm App access for this repository: " + InstallURL},
+		{ReviewCheck, "review the checks: https://github.com/o/r/pull/7/checks"},
 		{Closed, "pull request #7 was closed; reopen it, or delete the branch archfit/setup, then archfit setup"},
 		{Advisory, "open the setup page: " + AppURL},
 		{Required, "check that a branch ruleset requires archfit/gate: https://github.com/o/r/settings/rules"},
@@ -68,7 +68,7 @@ func TestBody(t *testing.T) {
 		"This pull request sets up archfit 0.10.0:",
 		"Checks are advisory: nothing blocks a merge until an owner makes the check required.",
 		"1. Install the Archfit App: " + InstallURL,
-		"2. Merge this pull request.",
+		"2. Open Checks on this pull request and read `archfit/gate` on the current commit.",
 	} {
 		if !strings.Contains(bare, line) {
 			t.Errorf("missing %q in %q", line, bare)

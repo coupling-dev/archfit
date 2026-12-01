@@ -39,7 +39,7 @@
 // writes the file, `pass` and `unknown` too, so "last" is the last
 // command, not the last failure; a `check --policy` preview does not. The
 // output is last only for the same HEAD and the same working tree: an edit
-// after the check, a commit or a checkout makes it "run archfit check first"
+// after the check, a commit or a checkout invalidates the stored result
 // (design 4, no stale state).
 //
 // # Errors
@@ -227,22 +227,27 @@ func (s Service) Ask(ctx context.Context, in Input) (Outcome, error) {
 	return Outcome{Request: req, Number: sent.Number, URL: sent.URL}, nil
 }
 
-// current returns the stored output when it was produced on this HEAD and
-// this working tree.
+const localResultNext = "run archfit check for a change, or repeat archfit can for a dependency. Then retry the request. The CLI reads the local result, not the GitHub check."
+
+// current returns the stored result only for the same HEAD and working tree.
 func (s Service) current(ctx context.Context) (Last, error) {
 	last, ok, err := s.Last.Last(ctx)
 	if err != nil {
 		return Last{}, fmt.Errorf("read the last output: %w", err)
 	}
-	if !ok || (last.Check == nil) == (last.Can == nil) {
-		return Last{}, fmt.Errorf("%w: run archfit check first", ErrNoLastResult)
+	if !ok || last.Tree == "" || (last.Check == nil) == (last.Can == nil) {
+		return Last{}, fmt.Errorf("%w: %s", ErrNoLastResult, localResultNext)
 	}
 	now, err := s.Checkout.Checkout(ctx)
 	if err != nil {
 		return Last{}, fmt.Errorf("read the checkout: %w", err)
 	}
-	if last.Tree == "" || last.Tree != now.Tree || head(last) != now.Head {
-		return Last{}, fmt.Errorf("%w: run archfit check first", ErrNoLastResult)
+	if last.Tree != now.Tree || head(last) != now.Head {
+		next := "run archfit check again"
+		if last.Can != nil {
+			next = "repeat the same archfit can command"
+		}
+		return Last{}, fmt.Errorf("%w: the checkout changed. %s, then retry the request", ErrNoLastResult, next)
 	}
 	return last, nil
 }

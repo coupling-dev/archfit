@@ -1,20 +1,22 @@
 # Troubleshooting
 
-Start with `archfit doctor` for tool and hook status, then follow the failed command's `next:` line.
+Start with `archfit doctor` for tool and hook status. Read the failed command's `next:` line.
+
+## The CLI has no current local result for a request
+
+After an edit or commit, repeat the command that supplied the result. Use `archfit check` for a code change. Repeat the original `archfit can` query for a proposed dependency. Then retry the request. A GitHub check does not replace the local result.
+
+If the CLI reports `outcome unknown`, the request might already be on GitHub. Inspect the pull request or issue before you send another request.
 
 ## Unexpected exit status
 
-| Exit | Meaning                                                    | Action                                                                              |
-| ---- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `0`  | Pass, yes, or done.                                        | No repair is needed. `report` can show errors and still exit 0: it decides nothing. |
-| `1`  | The change fails a rule, or a dependency is not allowed.   | Follow `next:`: fix the code or ask an owner.                                       |
-| `2`  | Unknown, wrong usage, a tool error, or an interrupted run. | Read stderr and the record. Fix the named cause, then run again.                    |
-
-Unknown commands and flags also exit `2`. Missing evidence never passes. See [Commands](commands.md#exit-codes).
+Read the record and the error output. If the verdict is `unknown`, restore the input that the record names and run the check again.
+Use the [exit code table](results.md#exit-codes) to distinguish a failed rule from a missing verdict.
 
 ## Missing or version 2 policy
 
-Remove a version 2 `.archfit.yaml` first. Run `archfit init` in the repository. It creates a version 1 policy. Read the result, then open a pull request with it. `check` no longer runs an Archfit 3 check.
+If the repository has no policy, [create a local policy](getting-started.md#create-a-local-policy).
+If it has a version 2 policy, see the [migration notes](configuration.md#version-2-archfit-3).
 
 A path glob that matches nothing, an unknown module, or a malformed rule stops the check. Workers must not change the policy to pass: use `archfit request -m "<why>"` when the approved architecture must change.
 
@@ -22,15 +24,7 @@ See [Configuration](configuration.md).
 
 ## Policy from archfit 1.x or older
 
-Archfit 1.x and older also wrote `version: 1`, with a different schema. When a version 1 file has a key only that format had, `check` stops with one record:
-
-```text
-.archfit.yaml: policy: this is a policy from archfit 1.x or older, which this engine does not read
-  why: archfit 1.x wrote version 1 too, with other keys, and this engine cannot convert it
-  next: move it aside and run archfit init
-```
-
-The keys are a top-level `coupling` or `ai`, a `type` in a rule, and `scip` or `clones` under `analyzers`. Move the file aside, run `archfit init`, and read the new policy. A version 1 file with any other unknown key keeps its own error for that key.
+A legacy file can also say `version: 1`. If the record names the old format, use the [legacy policy notes](configuration.md#version-1-from-archfit-1x).
 
 ## Policy differs from the target
 

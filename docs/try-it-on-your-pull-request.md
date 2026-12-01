@@ -1,38 +1,52 @@
-# Try it on your pull request
+# Try Archfit on your first pull request
 
-In [Pumba](https://github.com/alexei-led/pumba), a change added a dependency and [the check failed](https://github.com/alexei-led/pumba/pull/414). The author [requested it](https://github.com/alexei-led/pumba/issues/415), and the owner [answered](https://github.com/alexei-led/pumba/pull/418) with one line in the policy. The answer is remembered for the next change.
+Start with advisory checks on a pull request in the same repository.
+The Archfit Action runs the check. The Archfit App publishes the result as `archfit/gate`.
+Advisory checks do not block merges. They need an admitted beta account and an App installation.
+Authors can use advisory checks without signing in to the App or registering a passkey.
 
-## Set up advisory checks
+## Prepare the setup pull request
 
-1. Install the CLI. On macOS or Linux with Homebrew:
+1. [Install the CLI and check the tools](getting-started.md#install-the-cli).
+2. Start on the default branch of a checkout with a GitHub `origin`.
+   Check `archfit setup --help` for `--publish`, added in v0.10.1. For v0.10.0, follow the [guide at that tag](https://github.com/coupling-dev/archfit/blob/v0.10.0/docs/try-it-on-your-pull-request.md). Bare setup in that version can publish an existing policy or draft.
+3. On a CLI with `--publish`, run `archfit setup`. It prepares missing local files. To omit the optional repository hooks, add `--no-hooks` to each setup command.
+4. Review the listed files, including owners, module boundaries, dependencies, exception dates and the workflow pin.
+   If `next:` asks for an owner, put your GitHub login in `owners` in `.archfit.yaml` and run `archfit setup` again. Lines after `next:` name any file that setup could not read and the step that fixes it.
+5. Run `archfit setup --publish` to commit the reviewed setup paths, push `archfit/setup`, and open its pull request.
+   For manual setup, open the compare link and use the body saved by the current `--publish` run. If setup stopped before saving it, rerun `--publish`.
+   With a signed-in `gh`, bare setup on the pushed branch lists pending edits first, then reports PR progress when the setup files are clean.
 
-   ```sh
-   brew install coupling-dev/tap/archfit
-   ```
+## Review the setup check
 
-   On Linux without Homebrew, download the binary for your architecture from the [releases page](https://github.com/coupling-dev/archfit/releases), verify it against `SHA256SUMS`, and put it on your `PATH`.
-2. From the default branch of a checkout with a GitHub `origin`, run `archfit setup`. Read the policy and follow each `next:` line, running `archfit setup` again when asked. Setup writes the workflow and opens a setup pull request, or prints a compare link to open one yourself.
-3. Install the App for the repository from the link printed by setup. If the check does not start, use the printed re-run link.
-4. Review and merge the setup pull request. Run `archfit setup` again on the default branch:
+1. Install the App for this repository from the setup link for your environment. For production, install [Archfit Review](https://github.com/apps/archfit-review/installations/new).
+   If the account needs beta access, use the admission link in the job summary.
+2. Open **Checks** on the setup pull request and read `archfit/gate` on the current commit. A green Actions job alone does not confirm an upload.
+   If the App requests another upload, rerun the Archfit job for that commit.
+3. When the App confirms setup is ready to start advisory checks, review the policy and workflow in **Files changed**. The reviewer decides whether to merge.
 
-   ```text
-   advisory: checks report on each pull request and do not block a merge
-   state: advisory checks on
-   next: open the setup page: https://app.coupling.dev
-   an owner approves the first policy there, then makes the check required
-   ```
+## Check a feature pull request
 
-   An owner approves the first policy on the setup page before anyone can answer a request. When the policy has `gate: required`, setup says `required checks on` and asks you to check that a branch ruleset requires `archfit/gate`: only the ruleset makes a fail block a merge.
+1. Commit and push your feature change. Open a pull request against the default branch.
+2. Run `archfit check` in the feature checkout. Read the result and its `next:` line.
+3. If the check passes, continue normal review. If it asks for an owner, send the reason.
+   After any edit or commit, repeat the local check before sending the request.
+   For example, run `archfit request -m "The invoice endpoint needs the billing contract."`.
+   Alternatively, comment `/archfit request <reason>` on the pull request.
+4. Find the request issue named in the feature pull request. Open that issue in the App. Before the first answer, a repository administrator listed in `owners` must approve the first policy with a passkey.
+   A listed owner then answers the request separately. See the [App owner guide](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#answer-a-request).
+5. After the policy change merges, read the new result on the original pull request.
+   If the App requests a new push, update the feature branch and push it.
 
-No sign-in or passkey is required for initial advisory checks. See the [setup command reference](commands.md#setup) for its states and recovery steps.
+For a worked example, see Pumba's [feature pull request](https://github.com/alexei-led/pumba/pull/414), [request](https://github.com/alexei-led/pumba/issues/415), and [policy change](https://github.com/alexei-led/pumba/pull/418).
 
-## What to expect
+## Optional enforcement and removal
 
-- The setup pull request shows a neutral check until it is merged. After the merge, checks are advisory, not required.
-- On a later pull request, a change that follows the policy can pass; a change that breaks a rule reports the problem and its next step. An owner can answer a request for an exception.
+To block merges, configure required mode and a branch ruleset that requires `archfit/gate` from the App.
+See the [App owner guide](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#configure-the-ruleset) for ruleset instructions.
+Fork pull requests cannot upload the record. Use a [local check](ci.md#run-the-check-without-the-action) for these changes.
 
-Fork pull requests cannot upload the record: GitHub does not grant them the `id-token: write` permission needed by the Action. They are not supported by the required check. See [CI](ci.md) for a local check.
-
-## How to leave
-
-Uninstall the Archfit App from the repository, then delete `.archfit.yaml` and `.github/workflows/archfit.yaml` in a pull request. Setup may also have added agent instructions, hooks and a `.gitignore` entry; review and remove those separately if you no longer want them.
+To leave the beta, first remove any requirement for `archfit/gate` from the ruleset.
+Uninstall the App and remove the policy and workflow in a pull request.
+Review agent instructions, hook entries, and the cache entry in `.gitignore` before removing them.
+Keep unrelated settings.

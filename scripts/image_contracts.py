@@ -46,7 +46,10 @@ class ImageContract:
         network: str = "none",
         timeout: int = 600,
         copy: bool = True,
+        mount: str | None = None,
     ) -> Path:
+        """mount binds the fixture read-write at that path and leaves the working
+        directory to the image, as `docker run -v "$(pwd):/src"` does."""
         output = self.output / name
         output.mkdir()
         output.chmod(0o777)
@@ -72,7 +75,9 @@ class ImageContract:
             "--entrypoint",
             "/bin/sh",
         ]
-        if fixture:
+        if fixture and mount:
+            args += ["--mount", f"type=bind,source={fixture},target={mount}"]
+        elif fixture:
             args += ["--mount", f"type=bind,source={fixture},target=/trusted,readonly"]
             if copy:
                 script = "cp -R /trusted /tmp/repo; cd /tmp/repo; " + script
@@ -158,8 +163,17 @@ def prepare_fixture(
     lc.write_files(path, {**spec.files, **(extra or {})})
     contract = lc.ChangeContract(lc.config_text(spec), spec.forbidden, lc.RULE_ID)
     lc.prepare_change_repo(path, contract, [])
+    make_fixture_readable(path)
+
+
+def make_fixture_readable(path: Path) -> None:
+    """The container users must read every fixture file. A path that disappears
+    between the listing and the chmod is already gone: nothing is left to change."""
     for file in path.rglob("*"):
-        file.chmod(0o755 if file.is_dir() else 0o644)
+        try:
+            file.chmod(0o755 if file.is_dir() else 0o644)
+        except FileNotFoundError:
+            continue
 
 
 def inventory(contract: ImageContract) -> None:
@@ -266,12 +280,52 @@ def language_cases(contract: ImageContract) -> None:
         )
 
 
+def mounted_checkout_case(contract: ImageContract) -> None:
+    """The documented use: a checkout mounted at /src and no --workdir. The image
+    working directory must be /src, or check looks for a repository at /."""
+    spec = next(s for s in lc.FIXTURES if s.name == "go")
+    for uid in ("65532:65532", "27182:27182"):
+        fixture = contract.output / f"fixture-mounted-{uid.split(':')[0]}"
+        prepare_fixture(spec, fixture)
+        fixture.chmod(0o777)  # check writes .archfit-cache into the checkout
+        output = contract.run(
+            f"mounted-{uid.split(':')[0]}",
+            uid,
+            # The host owns the bind; trust this one directory, as the Action does.
+            "git config --global --add safe.directory /src; "
+            + saved_command("primary", CHECK),
+            fixture,
+            mount="/src",
+        )
+        doc = contract.read_result(output, "primary")
+        contract.expect(
+            f"{output.name}: real forbidden import without --workdir",
+            forbidden(doc),
+            doc,
+        )
+        contract.expect(
+            f"{output.name}: gate exit 1",
+            exit_code(output, "primary") == "1"
+            and doc.get("status") == "fail"
+            and doc.get("unknown") == [],
+            doc.get("unknown"),
+        )
+
+
 def tree_hash(path: Path) -> dict[str, str]:
-    return {
-        str(p.relative_to(path)): hashlib.sha256(p.read_bytes()).hexdigest()
-        for p in path.rglob("*")
-        if p.is_file()
-    }
+    """Digest of every file, .git included: a changed ref or config is a changed
+    input. A file that vanishes during the walk is left out, so a real deletion
+    still differs from the earlier hash."""
+    digests = {}
+    for p in path.rglob("*"):
+        try:
+            if p.is_file():
+                digests[str(p.relative_to(path))] = hashlib.sha256(
+                    p.read_bytes()
+                ).hexdigest()
+        except FileNotFoundError:
+            continue
+    return digests
 
 
 def python314_case(contract: ImageContract) -> None:
@@ -411,8 +465,7 @@ def prepare_dotnet_fixture(path: Path) -> None:
     shutil.copytree(DOTNET_FIXTURE, path, ignore=shutil.ignore_patterns("bin", "obj"))
     (path / ".archfit.yaml").write_text(DOTNET_CONFIG)
     prepare_report_repository(path)
-    for file in path.rglob("*"):
-        file.chmod(0o755 if file.is_dir() else 0o644)
+    make_fixture_readable(path)
 
 
 def dotnet_extraction_failures(state: dict[str, Any], stderr: str) -> list[str]:
@@ -654,6 +707,7 @@ def main() -> int:
         )
         inventory(contract)
         language_cases(contract)
+        mounted_checkout_case(contract)
         python314_case(contract)
         dotnet_cases(contract)
         version2_cases(contract)
