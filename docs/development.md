@@ -131,7 +131,7 @@ The [Action AGENTS.md](https://github.com/coupling-dev/archfit-action/blob/main/
 
 #### Step 3: App
 
-Make sure that the Action tag of step 2 exists. The manifest pull request changes `internal/wire/manifest/manifest4.json` in `coupling-dev/archfit-app`.
+Make sure that the Action pin commit of step 2 is merged and tagged. The manifest pull request changes `internal/wire/manifest/manifest4.json` in `coupling-dev/archfit-app`.
 It adds one engine entry with the platform digests in `images` and the full commit of the Action in `action_commits`. It keeps the older entries.
 
 Merging does not deploy, because the variable `RELEASE_ON_PUSH` is `false`. Deploy on `main` with the Deploy workflow:
@@ -155,7 +155,7 @@ When the App accepts the Action commit, move the pins in this repository:
 
 - the image tag in `docs/getting-started.md`
 - the pre-commit `rev` in `docs/agents.md`
-- the Action ref in `.github/workflows/archfit.yaml`
+- the Action ref and its trailing `# vX.Y.Z` comment in `.github/workflows/archfit.yaml`
 
 Do this step last. The workflow runs the Action, and the App accepts only the Action commits that its manifest lists.
 Both `.archfit.yaml` and the workflow have a code owner in `.github/CODEOWNERS`.
