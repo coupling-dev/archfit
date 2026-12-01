@@ -12,7 +12,7 @@ See the [setup command](commands.md#setup) for states and recovery.
 
 ## Pin the released Action
 
-Run `archfit setup` to write the pin. To find the commit of a release tag by hand, follow the steps in the [Action workflow reference](https://github.com/coupling-dev/archfit-action#workflow). They use `git ls-remote`.
+Run `archfit setup` to write the pin. To find the commit of a release tag by hand, follow the steps in [Upgrade the Action](https://github.com/coupling-dev/archfit-action/blob/main/docs/workflow.md#upgrade-the-action). They use `git ls-remote`.
 
 ## Run the check without the Action
 

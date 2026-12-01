@@ -14,15 +14,15 @@ The start guide now has a Docker command that works from a repository root.
 
 ### Fixed
 
-- The engine image starts in `/src`. Before, it started in `/`, and a checkout mounted at `/src` was not found unless you passed `--workdir`.
+- The engine image starts in `/src`. Before, it started in `/`, and a checkout mounted at `/src` was not found unless you passed the Docker option `-w /src`.
 - The Docker command in the start guide failed because the image started in `/` and git refused the mounted repository. The guide now shows a command that sets the working directory, runs as your user, and trusts `/src`.
 - The start guide now tells a repository without a remote target branch to run `archfit check --base HEAD`.
 - The beta access form no longer requires a repository name.
 
 ### Changed
 
-- When the policy names no owner, `archfit setup` puts the owner step first in `next:` and shows the publish command on a `then:` line after it. Setup still publishes only with `--publish`.
-- When `archfit setup` writes the policy and cannot read a file, it lists the path and the step that fixes it after `next:`, for example installing `ast-grep`.
+- When the policy names no owner, `archfit setup` puts the owner step first in `next:`. It shows the publish command on a `then:` line after it. Setup still publishes only with `--publish`.
+- When `archfit setup` writes the policy and cannot read a file, it lists the path after `next:`. It also lists the step that fixes it, for example installing `ast-grep`.
 
 Existing pull request workflows keep running their pinned Action. This patch release does not change the policy, result JSON, or exit codes.
 
