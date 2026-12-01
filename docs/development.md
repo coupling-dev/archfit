@@ -38,20 +38,24 @@ Agents finish with `archfit check` and read the default text record. Exit `0` is
 The release workflow starts when a version tag is pushed. It builds the binaries and image.
 Then it creates the GitHub release.
 Prepare and review the release notes before creating the tag.
+Use the body of the `CHANGELOG.md` section for the version as the notes.
+The release workflow does not check CI, so tag only a commit on `main` whose checks passed.
 The workflow uses the tag annotation as the release notes.
-Create an annotated `vX.Y.Z` tag from that file, then push the tag:
+Create an annotated `vX.Y.Z` tag from the notes file, then push the tag:
 
 ```sh
-git tag -a vX.Y.Z -F /tmp/archfit-release-notes.md
+git tag -a vX.Y.Z --cleanup=verbatim -F /tmp/archfit-release-notes.md
 git push origin vX.Y.Z
 ```
+
+Always add `--cleanup=verbatim`. Without it, git removes the lines that start with `#`, and the `###` headings of the notes are lost.
 
 Do not create the GitHub release by hand. The workflow owns that step.
 
 A release candidate uses a prerelease tag `vX.Y.Z-rc.N`, created and pushed the same way:
 
 ```sh
-git tag -a v0.11.0-rc.1 -F /tmp/archfit-release-notes.md
+git tag -a v0.11.0-rc.1 --cleanup=verbatim -F /tmp/archfit-release-notes.md
 git push origin v0.11.0-rc.1
 ```
 
@@ -76,10 +80,90 @@ Archfit restarted at 0.9.0 in its new home. While releases are 0.x:
 - A minor release (0.9 to 0.10) may break the policy file, the record, the exit codes, or the result JSON. Its notes say what breaks and what to change.
 - A patch release (0.9.0 to 0.9.1) never breaks any of them.
 - The engine, the image, the Action and the App carry the same number. The App manifest names the engine releases it accepts.
+- The four parts release in the order of [Release order](#release-order).
 
 1.0.0 freezes the policy file, the exit codes and record text of `check` and `can`, and the result JSON. The `report` JSON stays outside that promise.
 
 `make names` fails when a current file names the old repository, image or tap, or a module path with a major suffix. History under `docs/archived/` and `docs/plans/` is excluded. CI runs it in Lint.
+
+### Release order
+
+The engine, the image, the Action and the App carry one number. Release them in this order.
+Each step needs the result of the step before. Do not start a step until the check of the step before it passes.
+
+| Step | Repository                    | Action                                                            | Check                                                   |
+| ---- | ----------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------- |
+| 1    | `coupling-dev/archfit`        | Push the engine tag.                                              | The binaries, the image, and the formula match the tag. |
+| 2    | `coupling-dev/archfit-action` | Merge the pin pull request. Tag the squash-merge commit.          | The tag points at the pin commit.                       |
+| 3    | `coupling-dev/archfit-app`    | Merge the manifest pull request. Deploy. Tag the deployed commit. | The release record has the status `released`.           |
+| 4    | `coupling-dev/archfit`        | Move the pins in the consumers.                                   | `archfit/gate` passes on the pull request.              |
+
+#### Step 1: engine
+
+Tag the engine as described in [Release](#release). The workflow publishes four binaries, `SHA256SUMS`, and `image-identity.json`.
+It also publishes the image tags, the GitHub release, and the Homebrew formula.
+
+Download the release files into an empty directory. Then make sure that each check passes:
+
+1. `sha256sum -c SHA256SUMS` prints `OK` for each binary.
+2. A binary prints `archfit version vX.Y.Z` with the short commit of the tag when you run it with `--version`.
+3. `docker buildx imagetools inspect ghcr.io/coupling-dev/archfit:vX.Y.Z --format '{{json .Manifest}}'` shows the same `linux/amd64` and `linux/arm64` digests as `platforms` in `image-identity.json`.
+4. `Formula/archfit.rb` in `coupling-dev/homebrew-tap` has the new version and the `sha256` values of `SHA256SUMS`.
+
+The next steps pin the two platform digests of `image-identity.json`. Never pin `index_digest`.
+
+#### Step 2: Action
+
+Make sure that the engine image of step 1 exists. The `Pinned engine image` jobs of the Action CI run that image, so the pin pull request cannot pass CI before the image exists.
+The pin pull request changes these files in `coupling-dev/archfit-action`:
+
+- `scripts/lib.sh`: the engine version and the two platform digests.
+- `action.yml`: the example engine version.
+- `tests/fakes/docker`: the default engine version.
+- `tests/fixtures/result/*.json`: the five results. Regenerate them from the real arm64 image with `RUNNER_ARCH=ARM64 ARCHFIT_FIXTURES_OUT=<dir> bash tests/engine-smoke.sh`.
+- `tests/fixtures/SOURCE.md`: the version, the engine commit, the release run, the digests, and the hash of each result file.
+- `CHANGELOG.md`: the section of the new version.
+
+Squash-merge the pull request. The Action has no release workflow. Tag the squash-merge commit with an annotated tag `vX.Y.Z`, then push the tag.
+Make sure that `git ls-remote https://github.com/coupling-dev/archfit-action.git 'refs/tags/vX.Y.Z^{}'` prints the squash-merge commit.
+The App manifest names that commit and never the tag.
+The [Action AGENTS.md](https://github.com/coupling-dev/archfit-action/blob/main/AGENTS.md) owns the rules of the Action.
+
+#### Step 3: App
+
+Make sure that the Action tag of step 2 exists. The manifest pull request changes `internal/wire/manifest/manifest4.json` in `coupling-dev/archfit-app`.
+It adds one engine entry with the platform digests in `images` and the full commit of the Action in `action_commits`. It keeps the older entries.
+
+Merging does not deploy, because the variable `RELEASE_ON_PUSH` is `false`. Deploy on `main` with the Deploy workflow:
+
+```sh
+gh workflow run deploy.yaml -R coupling-dev/archfit-app --ref main -f mode=release
+```
+
+When the run ends, download its artifact `release-<run id>-<attempt>` and read `release.json`. Make sure that it shows:
+
+- `status` is `released`.
+- `run_commit` is the commit of `main` that you deployed.
+- `digest` and the two new revisions are present.
+
+Keep `traffic_before` of each service, because a rollback needs it. To roll back, follow the [App operator guide](https://github.com/coupling-dev/archfit-app/blob/main/docs/operator-guide.md#roll-back-a-release).
+After the deploy, tag `run_commit` with an annotated tag `vX.Y.Z`, then push the tag.
+
+#### Step 4: consumers
+
+When the App accepts the Action commit, move the pins in this repository:
+
+- the image tag in `docs/getting-started.md`
+- the pre-commit `rev` in `docs/agents.md`
+- the Action ref in `.github/workflows/archfit.yaml`
+
+Do this step last. The workflow runs the Action, and the App accepts only the Action commits that its manifest lists.
+Both `.archfit.yaml` and the workflow have a code owner in `.github/CODEOWNERS`.
+
+A pull request that changes only the Action ref passes the gate without an owner.
+Any other change to the workflow needs an owner approval of the exact head in the App.
+A policy change that lands outside the App flow leaves the checks `unknown` until an owner uses **Confirm the policy**.
+See [Owner actions](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#owner-actions) in the App user guide.
 
 ## Language contracts
 
