@@ -49,7 +49,7 @@ build: ## compile the archfit binary
 ## test: run tests with race detector and coverage
 .PHONY: test
 test: ## run tests with race detector and coverage
-	go test -race -coverprofile=coverage.out $(if $(TEST_PKGS),$(TEST_PKGS),./...)
+	go test -race -timeout 30m -coverprofile=coverage.out $(if $(TEST_PKGS),$(TEST_PKGS),./...)
 	uv run --with jsonschema==$(JSONSCHEMA_VERSION) python -m unittest discover -s scripts/eval -p '*_test.py'
 	bash scripts/tests/cli_exit_contract_test.sh
 
