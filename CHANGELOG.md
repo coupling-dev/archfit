@@ -4,6 +4,21 @@ History before 0.9.0 is in [docs/archived/CHANGELOG-v0-v5.md](https://github.com
 
 ## Unreleased
 
+## v0.10.4
+
+### Summary
+
+This patch release updates two Go libraries in the engine and corrects the owner texts of the hosted App. Engine checks and reports gave the same results before and after the library update on the repository's test projects.
+
+### Changed
+
+- Update `doublestar` to 4.10.7 and `golang.org/x/tools` to 0.53.0.
+- A glob with a character class that starts with `]`, such as `[]a]`, now reads that `]` as a literal character. Before, the pattern was invalid and matched no path. If your policy has such a glob, run `archfit check` after the upgrade and review the result.
+- Hosted App: after a combined policy and workflow approval, the approval page, the check, and the pull request comment say that a second passkey confirmation follows the merge.
+- Hosted App: texts about a re-run, a waiting request, a void setup, and a change outside the approval flow now describe what happens and what you can do next.
+
+Existing pull request workflows keep running their pinned Action. This patch release does not change the policy format, result JSON, or exit codes.
+
 ## v0.10.3
 
 ### Summary
