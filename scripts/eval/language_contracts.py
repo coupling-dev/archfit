@@ -784,8 +784,13 @@ def write_files(root: Path, files: dict[str, str]) -> None:
         path.write_text(content, encoding="utf-8")
 
 
+# A commit starts detached `git maintenance`, which creates and removes
+# .git/objects/maintenance.lock while a harness walks the fixture tree.
+NO_BACKGROUND_MAINTENANCE = ("-c", "gc.auto=0", "-c", "maintenance.auto=false")
+
+
 def git(root: Path, commands: list[CommandResult], label: str, *args: str) -> None:
-    command = run_command(label, ["git", *args], root)
+    command = run_command(label, ["git", *NO_BACKGROUND_MAINTENANCE, *args], root)
     commands.append(command)
     if command.returncode != 0:
         raise RuntimeError(f"{label} failed: {command.stderr.strip()}")
