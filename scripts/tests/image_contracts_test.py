@@ -132,6 +132,81 @@ class ImageContractsTest(unittest.TestCase):
                     )
                     self.assertTrue(image.tree_hash(path))
 
+    def test_fixture_git_never_starts_background_maintenance(self):
+        """A detached `git maintenance` creates and removes
+        .git/objects/maintenance.lock while the harness walks the fixture."""
+        spec = next(s for s in image.lc.FIXTURES if s.name == "go")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            trace = root / "trace.json"
+            (root / "report").mkdir()
+            (root / "report" / "main.go").write_text("package main\n")
+            with patch.dict(os.environ, {"GIT_TRACE2_EVENT": str(trace)}):
+                image.prepare_fixture(spec, root / "fixture")
+                image.prepare_report_repository(root / "report")
+            events = [json.loads(line) for line in trace.read_text().splitlines()]
+            commits = [e for e in events if e.get("name") == "commit"]
+            self.assertEqual(len(commits), 3)
+            self.assertEqual(
+                [e["argv"] for e in events if "maintenance" in e.get("argv", [])], []
+            )
+
+    def test_fixture_walks_survive_a_path_that_vanishes_mid_walk(self):
+        real_rglob = Path.rglob
+        real_is_file = Path.is_file
+
+        def vanish_after_listing(self, pattern):
+            listed = list(real_rglob(self, pattern))
+            (self / ".git" / "objects" / "maintenance.lock").unlink()
+            return iter(listed)
+
+        def vanish_after_check(self):
+            found = real_is_file(self)
+            if found and self.name == "maintenance.lock":
+                self.unlink()
+            return found
+
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "fixture"
+            lock = path / ".git" / "objects" / "maintenance.lock"
+            lock.parent.mkdir(parents=True)
+            (path / "main.go").write_text("package main\n")
+            lock.write_text("")
+            with patch.object(Path, "is_file", vanish_after_check):
+                self.assertEqual(list(image.tree_hash(path)), ["main.go"])
+            lock.write_text("")
+            with patch.object(Path, "rglob", vanish_after_listing):
+                image.make_fixture_readable(path)
+            self.assertEqual((path / "main.go").stat().st_mode & 0o777, 0o644)
+
+    def test_tree_hash_still_reports_every_real_change_including_git_metadata(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "fixture"
+            (path / ".git").mkdir(parents=True)
+            (path / ".git" / "config").write_text("[core]\n")
+            (path / "main.go").write_text("package main\n")
+            before = image.tree_hash(path)
+            self.assertEqual(image.tree_hash(path), before)
+            changes = {
+                "edited input": lambda: (path / "main.go").write_text(
+                    "package other\n"
+                ),
+                "deleted input": lambda: (path / "main.go").unlink(),
+                "added input": lambda: (path / "new.go").write_text(""),
+                "edited git metadata": lambda: (path / ".git" / "config").write_text(
+                    "[x]\n"
+                ),
+                "deleted git metadata": lambda: (path / ".git" / "config").unlink(),
+            }
+            for name, change in changes.items():
+                with self.subTest(name):
+                    change()
+                    self.assertNotEqual(image.tree_hash(path), before)
+                    (path / "main.go").write_text("package main\n")
+                    (path / ".git" / "config").write_text("[core]\n")
+                    (path / "new.go").unlink(missing_ok=True)
+                    self.assertEqual(image.tree_hash(path), before)
+
     def test_helper_statuses_fail_closed(self):
         legacy = {
             "path": "Legacy/Legacy.csproj",
