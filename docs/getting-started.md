@@ -58,6 +58,7 @@ See [Results](results.md#exit-codes) for exit codes and [Troubleshooting](troubl
 
 The engine image runs the check in a container. It needs no GitHub App and no workflow.
 The check needs `.archfit.yaml` in the repository. If you have no policy, [create a local policy](#create-a-local-policy) first.
+To create the policy without the CLI, run the same command with `init --no-hooks` in place of `check`. Then review `.archfit.yaml`.
 
 From the repository root, run:
 
@@ -71,6 +72,7 @@ docker run --rm \
 
 - `-v "$PWD:/src"` mounts the repository. `-w /src` starts the check in it.
 - `--user` runs the container as your user. The check writes `.archfit-cache/` in the repository, and the default container user (UID 65532) cannot write to a checkout that another user owns.
+- Do not mount the repository read-only. The check writes `.archfit-cache/` and ends with exit code `2` on a read-only mount.
 - The three `GIT_CONFIG_*` variables make git trust `/src`. Without them, git can refuse the mounted repository with `detected dubious ownership`, and the check ends with exit code `2`.
 - `v0.10.1` is an image release tag. Use a tag, not `latest`, so that the result does not change when a new image is published.
 
