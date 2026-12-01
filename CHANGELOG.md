@@ -4,6 +4,21 @@ History before 0.9.0 is in [docs/archived/CHANGELOG-v0-v5.md](https://github.com
 
 ## Unreleased
 
+## v0.10.3
+
+### Summary
+
+This patch release keeps the engine behavior of v0.10.2. The CLI, the image, and the result JSON are unchanged. It updates CI tools and documentation, and it records the release order in `docs/development.md`.
+
+### Changed
+
+- Update `setup-uv` in CI to 10.4.0 and `markdownlint` in the documentation checks to 0.42.2.
+- Add the release order of the engine, the Action, and the App to `docs/development.md`.
+- Forbid imports between the report formats in the policy, so that text, JSON, and SARIF output stay independent.
+- Keep background git maintenance out of the image contract, so that a release gate run does not fail on a lock file.
+
+Existing pull request workflows keep running their pinned Action. This patch release does not change the policy, result JSON, or exit codes.
+
 ## v0.10.2
 
 ### Summary
