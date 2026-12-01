@@ -30,6 +30,10 @@ The TypeScript and Python check and report use `ast-grep` with a built-in resolv
 
 The shipped image contains Node, Python, Rust, the .NET SDK with the Roslyn helper, ast-grep and cargo-modules, at the versions pinned in `tools/manifest.json`. Go is build-only: the final image has no Go executable or SDK. Its Go check and report read imports with the built-in parser; optional typed Go report detail needs a host installation of `go`.
 
+The image holds the analyzers for every language on this page, so the container needs no host tools. A native install needs the host tools that [`archfit doctor`](commands.md#doctor) lists.
+
+For .NET, the image has the .NET 10 SDK and its reference packs. The container does not see the NuGet packages of the host, and archfit never restores. If a project needs another SDK, other reference packs, or restored packages, the .NET analysis can be `partial` or `failed`. See [.NET](#net).
+
 ## When evidence is absent, disabled, or partial
 
 Every analyzer reports one status per tool in `coverage.tools[]`. The status tells you what is left for you to do:
