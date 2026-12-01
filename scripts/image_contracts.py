@@ -46,7 +46,10 @@ class ImageContract:
         network: str = "none",
         timeout: int = 600,
         copy: bool = True,
+        mount: str | None = None,
     ) -> Path:
+        """mount binds the fixture read-write at that path and leaves the working
+        directory to the image, as `docker run -v "$(pwd):/src"` does."""
         output = self.output / name
         output.mkdir()
         output.chmod(0o777)
@@ -72,7 +75,9 @@ class ImageContract:
             "--entrypoint",
             "/bin/sh",
         ]
-        if fixture:
+        if fixture and mount:
+            args += ["--mount", f"type=bind,source={fixture},target={mount}"]
+        elif fixture:
             args += ["--mount", f"type=bind,source={fixture},target=/trusted,readonly"]
             if copy:
                 script = "cp -R /trusted /tmp/repo; cd /tmp/repo; " + script
@@ -263,6 +268,38 @@ def language_cases(contract: ImageContract) -> None:
                 )
         contract.expect(
             f"{spec.name}: trusted inputs unchanged", tree_hash(fixture) == before
+        )
+
+
+def mounted_checkout_case(contract: ImageContract) -> None:
+    """The documented use: a checkout mounted at /src and no --workdir. The image
+    working directory must be /src, or check looks for a repository at /."""
+    spec = next(s for s in lc.FIXTURES if s.name == "go")
+    for uid in ("65532:65532", "27182:27182"):
+        fixture = contract.output / f"fixture-mounted-{uid.split(':')[0]}"
+        prepare_fixture(spec, fixture)
+        fixture.chmod(0o777)  # check writes .archfit-cache into the checkout
+        output = contract.run(
+            f"mounted-{uid.split(':')[0]}",
+            uid,
+            # The host owns the bind; trust this one directory, as the Action does.
+            "git config --global --add safe.directory /src; "
+            + saved_command("primary", CHECK),
+            fixture,
+            mount="/src",
+        )
+        doc = contract.read_result(output, "primary")
+        contract.expect(
+            f"{output.name}: real forbidden import without --workdir",
+            forbidden(doc),
+            doc,
+        )
+        contract.expect(
+            f"{output.name}: gate exit 1",
+            exit_code(output, "primary") == "1"
+            and doc.get("status") == "fail"
+            and doc.get("unknown") == [],
+            doc.get("unknown"),
         )
 
 
@@ -654,6 +691,7 @@ def main() -> int:
         )
         inventory(contract)
         language_cases(contract)
+        mounted_checkout_case(contract)
         python314_case(contract)
         dotnet_cases(contract)
         version2_cases(contract)

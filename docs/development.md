@@ -241,7 +241,7 @@ cache keyed on the lock files below and rebuilds it only on a miss, so a pin cha
 code change reuses the verified tree. The CI job calls `scripts/ci-provision-tools.sh`; it is not
 a general host installer.
 The image contract runs `archfit check` on the language-contract fixtures under the default
-and arbitrary numeric UID with readonly trusted inputs: each forbidden dependency must give its error and exit 1. The .NET case also analyzes the fixture directly from the readonly mount and checks its tree hash is unchanged. Poisoned target config, `sitecustomize.py` and virtual environments must not run, and the real error must stay. Native amd64 and arm64 release jobs validate their own immutable
+and arbitrary numeric UID with readonly trusted inputs: each forbidden dependency must give its error and exit 1. A mounted-checkout case mounts the Go fixture at `/src` without `--workdir` and expects the same error, because the image starts in `/src`. The .NET case also analyzes the fixture directly from the readonly mount and checks its tree hash is unchanged. Poisoned target config, `sitecustomize.py` and virtual environments must not run, and the real error must stay. Native amd64 and arm64 release jobs validate their own immutable
 platform images before the manifest/version tags are assembled. Emulation is not native proof.
 
 Python import extraction in both check and report uses `ast-grep` and the built-in resolver, without Python or grimp. The image inventory rejects grimp and the removed SCIP tools.
