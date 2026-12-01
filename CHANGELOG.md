@@ -4,10 +4,27 @@ History before 0.9.0 is in [docs/archived/CHANGELOG-v0-v5.md](https://github.com
 
 ## Unreleased
 
-- Distinguish GitHub setup from local initialization, explain the review before the setup branch is pushed, and clarify how to recover when a request needs a fresh local check.
+## v0.10.2
 
-- Add `archfit setup` to write the first policy and pin the Action, then open an advisory setup pull request.
-- `archfit setup` names the changes to show an owner, says what it commits and pushes before the commit, explains a `# candidate` pin in the pull request body, and no longer prints a pin line it cannot act on.
+### Summary
+
+The engine image now starts in `/src`, so a repository mounted there is the working directory.
+`archfit setup` names the policy owner as its first step when the policy has none.
+The start guide now has a Docker command that works from a repository root.
+
+### Fixed
+
+- The engine image starts in `/src`. Before, it started in `/`, and a checkout mounted at `/src` was not found unless you passed the Docker option `-w /src`.
+- The Docker command in the start guide failed because the image started in `/` and git refused the mounted repository. The guide now shows a command that sets the working directory, runs as your user, and trusts `/src`.
+- The start guide now tells a repository without a remote target branch to run `archfit check --base HEAD`.
+- The beta access form no longer requires a repository name.
+
+### Changed
+
+- When the policy names no owner, `archfit setup` puts the owner step first in `next:`. It shows the publish command on a `then:` line after it. Setup still publishes only with `--publish`.
+- When `archfit setup` writes the policy and cannot read a file, it lists the path after `next:`. It also lists the step that fixes it, for example installing `ast-grep`.
+
+Existing pull request workflows keep running their pinned Action. This patch release does not change the policy, result JSON, or exit codes.
 
 ## v0.10.1
 
@@ -21,6 +38,21 @@ History before 0.9.0 is in [docs/archived/CHANGELOG-v0-v5.md](https://github.com
 2. Update scripts that call bare `archfit setup` to publish. Without `--publish`, they will no longer publish the setup branch.
 
 Existing pull request workflows do not need to change to keep running their pinned Action. This pre-beta change does not change the policy, result JSON, or exit codes.
+
+## v0.10.0
+
+- Use `archfit setup` to prepare advisory checks. When the repository has no policy, the first run prepares files locally. Review those files before the next run publishes the setup branch.
+- Use `archfit init` for a local policy without a GitHub workflow. Initialization names a person as the first owner when it can. `archfit doctor` identifies a policy that has no person who can approve it.
+- Setup reports workflows that use a path the App cannot accept. It does not overwrite or move workflow files.
+- `archfit setup` names the changes to show an owner, says what it commits and pushes before the commit, explains a `# candidate` pin in the pull request body, and no longer prints a pin line it cannot act on.
+
+- Use `archfit replay` to see how recent merged changes would fare under the policy. Use `archfit status` to see the current change and request state.
+- If the local result is stale, `archfit request` tells you to repeat the check or dependency query that supplied it. The CLI does not reuse the GitHub result.
+- The CLI gives clearer recovery instructions when the target policy has changed or an old policy file is not supported.
+
+- The project still uses policy file `version: 1`. `go install` requires Go 1.27 or later. The release binaries and Homebrew formula do not require a local Go toolchain.
+- For GitHub checks, use the Action commit accepted by your App. Wait for the App deployment before changing existing workflow pins. The App and Action updates follow the engine release.
+- See the [onboarding guide](https://github.com/coupling-dev/archfit/blob/38f789a5a801571d7c2bf8b32a141e8c18033f7d/docs/try-it-on-your-pull-request.md). The associated App update improves first-approval recovery and links owners to their request and the code under review.
 
 ## v0.9.0
 

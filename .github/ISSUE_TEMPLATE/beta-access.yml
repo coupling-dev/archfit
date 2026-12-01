@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Archfit admits accounts by hand during the beta. This issue is public: do not write an email address, a token or a password.
+        Archfit admits accounts by hand during the beta. Admission is for an account and gives no access to a repository. This issue is public: do not write an email address, a token or a password.
   - type: input
     id: account
     attributes:
@@ -16,11 +16,9 @@ body:
   - type: input
     id: repository
     attributes:
-      label: Repository
-      description: The repository you want to try Archfit on, as owner/name.
+      label: Repository (optional)
+      description: The repository you want to try Archfit on, as owner/name. Admission is for the account, so you can leave this empty. This issue is public. Do not write the name of a private repository.
       placeholder: your-account/your-repo
-    validations:
-      required: true
   - type: input
     id: goal
     attributes:
