@@ -55,6 +55,8 @@ type Files interface {
 	WriteWorkflow(branch, tag, sha string) error
 	PinNote() string
 	Exceptions() ([]string, error)
+	// OwnerNamed reports whether the policy names a person as an owner.
+	OwnerNamed() (bool, error)
 	WriteBody(body string) error
 	Paths() []string
 	ValidationPaths() []string
@@ -121,7 +123,7 @@ type Dependencies struct {
 	Files      Files
 	Git        Git
 	GitHub     GitHub
-	Init       func(context.Context) (string, error)
+	Init       func(context.Context) (string, []Unread, error)
 	Check      func(context.Context, string) (CheckResult, error)
 	HooksReady func() bool
 	Hooks      func(context.Context) string
@@ -133,6 +135,10 @@ type Dependencies struct {
 	// and setup refuses a partial override instead of guessing.
 	ActionRef, ActionRefNote string
 }
+
+// Unread is evidence the draft policy could not read. Path is empty when a
+// missing tool affects the whole checkout; Fix is empty when no step is known.
+type Unread struct{ Path, Fix string }
 
 // ReplaySummary counts where the current policy would have asked for help.
 type ReplaySummary struct {
@@ -195,6 +201,8 @@ type Outcome struct {
 	Next  string
 	Exit  int
 	After []string
+
+	unread []Unread
 }
 
 // Actor names the person or service responsible for the next stage.
@@ -459,16 +467,78 @@ func Run(ctx context.Context, d Dependencies, publishDraft bool) Outcome {
 			publish(ctx, d, s, &out, paths)
 		}
 	}
+	if out.State == Draft && out.Next == "" {
+		draftSteps(d, &out)
+	}
 	if out.Next == "" {
 		out.Next = Next(out.Progress)
 	}
 	return out
 }
 
+// ownerNext is the first step while the policy names no person as owner.
+const ownerNext = "put your GitHub login in owners in .archfit.yaml, then " + Command
+
+// draftSteps puts the owner before publication when the policy names none, and
+// shows what the draft could not read. Publication stays the explicit step
+// after them; setup never runs it for the person.
+func draftSteps(d Dependencies, out *Outcome) {
+	named, err := d.Files.OwnerNamed()
+	if err != nil {
+		out.stop(err, "fix .archfit.yaml, then "+Command)
+		return
+	}
+	out.After = append(out.After, unreadSteps(out.unread)...)
+	if !named {
+		out.Next = ownerNext
+		out.After = append(out.After, "then: "+Command+" --publish")
+	}
+}
+
+// maxUnreadPaths bounds the paths one step names; the rest are counted.
+const maxUnreadPaths = 3
+
+// unreadSteps names, for each fix, the paths it reads, in first-seen order.
+func unreadSteps(items []Unread) []string {
+	type group struct {
+		fix   string
+		paths []string
+	}
+	var groups []*group
+	for _, u := range items {
+		i := slices.IndexFunc(groups, func(g *group) bool { return g.fix == u.Fix })
+		if i < 0 {
+			groups = append(groups, &group{fix: u.Fix})
+			i = len(groups) - 1
+		}
+		if u.Path != "" && !slices.Contains(groups[i].paths, u.Path) {
+			groups[i].paths = append(groups[i].paths, u.Path)
+		}
+	}
+	var steps []string
+	for _, g := range groups {
+		shown := min(len(g.paths), maxUnreadPaths)
+		list := strings.Join(g.paths[:shown], ", ")
+		if more := len(g.paths) - shown; more > 0 {
+			list += fmt.Sprintf(" and %d more", more)
+		}
+		switch {
+		case g.fix != "" && list != "":
+			steps = append(steps, "to read "+list+": "+g.fix)
+		case g.fix != "":
+			steps = append(steps, "to finish reading: "+g.fix)
+		case list != "":
+			steps = append(steps, "check "+list)
+		}
+	}
+	return steps
+}
+
 func prepare(ctx context.Context, d Dependencies, s Detection, out *Outcome) {
 	if s.State == NoPolicy {
-		lines, err := d.Init(ctx)
+		lines, unread, err := d.Init(ctx)
 		out.append(lines)
+		out.unread = unread
 		if err != nil {
 			out.stop(err, "fix the init error, then archfit setup")
 			return

@@ -56,7 +56,7 @@ func (c *SetupCmd) Run(deps *appDeps) error {
 		}
 	}
 	for _, line := range out.After {
-		if _, err := fmt.Fprintln(deps.Stdout, line); err != nil {
+		if _, err := fmt.Fprintln(deps.Stdout, c.continuation(line)); err != nil {
 			return noVerdict(err)
 		}
 	}

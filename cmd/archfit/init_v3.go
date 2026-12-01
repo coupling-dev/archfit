@@ -70,7 +70,7 @@ func (c *RepoInitCmd) Run(deps *appDeps) error {
 	if err != nil {
 		return noVerdict(err)
 	}
-	text, err := runInit(ctx, deps, co, c.NoHooks, false)
+	text, _, err := runInit(ctx, deps, co, c.NoHooks, false)
 	if err != nil {
 		return noVerdict(err)
 	}
@@ -82,10 +82,10 @@ func (c *RepoInitCmd) Run(deps *appDeps) error {
 
 // runInit shares the file-writing part of init with setup. Setup owns its
 // continuation and prints its exception list after replay.
-func runInit(ctx context.Context, deps *appDeps, co checkout, noHooks, forSetup bool) (string, error) {
+func runInit(ctx context.Context, deps *appDeps, co checkout, noHooks, forSetup bool) (string, []evidence.UnknownItem, error) {
 	data, found, err := co.policyAt("")
 	if err != nil {
-		return "", err
+		return "", nil, err
 	}
 	var b strings.Builder
 	var draft policy3.Result
@@ -99,7 +99,7 @@ func runInit(ctx context.Context, deps *appDeps, co checkout, noHooks, forSetup 
 		err = fmt.Errorf("%s: %w", policy3.PolicyFile, err)
 	}
 	if err != nil {
-		return "", err
+		return "", nil, err
 	}
 	if err := ignoreInitCache(ctx, co.runner, co.root); err != nil {
 		fmt.Fprintf(&b, "warning: could not ignore %s/: %v\n", cacheDirName, err)
@@ -126,7 +126,7 @@ func runInit(ctx context.Context, deps *appDeps, co checkout, noHooks, forSetup 
 			b.WriteString(initNext + "\n")
 		}
 	}
-	return b.String(), nil
+	return b.String(), draft.Unknown, nil
 }
 
 // soleOwnerNote says once what the one owner init named does: an owner who

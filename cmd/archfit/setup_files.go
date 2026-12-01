@@ -7,12 +7,14 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/goccy/go-yaml"
 
 	"github.com/coupling-dev/archfit/internal/application/setup"
 	"github.com/coupling-dev/archfit/internal/config/policyfile"
+	"github.com/coupling-dev/archfit/internal/history/identity"
 	"github.com/coupling-dev/archfit/internal/toolrun"
 )
 
@@ -198,6 +200,20 @@ func (f setupFiles) Exceptions() ([]string, error) {
 		lines = append(lines, line)
 	}
 	return lines, nil
+}
+
+// OwnerNamed reports whether any owner is a login rather than the placeholder
+// that init writes when it finds no person.
+func (f setupFiles) OwnerNamed() (bool, error) {
+	data, _, err := f.co.policyAt("")
+	if err != nil {
+		return false, err
+	}
+	policy, err := policyfile.Decode(data)
+	if err != nil {
+		return false, err
+	}
+	return slices.ContainsFunc(policy.Owners, func(owner string) bool { return owner != identity.PlaceholderOwner }), nil
 }
 
 func (f setupFiles) WriteBody(body string) error {
