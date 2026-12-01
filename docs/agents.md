@@ -131,7 +131,7 @@ The git pre-commit hook works with every harness. Install it with
 ```yaml
 repos:
   - repo: https://github.com/coupling-dev/archfit
-    rev: v0.10.3
+    rev: v0.10.4
     hooks:
       - id: archfit
 ```
