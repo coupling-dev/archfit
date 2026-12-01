@@ -228,7 +228,8 @@ The App accepts uploads only from `.github/workflows/archfit.yaml`. If setup fin
 Start on the default branch of a checkout with a GitHub `origin`.
 
 1. Run `archfit setup` to prepare the local draft. Setup creates a missing policy, writes the [pinned workflow](ci.md#the-workflow-archfit-setup-writes) if needed, and installs missing repository hooks. A repeat run keeps the draft local.
-   When the policy names no owner, `next:` asks you to put your GitHub login in `owners` in `.archfit.yaml`, and a `then:` line holds the publish command. Run bare setup again after you name the owner. When a file could not be read, a line after `next:` names the path and the step that fixes it, such as installing `ast-grep`. Setup shows that line only on the run that wrote the policy.
+   When the policy names no owner, `next:` asks you to put your GitHub login in `owners` in `.archfit.yaml`, and a `then:` line holds the publish command. Run bare setup again after you name the owner.
+   When a file could not be read, a line after `next:` names the path and the step that fixes it, such as installing `ast-grep`. Setup shows the unread-file line only on the run that wrote the policy.
 2. Review all listed paths, including any edits you made before setup. Run `archfit setup --publish` to commit the setup paths, push `archfit/setup`, and open or recover its pull request. If the draft is incomplete, run bare setup and review the files first.
 3. Stay on the setup branch. Bare setup lists pending setup edits for review before reading PR progress. On a clean pushed branch it reads progress even when you omitted hooks.
 
