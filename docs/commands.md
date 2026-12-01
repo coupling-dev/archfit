@@ -1,6 +1,6 @@
 # Commands
 
-Archfit has nine public commands. Run `archfit <command> --help` for their flags. Bare `archfit` prints a usage error; it runs no check or report.
+This reference describes the CLI in this checkout. Version v0.10.0 introduced `setup`, `status`, and `replay`. Version v0.10.1 separates local setup from publication. Check for `--publish` in `archfit setup --help` before using the flow below. Bare `archfit` prints a usage error.
 
 ## Policy version
 
@@ -13,6 +13,7 @@ Archfit has nine public commands. Run `archfit <command> --help` for their flags
 | Check a change: pass, fail, or unknown | `archfit check` |
 | Ask whether a dependency or library may be used | `archfit can <from> <to>` |
 | Show the rules that apply | `archfit rules [PATH... \| RULE] [--graph]` |
+| Show the local result and available pull request status | [`archfit status`](#archfit-status) |
 | Ask an owner to change the policy | `archfit request -m "<why>" [--expires DATE]` |
 | Set up advisory checks on GitHub | `archfit setup` |
 | Write the first policy and agent instructions locally | `archfit init` |
@@ -129,7 +130,7 @@ The notes of the policy are listed as "not checked". Dates show the days left, s
 
 ### `request`
 
-`archfit request -m "<why>" [--expires DATE] [flags]` asks an owner to change the policy. It takes the errors of the last `archfit check`, or the dependency of the last `archfit can` answer, from `.archfit-cache/last.json`, so you write only the reason. The output is used only while `HEAD` and the working tree are the ones it was produced on: after an edit, run `archfit check` again.
+`archfit request -m "<why>" [--expires DATE] [flags]` asks an owner to change the policy. It takes the errors of the last `archfit check`, or the dependency of the last `archfit can` answer, from `.archfit-cache/last.json`, so you write only the reason. The output is used only while `HEAD` and the working tree are the ones it was produced on: after an edit **or a commit**, repeat the command that supplied the result, then retry the request. A completed GitHub check does not replace the local result.
 
 Only an error whose `next` is `archfit request` joins the request: an error of a rule an owner may allow, or a use past the surface. An error that says `fix the code`, or `wait for an owner: #n`, does not.
 
@@ -176,7 +177,7 @@ next: ask an owner     (open a pull request first if there is none)
 | `--expires <date>`      | Ask for an exception until this day, `YYYY-MM-DD`: a date after today and after the `check`, at most 365 days ahead. Without it the request asks for a permanent change.                                                      |
 | `-C, --directory <dir>` | Run in `<dir>` instead of the current directory.                                                                                                                                                                              |
 
-`archfit request` exits `2` with the reason on stderr when there is no `check` or `can` output for this tree (`run archfit check first`), when the output is `pass` or has nothing an owner may allow (`nothing to ask`), when it is `unknown`, or when `-m` or `--expires` is wrong.
+`archfit request` exits `2` with the reason on stderr when there is no `check` or `can` output for this tree (the CLI needs a current local result, not the GitHub check), when the output is `pass` or has nothing an owner may allow (`nothing to ask`), when it is `unknown`, or when `-m` or `--expires` is wrong.
 
 ### `init`
 
@@ -222,21 +223,29 @@ The list identifies exceptions, modules with no public part declared, and module
 
 ### `setup`
 
-Run `archfit setup` from the default branch of a checkout with a GitHub `origin`.
-Run `archfit setup` again when the output asks you to continue.
-After setup creates `archfit/setup`, continue on that branch until the setup pull request is merged.
-Use `--no-hooks` to skip Claude Code and Codex hooks, or `-C DIR` to select a checkout.
+The App accepts uploads only from `.github/workflows/archfit.yaml`. If setup finds a committed Archfit workflow at another path, it stops and names both paths. Review and move that workflow yourself. Setup does not move or overwrite it.
 
-| State | What setup does | What to do next |
-| --- | --- | --- |
-| No policy | Writes a policy and the agent instructions. | Read `.archfit.yaml`, then run `archfit setup` again. |
-| No workflow | Keeps the policy and writes a [pinned workflow](ci.md#the-workflow-archfit-setup-writes). | Follow the next step after the push. |
-| Stopped before the push | The HTTPS push uses a `gh` login with known classic scopes, without `workflow`. | Run `gh auth refresh -s workflow`, then run setup again. |
-| Pull request not opened | Prints a compare link and saves the body to `.archfit-cache/setup-pull-request.md`. The state says why: `gh is not signed in`, or `could not reach GitHub` with its cause. | Open the pull request on GitHub with the saved body. |
-| Pull request open, no App check | Prints the App install link. Setup does not re-run the workflow. | Install the App. Use the printed re-run link if the check does not start. |
-| App check present | Prints the status of `archfit/gate`. | Review and merge the setup pull request. |
-| Advisory checks on | The default branch has the policy and an Archfit workflow. | Open the setup page: an owner approves the first policy there, then makes the check required. |
-| Required checks on | The same, and the policy has `gate: required`. | Check that a branch ruleset requires `archfit/gate`: without it, a fail does not block a merge. |
+Start on the default branch of a checkout with a GitHub `origin`.
+
+1. Run `archfit setup` to prepare the local draft. Setup creates a missing policy, writes the [pinned workflow](ci.md#the-workflow-archfit-setup-writes) if needed, and installs missing repository hooks. A repeat run keeps the draft local.
+   When the policy names no owner, `next:` asks you to put your GitHub login in `owners` in `.archfit.yaml`, and a `then:` line holds the publish command. Run bare setup again after you name the owner.
+   When a file could not be read, a line after `next:` names the path and the step that fixes it, such as installing `ast-grep`. Setup shows the unread-file line only on the run that wrote the policy.
+2. Review all listed paths, including any edits you made before setup. Run `archfit setup --publish` to commit the setup paths, push `archfit/setup`, and open or recover its pull request. If the draft is incomplete, run bare setup and review the files first.
+3. Stay on the setup branch. Bare setup lists pending setup edits for review before reading PR progress. On a clean pushed branch it reads progress even when you omitted hooks.
+
+Use `--no-hooks` on both commands to omit the Claude Code and Codex hooks. Use `-C DIR` to select a checkout. Setup preserves both options in its continuation commands.
+
+| Stage | Next action |
+| --- | --- |
+| Stopped before the push | Refresh workflow permission with `gh auth refresh -s workflow`, then retry publication. |
+| Pushed branch, no pull request | Rerun with `--publish`, or open the printed compare link. Manual publication can use the body saved by `--publish` at `.archfit-cache/setup-pull-request.md`. |
+| Open pull request, no App check on its current head | Confirm the repository’s App access using the install link. Check the workflow run and rerun it if needed. Installation status is unknown from a missing check. |
+| App check in progress | Wait for the current-head check and run bare setup again. |
+| Local setup branch is behind or has diverged | Sync it with `origin/archfit/setup`, then run bare setup. |
+| PR head differs from the validated setup commit | Run setup again to refresh the branch and PR head. |
+| App check requires review | Open the linked PR checks and read the current commit’s `archfit/gate` result, including any request for a fresh run. Review **Files changed** before deciding whether to merge. |
+| Advisory checks on | The default branch has the policy and workflow. A policy owner can open the App to approve the first policy. |
+| Required checks on | A repository administrator verifies that a branch ruleset requires `archfit/gate`. |
 
 After writing a new policy, setup shows how it would judge up to 30 recent first-parent changes. It also includes the counts in the first setup pull request body. Replay uses the local remote-tracking default branch, does not fetch pull request labels or start CI, and stops after 60 seconds. If the local ref is unavailable, run `archfit replay` later.
 The replay line names up to three of the changes to show an owner, newest first, each with the status an owner would see on it, for example `1 to show an owner (#1: unknown)`.
@@ -244,17 +253,13 @@ Setup asks GitHub for no labels, so it takes the pull request number from the co
 
 Before a commit, setup runs the check against the remote default branch. A `fail` does not stop setup.
 An `unknown` stops setup before the commit and shows the check's next step.
-Then setup prints the files it commits on `archfit/setup` and says that it pushes the branch. It does not ask first.
-The first run, which writes the policy, also says that the next run commits the Claude Code and Codex hook files.
-To leave them out, run that next `archfit setup` with `--no-hooks`: once they are committed on `archfit/setup`, `--no-hooks` stops until you delete the branch.
-Setup commits only changed setup paths, but includes any existing edits in those paths.
-Review the pull request before merging.
+Publication lists the files included in the setup commit. Use `--no-hooks` before committing to exclude hook settings. If the setup branch already contains a commit with those settings, publication with `--no-hooks` stops.
 A candidate build, which pins the Action by commit, adds one sentence to the pull request body that explains its `# candidate` pin.
 Setup says whether the local engine matches the workflow pin only when it can tell; [`doctor`](#doctor) also reports when it cannot.
 
 SSH pushes use the SSH key and do not require the `gh` `workflow` scope.
 When `gh` does not report classic scopes, setup attempts the push and reports a permission error if Git rejects it.
-Without a signed-in `gh`, setup still pushes via Git. It cannot see the pull request or App check.
+Without a signed-in `gh`, `--publish` still pushes via Git. Use the compare link and saved body to open the PR manually. If publication stopped before saving the body, rerun the printed `--publish` command. Once the PR is open, follow the App installation link and read `archfit/gate` under **Checks** on that PR.
 When `gh` cannot reach GitHub (for example, a network or TLS error, or no answer within 30 seconds), setup says `could not reach GitHub` with the cause, not that `gh` is not signed in. The cause never includes the request URL or a response body; an HTTP answer other than 401 shows only its status.
 After the merge, setup reads the default branch first, so a leftover `archfit/setup` branch does not stop it.
 A later run does not push an unchanged branch. If Git refuses to update the workflow, fix your Git credentials.
@@ -342,7 +347,7 @@ Doctor checks whether the policy names a person as an owner. A placeholder or an
 
 `archfit doctor [flags]` checks this checkout: the tools archfit uses and the hooks of the agent loop. `--fix` installs the hooks.
 
-The text report lists tools for languages found in the checkout. It checks the workflow pin using the Action step’s trailing version comment, such as `# v0.9.0`. A missing or conflicting comment gives “cannot tell.” Doctor does not fetch the version. The JSON format still lists all known tools.
+The text report lists tools for languages found in the checkout. It checks the workflow pin using the Action step’s trailing version comment, such as `# v0.10.0`. A missing or conflicting comment gives “cannot tell.” Doctor does not fetch the version. The JSON format still lists all known tools.
 
 The tools come in two tables:
 
@@ -353,7 +358,7 @@ The tools come in two tables:
 
 A Go repository needs only `git`. Each row shows the tool, its status (`ok`, `missing`, or `invalid`), the languages that use it, and its path or install hint. For .NET, doctor prints the SDK and helper versions that the current directory's `global.json` selects, and fails when that pin cannot be satisfied.
 
-After the tools and the LLM settings, doctor shows the hooks. For each harness (Claude Code, Codex, git), it shows whether the harness is here and whether each archfit hook runs: `active`, or `inactive` with the reason. Reasons are: not installed; for Claude Code, `disableAllHooks` in `.claude/settings.json` or `.claude/settings.local.json`; for Codex, not trusted yet. Codex keeps hook trust in `~/.codex/config.toml` (`CODEX_HOME`). doctor cannot recompute the trusted hash, so a trusted Codex hook is `active (hash not verified)`. When git ignores the settings file of a harness it found, doctor warns: other checkouts and worktrees do not get its hooks. A tracked settings file reaches every clone, so it gets no warning. Then doctor shows the target branch, the scope of the check, and whether a policy file differs from the target.
+After the tools, doctor shows the hooks. For each harness (Claude Code, Codex, git), it shows whether the harness is here and whether each archfit hook runs: `active`, or `inactive` with the reason. Reasons are: not installed; for Claude Code, `disableAllHooks` in `.claude/settings.json` or `.claude/settings.local.json`; for Codex, not trusted yet. Codex keeps hook trust in `~/.codex/config.toml` (`CODEX_HOME`). doctor cannot recompute the trusted hash, so a trusted Codex hook is `active (hash not verified)`. When git ignores the settings file of a harness it found, doctor warns: other checkouts and worktrees do not get its hooks. A tracked settings file reaches every clone, so it gets no warning. Then doctor shows the target branch, the scope of the check, and whether a policy file differs from the target.
 
 `doctor --fix` writes the hooks of each harness it finds, at the root of the repository:
 

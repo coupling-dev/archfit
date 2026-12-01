@@ -39,7 +39,11 @@ so you write only the reason.
 
 Only an error whose next step is archfit request joins the request. A use
 past a surface joins the request and asks whether the package belongs there.
-Run archfit check again after an edit: a request never uses an older tree.
+After an edit or commit, repeat the command that supplied the local result.
+Use archfit check for a change. Repeat the same archfit can command for a
+dependency query. The CLI does not read the GitHub check.
+If the uploaded check on the current pull request reports the same error,
+reply there with /archfit request and the reason instead.
 
 With one open pull request, post the request as a comment. Before a pull
 request exists, only a can answer may open an issue. Uses GH_TOKEN, then

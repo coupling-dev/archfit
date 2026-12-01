@@ -34,8 +34,7 @@ diagnostic. They do not determine `complexity` completeness.
 ## Report metrics
 
 These metrics describe the current tree. The report does not read a stored
-reference, so it has no accepted-value delta. Metrics do not gate the Archfit 4
-check. The [configuration reference](configuration.md#metrics) owns report settings.
+reference, so it has no accepted-value delta. Metrics do not determine the check result. See [optional analyzers](configuration.md#optional-analyzers) and [supplied coverage](configuration.md#supplied-coverage) for report settings.
 
 | Metric                                   | Value and direction                  | Meaning                                                                                                                                                                                                                                                                                                                                                                                |
 | ---------------------------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -98,7 +97,7 @@ findings through a capture.
 The `drift` dimension stays explicitly `unmeasured` without historical evidence.
 `change_locality` is also `unmeasured`: the report collects no co-change history.
 
-The Archfit 4 check counts rule errors on the merge base and head in one run,
+The check counts rule errors on the merge base and head in one run,
 then applies policy exceptions. A new error or a higher count belongs to the
 change. This is separate from report metrics. See [rules](rules.md),
 [commands](commands.md) for exit codes, and [results](results.md) for finding fields.

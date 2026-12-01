@@ -414,6 +414,18 @@ rules:
         - internal/evidence/**
     why: A renderer shows what was measured. Reading raw evidence lets a format claim facts the verdict never used.
     instead: Read the value from the report DTOs in internal/model/report; add it to the projection in internal/application/report.go
+  - id: renderer_no_other_format
+    deny:
+      from:
+        - internal/output/record/**
+        - internal/output/reporttext/**
+        - internal/output/jsonout/**
+      to:
+        - internal/output/record/**
+        - internal/output/reporttext/**
+        - internal/output/jsonout/**
+    why: A renderer that imports another format ties two outputs together. A change to one format then changes the other, and text, JSON and SARIF can disagree about one run.
+    instead: Read the value from the report DTOs in internal/model/report or the result contract in internal/model/result, and keep each format in its own package
   - id: projector_no_domain_internals
     deny:
       from:

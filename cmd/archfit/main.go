@@ -69,8 +69,8 @@ type cli struct {
 	Rules   RulesCmd    `cmd:"" help:"The rules that apply to paths or to the change, one rule in full, or the module graph."`
 	Status  StatusCmd   `cmd:"" help:"Show the change and request status."`
 	Request RequestCmd  `cmd:"" help:"Ask an owner to change the policy for the errors of the last check."`
-	Setup   SetupCmd    `cmd:"" help:"Set up advisory checks on GitHub."`
-	Init    RepoInitCmd `cmd:"" help:"Set up a repository."`
+	Setup   SetupCmd    `cmd:"" help:"Start pull request checks on GitHub; no separate init needed."`
+	Init    RepoInitCmd `cmd:"" help:"Create a local policy without GitHub checks."`
 	Report  ReportCmd   `cmd:"" help:"The repository-wide picture for owners. Exits 0 whatever it shows."`
 	Replay  ReplayCmd   `cmd:"" help:"Run the policy over the last changes of the default branch."`
 	Doctor  DoctorCmd   `cmd:"" help:"This checkout: the tools and hooks. --fix installs what is missing."`
@@ -82,8 +82,10 @@ func (cli) Help() string {
 	return `Check a change against the repository's architecture policy.
 
 First run:
-  archfit setup
-  # Follow the next: line.
+  archfit setup   # pull request checks on GitHub; no init needed first
+  archfit init    # or: a local policy only, without GitHub checks
+  # With no policy, setup prepares local files for review. Follow the next: line
+  # when ready to publish the setup branch.
 
 Worker loop:
   archfit rules

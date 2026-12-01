@@ -1,11 +1,74 @@
 # Changelog
 
-History before 0.9.0 is in [docs/archived/CHANGELOG-v0-v5.md](docs/archived/CHANGELOG-v0-v5.md).
+History before 0.9.0 is in [docs/archived/CHANGELOG-v0-v5.md](https://github.com/coupling-dev/archfit/blob/c682036fcd12c16387dba075dcdb2ebd99f46edb/docs/archived/CHANGELOG-v0-v5.md).
 
 ## Unreleased
 
-- Add `archfit setup` to write the first policy and pin the Action, then open an advisory setup pull request.
+## v0.10.3
+
+### Summary
+
+This patch release keeps the engine behavior of v0.10.2. The CLI, the image, and the result JSON are unchanged. It updates CI tools and documentation, and it records the release order in `docs/development.md`.
+
+### Changed
+
+- Update `setup-uv` in CI to 10.4.0 and `markdownlint` in the documentation checks to 0.42.2.
+- Add the release order of the engine, the Action, and the App to `docs/development.md`.
+- Forbid imports between the report formats in the policy, so that text, JSON, and SARIF output stay independent.
+- Keep background git maintenance out of the image contract, so that a release gate run does not fail on a lock file.
+- Raise the `go test` timeout in `make test` to 30 minutes. The CLI tests take about 9 minutes on a laptop, so the default 10-minute limit can stop a pre-push run.
+
+Existing pull request workflows keep running their pinned Action. This patch release does not change the policy, result JSON, or exit codes.
+
+## v0.10.2
+
+### Summary
+
+The engine image now starts in `/src`, so a repository mounted there is the working directory.
+`archfit setup` names the policy owner as its first step when the policy has none.
+The start guide now has a Docker command that works from a repository root.
+
+### Fixed
+
+- The engine image starts in `/src`. Before, it started in `/`, and a checkout mounted at `/src` was not found unless you passed the Docker option `-w /src`.
+- The Docker command in the start guide failed because the image started in `/` and git refused the mounted repository. The guide now shows a command that sets the working directory, runs as your user, and trusts `/src`.
+- The start guide now tells a repository without a remote target branch to run `archfit check --base HEAD`.
+- The beta access form no longer requires a repository name.
+
+### Changed
+
+- When the policy names no owner, `archfit setup` puts the owner step first in `next:`. It shows the publish command on a `then:` line after it. Setup still publishes only with `--publish`.
+- When `archfit setup` writes the policy and cannot read a file, it lists the path after `next:`. It also lists the step that fixes it, for example installing `ast-grep`.
+
+Existing pull request workflows keep running their pinned Action. This patch release does not change the policy, result JSON, or exit codes.
+
+## v0.10.1
+
+### Summary
+
+`archfit setup` prepares local files or reports progress. It does not commit, push, or open a pull request. On a pushed branch, it lists pending setup edits before it reports checks on the current pull request commit.
+
+### Upgrade
+
+1. Review the files listed by `archfit setup`. Run `archfit setup --publish` to commit those paths, push the setup branch, and open its pull request.
+2. Update scripts that call bare `archfit setup` to publish. Without `--publish`, they will no longer publish the setup branch.
+
+Existing pull request workflows do not need to change to keep running their pinned Action. This pre-beta change does not change the policy, result JSON, or exit codes.
+
+## v0.10.0
+
+- Use `archfit setup` to prepare advisory checks. When the repository has no policy, the first run prepares files locally. Review those files before the next run publishes the setup branch.
+- Use `archfit init` for a local policy without a GitHub workflow. Initialization names a person as the first owner when it can. `archfit doctor` identifies a policy that has no person who can approve it.
+- Setup reports workflows that use a path the App cannot accept. It does not overwrite or move workflow files.
 - `archfit setup` names the changes to show an owner, says what it commits and pushes before the commit, explains a `# candidate` pin in the pull request body, and no longer prints a pin line it cannot act on.
+
+- Use `archfit replay` to see how recent merged changes would fare under the policy. Use `archfit status` to see the current change and request state.
+- If the local result is stale, `archfit request` tells you to repeat the check or dependency query that supplied it. The CLI does not reuse the GitHub result.
+- The CLI gives clearer recovery instructions when the target policy has changed or an old policy file is not supported.
+
+- The project still uses policy file `version: 1`. `go install` requires Go 1.27 or later. The release binaries and Homebrew formula do not require a local Go toolchain.
+- For GitHub checks, use the Action commit accepted by your App. Wait for the App deployment before changing existing workflow pins. The App and Action updates follow the engine release.
+- See the [onboarding guide](https://github.com/coupling-dev/archfit/blob/38f789a5a801571d7c2bf8b32a141e8c18033f7d/docs/try-it-on-your-pull-request.md). The associated App update improves first-approval recovery and links owners to their request and the code under review.
 
 ## v0.9.0
 
