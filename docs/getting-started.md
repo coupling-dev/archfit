@@ -67,14 +67,14 @@ docker run --rm \
   -v "$PWD:/src" -w /src \
   --user "$(id -u):$(id -g)" \
   -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/src \
-  ghcr.io/coupling-dev/archfit:v0.10.1 check
+  ghcr.io/coupling-dev/archfit:v0.10.2 check
 ```
 
 - `-v "$PWD:/src"` mounts the repository. `-w /src` starts the check in it.
 - `--user` runs the container as your user. The check writes `.archfit-cache/` in the repository, and the default container user (UID 65532) cannot write to a checkout that another user owns.
 - Do not mount the repository read-only. The check writes `.archfit-cache/` and ends with exit code `2` on a read-only mount.
 - The three `GIT_CONFIG_*` variables make git trust `/src`. Without them, git can refuse the mounted repository with `detected dubious ownership`, and the check ends with exit code `2`.
-- `v0.10.1` is an image release tag. Use a tag, not `latest`, so that the result does not change when a new image is published.
+- `v0.10.2` is an image release tag. Use a tag, not `latest`, so that the result does not change when a new image is published.
 
 If the record asks for `--base`, see step 3 of [Work on a change](#work-on-a-change).
 To keep `.archfit-cache/` out of git, add it to `.gitignore`. [`archfit init`](commands.md#init) does this.
