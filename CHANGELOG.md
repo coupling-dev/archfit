@@ -16,6 +16,7 @@ This patch release keeps the engine behavior of v0.10.2. The CLI, the image, and
 - Add the release order of the engine, the Action, and the App to `docs/development.md`.
 - Forbid imports between the report formats in the policy, so that text, JSON, and SARIF output stay independent.
 - Keep background git maintenance out of the image contract, so that a release gate run does not fail on a lock file.
+- Raise the `go test` timeout in `make test` to 30 minutes. The CLI tests take about 9 minutes on a laptop, so the default 10-minute limit can stop a pre-push run.
 
 Existing pull request workflows keep running their pinned Action. This patch release does not change the policy, result JSON, or exit codes.
 
