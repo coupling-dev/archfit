@@ -212,15 +212,18 @@ type setupFixture struct {
 	actions                                                                  []string
 	workflowTag, workflowSHA                                                 string
 	hooks                                                                    []string
+	noOwner                                                                  bool
+	ownerErr                                                                 error
+	unread                                                                   []Unread
 }
 
 func (f *setupFixture) deps(t *testing.T) Dependencies {
 	return Dependencies{
 		Files: f, Git: fixtureGit{f}, GitHub: fixtureGH{f}, Version: "0.10.0",
-		Init: func(context.Context) (string, error) {
+		Init: func(context.Context) (string, []Unread, error) {
 			f.actions = append(f.actions, "init")
 			f.policy, f.pending = true, true
-			return "wrote .archfit.yaml", nil
+			return "wrote .archfit.yaml", f.unread, nil
 		},
 		Check: func(_ context.Context, base string) (CheckResult, error) {
 			f.actions = append(f.actions, checkAction)
@@ -244,6 +247,9 @@ func (f *setupFixture) WriteWorkflow(_, tag, sha string) error {
 	return nil
 }
 func (f *setupFixture) PinNote() string { return "" }
+func (f *setupFixture) OwnerNamed() (bool, error) {
+	return !f.noOwner, f.ownerErr
+}
 func (f *setupFixture) Exceptions() ([]string, error) {
 	return []string{"exception legacy: expires 2027-02-20"}, nil
 }
@@ -616,4 +622,89 @@ func TestManualRecoveryAfterInterruptedPush(t *testing.T) {
 			}
 		}
 	}
+}
+
+const (
+	ownerStep    = "put your GitHub login in owners in .archfit.yaml, then " + Command
+	fixtureFixJS = "install ast-grep: https://example.test/languages#install"
+	fixtureJS    = "appengine-hello/static/script.js"
+)
+
+// TestDraftNamesTheOwnerBeforePublication: a policy without a named owner
+// cannot be approved, so naming one comes before the publish step. Publication
+// stays the explicit step after it, and setup does not run it.
+func TestDraftNamesTheOwnerBeforePublication(t *testing.T) {
+	f := setupFixture{branch: fixtureBranch, noOwner: true}
+	d := f.deps(t)
+	for range 2 {
+		out := Run(t.Context(), d, false)
+		assertOutcome(t, out, Draft, 0, ownerStep)
+		if !slices.Equal(out.After, []string{"then: " + Command + " --publish"}) {
+			t.Errorf("after: %q", out.After)
+		}
+	}
+	assertActions(t, f.actions, "init", workflowAction)
+
+	f.noOwner = false
+	out := Run(t.Context(), d, false)
+	assertOutcome(t, out, Draft, 0, Command+" --publish")
+	if len(out.After) != 0 {
+		t.Errorf("a named owner leaves a step after publish: %q", out.After)
+	}
+}
+
+func TestDraftNamesTheOwnerOnTheSetupBranch(t *testing.T) {
+	f := setupFixture{branch: Branch, policy: true, workflow: true, pending: true, noOwner: true}
+	out := Run(t.Context(), f.deps(t), false)
+	assertOutcome(t, out, Draft, 0, ownerStep)
+	assertActions(t, f.actions)
+}
+
+func TestDraftShowsWhatItCouldNotRead(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		noOwner bool
+		unread  []Unread
+		next    string
+		after   []string
+	}{
+		{"one file", false, []Unread{{fixtureJS, fixtureFixJS}}, Command + " --publish",
+			[]string{"to read " + fixtureJS + ": " + fixtureFixJS}},
+		{"one file and the missing owner", true, []Unread{{fixtureJS, fixtureFixJS}}, ownerStep,
+			[]string{"to read " + fixtureJS + ": " + fixtureFixJS, "then: " + Command + " --publish"}},
+		{"files that share a fix", false, []Unread{{"a.js", fixtureFixJS}, {"b.js", fixtureFixJS}, {"a.js", fixtureFixJS}, {"c.js", fixtureFixJS}, {"d.js", fixtureFixJS}, {"e.js", fixtureFixJS}},
+			Command + " --publish", []string{"to read a.js, b.js, c.js and 2 more: " + fixtureFixJS}},
+		{"a missing tool without a file", false, []Unread{{"", fixtureFixJS}}, Command + " --publish",
+			[]string{"to finish reading: " + fixtureFixJS}},
+		{"a file without a fix", false, []Unread{{"x.rs", ""}}, Command + " --publish", []string{"check x.rs"}},
+		{"a tool and a file", false, []Unread{{"", fixtureFixJS}, {fixtureJS, fixtureFixJS}, {"y.py", ""}}, Command + " --publish",
+			[]string{"to read " + fixtureJS + ": " + fixtureFixJS, "check y.py"}},
+		{"nothing unread", false, nil, Command + " --publish", nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f := setupFixture{branch: fixtureBranch, noOwner: tc.noOwner, unread: tc.unread}
+			out := Run(t.Context(), f.deps(t), false)
+			assertOutcome(t, out, Draft, 0, tc.next)
+			if !slices.Equal(out.After, tc.after) {
+				t.Errorf("after: %q, want %q", out.After, tc.after)
+			}
+			if words := testutil.StoryNotUsedIn(strings.Join(out.After, "\n")); len(words) > 0 {
+				t.Errorf("vocabulary %v in %q", words, out.After)
+			}
+		})
+	}
+}
+
+func TestDraftStopsWhenThePolicyOwnersCannotBeRead(t *testing.T) {
+	f := setupFixture{branch: fixtureBranch, ownerErr: errors.New("owners: invalid")}
+	out := Run(t.Context(), f.deps(t), false)
+	assertOutcome(t, out, Blocked, 2, "fix .archfit.yaml, then "+Command, "owners: invalid")
+}
+
+// TestPublishDoesNotWaitForTheOwner: --publish is the explicit request. Naming
+// the owner is advice in the draft, not a gate that setup adds to publication.
+func TestPublishDoesNotWaitForTheOwner(t *testing.T) {
+	f := setupFixture{branch: fixtureBranch, policy: true, workflow: true, pending: true, noOwner: true, ready: true, scope: true}
+	out := Run(t.Context(), f.deps(t), true)
+	assertOutcome(t, out, OpenPR, 0, Next(out.Progress))
 }

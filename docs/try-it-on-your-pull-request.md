@@ -12,6 +12,7 @@ Authors can use advisory checks without signing in to the App or registering a p
    Check `archfit setup --help` for `--publish`, added in v0.10.1. For v0.10.0, follow the [guide at that tag](https://github.com/coupling-dev/archfit/blob/v0.10.0/docs/try-it-on-your-pull-request.md). Bare setup in that version can publish an existing policy or draft.
 3. On a CLI with `--publish`, run `archfit setup`. It prepares missing local files. To omit the optional repository hooks, add `--no-hooks` to each setup command.
 4. Review the listed files, including owners, module boundaries, dependencies, exception dates and the workflow pin.
+   If `next:` asks for an owner, put your GitHub login in `owners` in `.archfit.yaml` and run `archfit setup` again. Lines after `next:` name any file that setup could not read and the step that fixes it.
 5. Run `archfit setup --publish` to commit the reviewed setup paths, push `archfit/setup`, and open its pull request.
    For manual setup, open the compare link and use the body saved by the current `--publish` run. If setup stopped before saving it, rerun `--publish`.
    With a signed-in `gh`, bare setup on the pushed branch lists pending edits first, then reports PR progress when the setup files are clean.

@@ -52,8 +52,13 @@ func setupDependencies(deps *appDeps, dir string, noHooks bool) (setup.Dependenc
 			}
 			return summary, err
 		},
-		Init: func(ctx context.Context) (string, error) {
-			return runInit(ctx, &local, co, noHooks, true)
+		Init: func(ctx context.Context) (string, []setup.Unread, error) {
+			text, unknown, err := runInit(ctx, &local, co, noHooks, true)
+			unread := make([]setup.Unread, len(unknown))
+			for i, u := range unknown {
+				unread[i] = setup.Unread{Path: u.File, Fix: u.Fix}
+			}
+			return text, unread, err
 		},
 		HooksReady: func() bool {
 			if noHooks {

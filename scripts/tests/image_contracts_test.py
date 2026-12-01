@@ -288,6 +288,64 @@ class ImageContractsTest(unittest.TestCase):
             self.assertIn("27182:27182", command)
             self.assertEqual((output / "stderr.log").read_text(), "mount failed")
 
+    def test_checkout_mount_leaves_the_image_working_directory_alone(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            fixture = root / "checkout"
+            fixture.mkdir()
+            contract = image.ImageContract("local:contract", "colima", root)
+            with patch.object(
+                image.subprocess,
+                "run",
+                return_value=subprocess.CompletedProcess([], 0, "", ""),
+            ):
+                output = contract.run(
+                    "mounted", "27182:27182", "archfit check", fixture, mount="/src"
+                )
+            command = json.loads((output / "command.json").read_text())
+            self.assertIn(f"type=bind,source={fixture},target=/src", command)
+            self.assertFalse({"--workdir", "-w"} & set(command))
+            script = command[-1]
+            self.assertEqual(script, "archfit check")
+
+    def test_mounted_checkout_runs_check_from_the_image_default_directory(self):
+        record = {
+            "schema": image.lc.RESULT_SCHEMA,
+            "status": "fail",
+            "unknown": [],
+            "errors": [{"rule": image.lc.RULE_ID, "from_change": True}],
+        }
+
+        def exercise(doc, rc):
+            with tempfile.TemporaryDirectory() as temporary:
+                output = Path(temporary)
+                contract = image.ImageContract("local:contract", "colima", output)
+                mounts = []
+
+                def run(name, uid, script, fixture, **options):
+                    mounts.append(options.get("mount"))
+                    self.assertTrue((fixture / ".git").is_dir())
+                    self.assertIn("safe.directory /src", script)
+                    self.assertIn("archfit check --base main --format json", script)
+                    self.assertNotIn("cd ", script)
+                    self.assertNotIn("/tmp/repo", script)
+                    result = output / name
+                    result.mkdir()
+                    (result / "primary.json").write_text(json.dumps(doc))
+                    (result / "primary.rc").write_text(rc)
+                    return result
+
+                with patch.object(contract, "run", side_effect=run):
+                    image.mounted_checkout_case(contract)
+                self.assertEqual(mounts, ["/src", "/src"])
+                return all(row["passed"] for row in contract.assertions)
+
+        self.assertTrue(exercise(record, "1"))
+        self.assertFalse(exercise(record, "2"))
+        self.assertFalse(exercise(record, "0"))
+        self.assertFalse(exercise({**record, "errors": []}, "1"))
+        self.assertFalse(exercise({**record, "unknown": [{"what": "x"}]}, "1"))
+
     def test_python314_uses_report_on_a_git_fixture(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)

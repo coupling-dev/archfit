@@ -377,9 +377,15 @@ func TestSetupFirstPublication(t *testing.T) { //nolint:gocyclo // the process b
 				}
 				return stdout.String()
 			}
+			resume := "archfit setup --no-hooks -C " + setup.ShellQuote(dir)
+			wantNext := "next: " + resume + " --publish\n"
+			if tc.noPolicy {
+				// The author is not a GitHub login, so init leaves the placeholder owner.
+				wantNext = "next: put your GitHub login in owners in .archfit.yaml, then " + resume + "\nthen: " + resume + " --publish\n"
+			}
 			for i := range 2 {
 				out := run()
-				if !strings.Contains(out, "stage: local draft ready\nactor: developer") || !strings.Contains(out, "next: archfit setup --no-hooks -C "+setup.ShellQuote(dir)+" --publish") || len(writes) != 0 {
+				if !strings.Contains(out, "stage: local draft ready\nactor: developer") || !strings.Contains(out, wantNext) || len(writes) != 0 {
 					t.Fatal(out, writes)
 				}
 				if i == 0 && tc.noPolicy && !strings.Contains(out, "replay: 2 merged pull requests read:") {
@@ -583,6 +589,34 @@ func TestSetupOnMainStopsForExistingBranchBeforeWrites(t *testing.T) {
 			}
 			if _, err := os.Stat(filepath.Join(dir, defaultConfigPath)); !errors.Is(err, os.ErrNotExist) {
 				t.Fatalf("policy was written: %v", err)
+			}
+		})
+	}
+}
+
+func TestSetupFilesOwnerNamed(t *testing.T) {
+	policy := func(owners string) string {
+		return "version: 1\nowners: " + owners + "\nmodules:\n  app:\n    paths: [app/**]\n"
+	}
+	for _, tc := range []struct {
+		name, file string
+		want       bool
+		wantErr    bool
+	}{
+		{"a login", policy("[alexei-led]"), true, false},
+		{"the placeholder", policy("['<your-github-login>']"), false, false},
+		{"the placeholder next to a login", policy("['<your-github-login>', alexei-led]"), true, false},
+		{"not a policy", "owners: [", false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := fixtureRepo(t, map[string]string{defaultConfigPath: tc.file}, nil)
+			co, err := openCheckout(t.Context(), &appDeps{Runner: toolrun.New()}, dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := setupFiles{co: co}.OwnerNamed()
+			if got != tc.want || (err != nil) != tc.wantErr {
+				t.Errorf("OwnerNamed() = %v, %v; want %v, error %v", got, err, tc.want, tc.wantErr)
 			}
 		})
 	}
