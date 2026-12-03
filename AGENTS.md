@@ -5,7 +5,6 @@ Archfit is a Go command-line tool for checking architecture policy against depen
 ## Start here
 
 - [Documentation index](docs/README.md) for the CLI, policy, GitHub workflow, and troubleshooting.
-- For engine changes, read the [active plans and open handoffs](docs/plans/current.md) in order.
 - See [Architecture](docs/architecture.md) for module boundaries and [Evidence](docs/evidence.md) for trust limits.
 - See [Development](docs/development.md) and [Contributing](CONTRIBUTING.md) for build, test, and release instructions.
 

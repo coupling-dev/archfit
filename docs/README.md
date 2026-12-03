@@ -32,4 +32,4 @@
 
 - [Build and change the Engine](../CONTRIBUTING.md).
 - [Read the Engine architecture](architecture.md) and [development checks](development.md).
-- [Read current engineering handoffs](plans/current.md) or the [changelog](../CHANGELOG.md).
+- Read the [changelog](../CHANGELOG.md).
