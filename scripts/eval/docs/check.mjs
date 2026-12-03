@@ -111,7 +111,7 @@ export async function walk(dir, predicate, { optionalRoot = false, recursive = t
 
 export async function documentationFiles(root = repoRoot) {
   const selected = [
-    'README.md', 'CONTRIBUTING.md', 'CLAUDE.md', 'docs/plans/current.md',
+    'README.md', 'CONTRIBUTING.md', 'CLAUDE.md',
   ].map((name) => path.join(root, name));
   selected.push(...await walk(path.join(root, 'docs'), (file) => file.endsWith('.md'), { recursive: false }));
   selected.push(...await walk(path.join(root, 'skills'), (file) => file.endsWith('.md')));

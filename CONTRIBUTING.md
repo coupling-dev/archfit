@@ -134,8 +134,8 @@ The documentation CI workflow runs the same command.
 Archives, release history, and fixture documents do not enter this gate.
 Check behavior claims against source and tests. This gate checks document structure and examples, not product behavior.
 
-Archive replaced designs, completed plans, and dated reports under `docs/archived/`.
-Preserve unresolved tasks in [Current follow-ups](docs/plans/current.md) before archiving their source.
+Delete replaced designs, completed plans, and dated reports; git history keeps them.
+Track unresolved tasks as GitHub issues.
 Keep generated reports and evaluation output outside tracked documentation.
 
 ## Evaluation and release
