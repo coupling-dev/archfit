@@ -12,11 +12,34 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  # Documentation-only changes need no build, test or image run; the
+  # Documentation workflow checks them. Required checks (Lint, Test, Build) still
+  # report so the merge is not blocked: Lint keeps its name check, Test and Build
+  # pass without work. Anything the script cannot classify counts as code.
+  changes:
+    name: Changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          filter: blob:none
+      - name: Classify changed files
+        id: diff
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: sh scripts/ci-code-changed.sh "$BASE" "$HEAD" | tee -a "$GITHUB_OUTPUT"
   # Every job reads its runtime versions straight from tools/manifest.json, so no
   # job waits behind a barrier. The locks themselves are checked in Lint, which is
   # a required check.
   lint:
     name: Lint
+    needs: changes
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -27,9 +50,11 @@ jobs:
         with:
           persist-credentials: false
       - name: Read runtime pins
+        if: needs.changes.outputs.code == 'true'
         id: pins
         run: jq -r '.versions | to_entries[] | "\(.key)=\(.value)"' tools/manifest.json >> "$GITHUB_OUTPUT"
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: needs.changes.outputs.code == 'true'
         with:
           go-version: ${{ steps.pins.outputs.go }}
           check-latest: false
@@ -37,6 +62,7 @@ jobs:
       # Scoped Go cache: setup-go saves only on a miss, so a shared key
       # freezes whatever the first finisher built and makes the rest rebuild.
       - name: Restore Go build cache
+        if: needs.changes.outputs.code == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -46,14 +72,17 @@ jobs:
       # The manifest lock check used to gate every job behind a barrier job. It
       # only has to fail the merge, and Lint is a required check.
       - name: Locked tool manifest
+        if: needs.changes.outputs.code == 'true'
         run: make tool-locks
       - name: Names of the old home
         run: make names
       - name: golangci-lint
+        if: needs.changes.outputs.code == 'true'
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9
         with:
           version: v2.15.0
       - name: govulncheck
+        if: needs.changes.outputs.code == 'true'
         uses: golang/govulncheck-action@032d45514ae346b1db93c04b0c90b841c370344f # v1.1.0
         with:
           go-version-input: ${{ steps.pins.outputs.go }}
@@ -63,6 +92,8 @@ jobs:
   # files themselves, including the SHA pins Dependabot updates.
   workflows:
     name: Workflows
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -101,6 +132,8 @@ jobs:
   # required check name stable across the matrix.
   test-shard:
     name: Test (shard ${{ matrix.shard }}/4)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -192,6 +225,8 @@ jobs:
   # lands in exactly one half.
   split-tests:
     name: Split tests (${{ matrix.label }} ${{ matrix.half }}/2)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -293,16 +328,26 @@ jobs:
   # matrix reports through this single job.
   test:
     name: Test
-    needs: [test-shard, split-tests]
+    needs: [changes, test-shard, split-tests]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Every shard and split half passed
         env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
           SHARDS: ${{ needs.test-shard.result }}
           SPLIT: ${{ needs.split-tests.result }}
         run: |
+          if [ "$CHANGES" != success ]; then
+            echo "change classification: $CHANGES" >&2
+            exit 1
+          fi
+          if [ "$CODE" = false ]; then
+            echo "documentation-only change: no tests to run"
+            exit 0
+          fi
           if [ "$SHARDS" != success ] || [ "$SPLIT" != success ]; then
             echo "shards: $SHARDS, split halves: $SPLIT" >&2
             exit 1
@@ -313,6 +358,8 @@ jobs:
   # no reason: they share nothing with the Go tests but the toolchain.
   gates:
     name: Architecture gates
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -393,6 +440,8 @@ jobs:
         run: make language-contracts
   image:
     name: Complete image (${{ matrix.platform }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     strategy:
@@ -468,6 +517,9 @@ jobs:
   # Cross-compilation reads no test output, so it does not wait for Test.
   build:
     name: Build (${{ matrix.goos }}/${{ matrix.goarch }})
+    # Steps, not the job, skip on documentation-only changes: a skipped matrix
+    # job reports one unexpanded name and the required Build checks would wait.
+    needs: changes
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -483,17 +535,21 @@ jobs:
             goarch: arm64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        if: needs.changes.outputs.code == 'true'
         with:
           persist-credentials: false
       - name: Read runtime pins
+        if: needs.changes.outputs.code == 'true'
         id: pins
         run: jq -r '.versions | to_entries[] | "\(.key)=\(.value)"' tools/manifest.json >> "$GITHUB_OUTPUT"
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: needs.changes.outputs.code == 'true'
         with:
           go-version: ${{ steps.pins.outputs.go }}
           check-latest: false
           cache: false
       - name: Build binary
+        if: needs.changes.outputs.code == 'true'
         env:
           CGO_ENABLED: "0"
           GOOS: ${{ matrix.goos }}
@@ -504,6 +560,7 @@ jobs:
             -o "dist/archfit-${GOOS}-${GOARCH}" \
             ./cmd/archfit
       - name: Upload artifact
+        if: needs.changes.outputs.code == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: archfit-${{ matrix.goos }}-${{ matrix.goarch }}

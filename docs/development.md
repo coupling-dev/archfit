@@ -84,7 +84,9 @@ Archfit restarted at 0.9.0 in its new home. While releases are 0.x:
 
 1.0.0 freezes the policy file, the exit codes and record text of `check` and `can`, and the result JSON. The `report` JSON stays outside that promise.
 
-`make names` fails when a current file names the old repository, image or tap, or a module path with a major suffix. History under `docs/archived/` and `docs/plans/` is excluded. CI runs it in Lint.
+`make names` fails when a current file names the old repository, image or tap, or a module path with a major suffix. Files under `docs/plans/` are excluded. CI runs it in Lint, including on documentation-only changes.
+
+CI skips build, test, gate and image work when every changed file is documentation: `docs/`, `skills/`, `scripts/eval/docs/`, top-level `*.md`, `.markdownlint.json` or `LICENSE`. `scripts/ci-code-changed.sh` decides this; a file it cannot classify counts as code. The required `Lint`, `Test` and `Build` checks still report, and the Documentation workflow checks the change.
 
 ### Release order
 
