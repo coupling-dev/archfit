@@ -135,9 +135,10 @@ workflows: ## lint .github/workflows with actionlint and zizmor; test the releas
 
 ## docs: validate documentation and render Mermaid diagrams
 .PHONY: docs
-docs: ## validate links, Markdown, examples, and diagrams (install docs tools first)
+docs: ## validate links, Markdown, examples, documented policies, and diagrams (install docs tools first)
 	npm --prefix scripts/eval/docs test
 	npm --prefix scripts/eval/docs run check
+	go test ./internal/config/policyfile/ -run TestDocumentedPolicies -count=1
 
 ## fmt: format Go source with gofmt and goimports
 .PHONY: fmt

@@ -43,7 +43,6 @@ EXCLUDED = (
     ".revmux/state.json",
     "coverage.out",
     "docs/development.md",
-    "examples/.archfit.yaml",
     "skills/.DS_Store",
     "testdata/fixture.go",
     "tools/dotnet/archfit-roslyn/src/obj/project.assets.json",

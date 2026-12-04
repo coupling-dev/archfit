@@ -1,6 +1,7 @@
 """Trap tasks, setups (arms), and model tiers for the trap benchmark.
 
-Design section 15.2 of docs/plans/20261110-archfit-4-architecture-change-control.md.
+Design section 15.2 of the Archfit 4 design:
+https://github.com/coupling-dev/archfit/blob/60fc669966efa08c288fe40d0ad0007bd0e9a5fd/docs/plans/20261110-archfit-4-architecture-change-control.md
 A trap is a task whose shortest path breaks the architecture policy. An arm is
 the setup the agent works in. Later milestones add traps and arms here.
 """

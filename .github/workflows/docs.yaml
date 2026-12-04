@@ -7,9 +7,7 @@ on:
       - CONTRIBUTING.md
       - CLAUDE.md
       - docs/**
-      - '!docs/archived/**'
       - skills/**
-      - examples/**
       - scripts/eval/docs/**
       - .markdownlint.json
       - .github/workflows/docs.yaml
@@ -20,9 +18,7 @@ on:
       - CONTRIBUTING.md
       - CLAUDE.md
       - docs/**
-      - '!docs/archived/**'
       - skills/**
-      - examples/**
       - scripts/eval/docs/**
       - .markdownlint.json
       - .github/workflows/docs.yaml
@@ -47,6 +43,15 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: scripts/eval/docs/package-lock.json
+      # make docs loads each documented policy with the Go policy reader.
+      - name: Read runtime pins
+        id: pins
+        run: jq -r '.versions | to_entries[] | "\(.key)=\(.value)"' tools/manifest.json >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ steps.pins.outputs.go }}
+          check-latest: false
+          cache: false
       - name: Install documentation tools
         run: npm ci --prefix scripts/eval/docs
       - name: Check documentation

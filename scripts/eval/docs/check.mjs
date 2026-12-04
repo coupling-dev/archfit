@@ -89,14 +89,8 @@ function isExternal(href) {
   return /^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(href) || href.startsWith('mailto:') || href.startsWith('data:');
 }
 
-export async function walk(dir, predicate, { optionalRoot = false, recursive = true, readDirectory = readdir } = {}) {
-  let entries;
-  try {
-    entries = await readDirectory(dir, { withFileTypes: true });
-  } catch (error) {
-    if (optionalRoot && error.code === 'ENOENT') return [];
-    throw error;
-  }
+export async function walk(dir, predicate, { recursive = true, readDirectory = readdir } = {}) {
+  const entries = await readDirectory(dir, { withFileTypes: true });
   const files = [];
   for (const entry of entries) {
     const fullPath = path.join(dir, entry.name);
@@ -179,9 +173,6 @@ export async function runCheck(root = repoRoot) {
     await checkLinksFromRoot(root, relative, links, anchors, errors);
   }
 
-  for (const file of await walk(path.join(root, 'examples'), (name) => /\.ya?ml$/i.test(name), { optionalRoot: true })) {
-    checkYaml(await readFile(file, 'utf8'), path.relative(root, file), errors);
-  }
   const markdownConfig = JSON.parse(await readFile(path.join(root, '.markdownlint.json'), 'utf8'));
   errors.push(...await markdownFindings(strings, markdownConfig));
   if (errors.length) {

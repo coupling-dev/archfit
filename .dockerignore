@@ -43,7 +43,6 @@ tools/dotnet/archfit-roslyn/tests/
 # Repository automation, documentation and generated schemas: nothing here is
 # read by the binary build. The skill remains a document, not a Go embed.
 .github/
-examples/
 Makefile
 README.md
 CONTRIBUTING.md

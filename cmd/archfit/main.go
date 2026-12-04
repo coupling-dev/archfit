@@ -56,9 +56,9 @@ const (
 )
 
 const (
-	docsURL          = "https://github.com/coupling-dev/archfit/blob/main/docs/getting-started.md"
-	ciDocsURL        = "https://github.com/coupling-dev/archfit/blob/main/docs/ci.md"
-	agentDocsURL     = "https://github.com/coupling-dev/archfit/blob/main/docs/agents.md"
+	docsURL          = "https://github.com/coupling-dev/archfit/blob/main/docs/user-guide.md"
+	ciDocsURL        = "https://github.com/coupling-dev/archfit/blob/main/docs/user-guide.md#check-pull-requests-on-github"
+	agentDocsURL     = "https://github.com/coupling-dev/archfit/blob/main/docs/user-guide.md#work-with-coding-agents"
 	languagesDocsURL = "https://github.com/coupling-dev/archfit/blob/main/docs/languages.md"
 )
 

@@ -89,7 +89,7 @@ Git object writes use a private directory for the command, with the repository's
 - CLI packages wire concrete implementations. They do not implement domain rules, metrics, or decisions.
 - Neutral model packages do not import project packages.
 
-`archfit check` enforces configured module and layer boundaries. Go architecture tests enforce additional import rules and report-surface stability. After a boundary change, run `go test ./internal/ -run 'TestArchImports|TestAssessmentProductionDoesNotImportRawGraphOrCoupling|TestAssessmentConsumesOnlyThePublicRelationshipContract|TestReportProjectionHasOneOwner'` and `go test ./internal/ -run TestModelSurfaceNoDrift`. Then run `archfit check`. See [development](../CONTRIBUTING.md) for the full local check sequence.
+`archfit check` enforces configured module and layer boundaries. Go architecture tests enforce additional import rules and report-surface stability. After a boundary change, run `go test ./internal/ -run 'TestArchImports|TestAssessmentProductionDoesNotImportRawGraphOrCoupling|TestAssessmentConsumesOnlyThePublicRelationshipContract|TestReportProjectionHasOneOwner'` and `go test ./internal/ -run TestModelSurfaceNoDrift`. Then run `archfit check`. See [development](development.md) for the full local check sequence.
 
 ## Change guide
 
@@ -116,7 +116,7 @@ Configuration authoring uses restricted CLI adapters to translate authoring resu
 The exception register is `cmdDomainAdapterFiles` in `internal/arch_test.go`.
 These adapters can run an authoring pipeline. Command stages still enter through application use cases.
 
-The evidence adapter and persistence adapter modules have a declared module cycle through shared adapter responsibilities. The self-check reports this cycle as a warning. Keep core and application dependencies pointed inward.
+The evidence adapter and persistence adapter modules have a declared module cycle through shared adapter responsibilities. The self-check reports it as an error of the `cycle` rule, which a dated exception in `.archfit.yaml` accepts. Keep core and application dependencies pointed inward.
 
 ## Contracts to preserve
 
@@ -134,8 +134,62 @@ Update the matching tests when a contract changes.
 
 The .NET Roslyn helper is an adapter artifact built from `tools/dotnet/archfit-roslyn`. The Go side starts it through `toolrun.Runner` and reads its JSON. It is not a core dependency. `internal/extract/dotnet` emits strength hints only; `internal/relationship` classifies.
 
-Rust extraction first reports crate-level facts. The optional cargo-modules analyzer adds intra-crate evidence. See [evidence](evidence.md) for evidence limits. See [languages](languages.md) for analyzer setup.
+Rust extraction first reports crate-level facts. The optional cargo-modules analyzer adds intra-crate evidence. See [evidence rules](#evidence-rules) for evidence limits. See [languages](languages.md) for analyzer setup.
 
-## Coupling boundary
+## Evidence rules
 
-In bc_score.v7, each cross-module boundary has distance D=9. Owner and deploy-unit data describe the boundary and contribute to resolved model identity. They do not change distance, severity, or distributed-monolith qualification. The [coupling reference](coupling.md) owns the scoring rules.
+Evidence status describes completeness, not whether a value is good. Report measurements and repository rule errors stay separate.
+
+Each report dimension has a fixed set of required facts, in `internal/assessment/state.RequiredFacts`. Configuration can change which producers apply, but it never removes a required fact. `state.Promote` gives each applicable dimension its status:
+
+| Status | Condition |
+| --- | --- |
+| `measured` | The dimension applies, and every required fact is complete or proved not applicable. |
+| `partial` | The dimension applies, at least one required fact is complete, and another is incomplete. |
+| `unmeasured` | The dimension does not apply, or no required fact was observed. |
+
+- Missing evidence is not zero. A missing row, an unavailable tool, or a failed producer is not zero.
+- A producer reports zero only after it completes the relevant denominator. A completed empty inventory is an observed zero.
+- Only a producer's own applicability probe proves a fact not applicable. A config opt-out does not.
+- An exception does not prove complete evidence.
+- Every `partial` or `unmeasured` dimension names its missing facts. Facts outside the claim do not block promotion.
+
+| Dimension | Required facts | Limits |
+| --- | --- | --- |
+| `intent` | declared intent inventory | Module and layer counts are policy facts, not proof that code follows the rules. |
+| `structure` | primary dependency inventory, internal edge classification | External edge direction and layer are out of claim. |
+| `modularity` | declared module inventory, module boundary attribution, module graph shape | Inferred public surface is out of claim. |
+| `coupling` | coupling candidate inventory, coupling strength, coupling distance, coupling volatility, extractor resolution within ceiling | Same-module and undeclared-external edges are outside the denominator. Abstentions count in it. A partial TypeScript or Roslyn row blocks the extractor fact. |
+| `change_locality` | eligible commit sample, commit-to-module attribution | Always `unmeasured`: the report collects no co-change history. |
+| `complexity` | declared module graph, dependency chain depth, module fan-in distribution, module fan-out distribution | Function length and cognitive complexity are out of claim. |
+| `testability` | production source inventory, supplied coverage units, coverage path resolution, coverage module attribution, coverage freshness | Needs supplied coverage. Statement and line units are never averaged. Sidecars are unsigned. |
+| `operations` | declared operational topology, corroborated deploy unit, owner provenance, declared-to-corroborated topology reconciliation | Git author data is not owner provenance. A declared deploy unit does not corroborate itself. |
+| `drift` | admissible persisted reference, complete two-sided seam identity | Always `unmeasured`: the report stores no reference. |
+
+See [`report`](commands.md#report) for what a reader sees, and [languages](languages.md#what-the-check-reads) for how the check treats missing facts.
+
+## Fact cache
+
+The fact cache stores extractor facts under `.archfit-cache/facts/<analyzer>/<key>.json`. It does not store relationship classifications, assessment results, scores, or verdicts. Those are recomputed on each run. A cache entry changes extraction cost, never evidence completeness or provenance.
+
+The check keys the facts of a tree by its git tree id, under `.archfit-cache/facts/checkfacts/`. The key also holds the engine version, the `ast-grep` version, the policy settings the facts depend on, and the Go build settings (`GOOS`, `GOARCH`, `GOFLAGS`, `CGO_ENABLED`, the go env file). Facts read with `cargo` or `dotnet` are served only while that tool has the same version. Facts with a `tool` or `base` item are not cached. A build without a version reads without the cache.
+
+The report keys each extractor by a SHA-256 digest of NUL-separated values:
+
+```text
+schema version, analyzer name, tool version, analyzer config hash, input tree hash
+```
+
+- The input tree hash covers sorted relative paths and file content hashes, not modification times. Discovery skips `.git` and `.archfit-cache`.
+- Discovery stops after 20,000 filesystem entries or 64 directory levels, and refuses an input over 32 MiB. The extractor then runs without a cache key. The entry cap prints a warning on stderr.
+- Go keys each workspace member with the toolchain version, the Go environment, build settings, module files, and the member's workspace dependency inputs. A local `replace` bypasses the cache for that member; a local replacement in `go.work` bypasses it for the run.
+- TypeScript and Python report extraction does not use the cache.
+- Process errors and timeouts are not cached. Go caches only clean module loads.
+
+The cache is best effort. A missing, unreadable, or corrupt entry is a miss, and a failed write does not fail analysis. The cache caps fact data at 1 GiB and evicts the oldest entries until usage is at most 768 MiB. Delete `.archfit-cache` to clear it.
+
+## Known limits
+
+- Coverage sidecars are unsigned. Add authenticated producer evidence only when the product needs to prove producer identity or resist coordinated edits of an artifact and its sidecar.
+- Duplicate coverage aggregates use a lower bound when their unit and total agree. Different units or totals make coverage partial. Add per-unit identities when real multi-profile data needs an exact union.
+- Fact-cache eviction walks the cache tree when it crosses the size cap. Add an index only if profiling shows that this walk affects analysis time.

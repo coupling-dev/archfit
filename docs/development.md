@@ -1,7 +1,7 @@
 # Development evaluation
 
 Use this workflow to evaluate archfit itself across supported languages.
-Use [Getting started](getting-started.md) to analyze an ordinary target repository.
+Use the [user guide](user-guide.md) to analyze an ordinary target repository.
 
 ## Generated contracts
 
@@ -84,7 +84,7 @@ Archfit restarted at 0.9.0 in its new home. While releases are 0.x:
 
 1.0.0 freezes the policy file, the exit codes and record text of `check` and `can`, and the result JSON. The `report` JSON stays outside that promise.
 
-`make names` fails when a current file names the old repository, image or tap, or a module path with a major suffix. Files under `docs/plans/` are excluded. CI runs it in Lint, including on documentation-only changes.
+`make names` fails when a current file names the old repository, image or tap, or a module path with a major suffix. CI runs it in Lint, including on documentation-only changes.
 
 CI skips build, test, gate and image work when every changed file is documentation: `docs/`, `skills/`, `scripts/eval/docs/`, top-level `*.md`, `.markdownlint.json` or `LICENSE`. `scripts/ci-code-changed.sh` decides this; a file it cannot classify counts as code. The required `Lint`, `Test` and `Build` checks still report, and the Documentation workflow checks the change.
 
@@ -155,8 +155,7 @@ After the deploy, tag `run_commit` with an annotated tag `vX.Y.Z`, then push the
 
 When the App accepts the Action commit, move the pins in this repository:
 
-- the image tag in `docs/getting-started.md`
-- the pre-commit `rev` in `docs/agents.md`
+- the image tag and the pre-commit `rev` in `docs/user-guide.md`
 - the Action ref and its trailing `# vX.Y.Z` comment in `.github/workflows/archfit.yaml`
 
 Do this step last. The workflow runs the Action, and the App accepts only the Action commits that its manifest lists.
@@ -193,7 +192,7 @@ make dotnet-roslyn-test
 
 `make dotnet-roslyn` publishes `tools/dotnet/archfit-roslyn` to `.bin/dotnet-roslyn`, restoring in locked mode. Set `ARCHFIT_DOTNET_ROSLYN` to that directory. `make dotnet-roslyn-test` runs the helper's xUnit tests against `internal/testdata/dotnet`; the `gates` CI job builds the helper and runs that suite, because the helper ships inside the image. Update `tools/dotnet/archfit-roslyn/src/packages.lock.json` when the helper's dependencies change.
 
-The helper's own project makes archfit's self-scan detect .NET. Without `ARCHFIT_DOTNET_ROSLYN`, `make archfit` reports a `roslyn` coverage gap, raised to fail by `--require-tools`. `.bin/dotnet-roslyn` lies inside the repository, which the extractor rejects, so copy it outside the checkout before you point the variable at it.
+The self-policy excludes `tools/dotnet/**` and turns .NET off, so `make archfit` needs neither the SDK nor the helper. `.bin/dotnet-roslyn` lies inside the repository, which the extractor rejects, so copy it outside the checkout before you point the variable at it to analyze this checkout.
 
 Run the evaluation harness unit tests separately:
 
@@ -206,7 +205,7 @@ uv run --with jsonschema==4.26.0 python -m unittest discover -s scripts/eval -p 
 Use disposable checkouts selected by `--workspace-root`.
 External analyzers can write caches and build artifacts in target working trees.
 Preserve the original repositories and their policy files.
-Prepare version-2 configurations in the disposable checkouts before the sweep.
+Prepare version 1 policies in the disposable checkouts before the sweep.
 
 The supported corpus labels and defaults live in `scripts/eval/corpus_sweep.py`.
 Use its help for the current options:
@@ -267,7 +266,7 @@ Use chapter or section references for the book. Do not copy book text into repor
 Separate book-derived measures, implementation policy, report-only evidence, and unsupported claims.
 Explain each mismatch with source evidence and a reproducible case.
 
-Keep dated corpus measurements and review reports in the archive.
+Do not commit dated corpus measurements or review reports; git history keeps earlier ones.
 Write fresh output under `/tmp` or `.archfit-cache/`.
 
 ## Trap benchmark

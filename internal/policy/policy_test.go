@@ -77,7 +77,7 @@ func TestWithResolvedTopologyFillsGapsOnceAndLeavesDeclarationsAlone(t *testing.
 // Resolved ownership and deployment metadata are part of the model identity.
 // Hashing only declared modules would hide changes supplied by CODEOWNERS or
 // deploy-unit detection. A resolved-topology change must report model drift
-// even when source dependencies stay the same. See docs/results.md.
+// even when source dependencies stay the same.
 func TestModelHashCoversResolvedTopology(t *testing.T) {
 	declared := map[string]ModuleDef{policyTestBare: {Paths: []string{"b/**"}}}
 	base := New(TopologyView{Modules: declared}, RelationshipPolicy{}, AssessmentPolicy{}, GatePolicy{}, nil, nil)

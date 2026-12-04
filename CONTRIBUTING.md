@@ -59,7 +59,8 @@ Use focused checks during development:
 | Report output | `go test ./internal/application/ -run TestGolden` |
 | State invariants | `go test ./internal/ ./cmd/archfit/ -run TestErosion_` |
 | Published schemas | `go test ./internal/configschema/ ./internal/reportschema/` |
-| Portable skill | `go test ./skills/ ./cmd/archfit/ -run 'Skill\|Help'` |
+| Help output | `go test ./cmd/archfit/ -run Help` |
+| Documented policies | `go test ./internal/config/policyfile/ -run TestDocumentedPolicies` |
 | Workflow files | `make workflows` |
 
 `make arch-lint` runs `archfit check` and accepts exit `0` only.
@@ -78,10 +79,10 @@ Update the declared module paths when a package moves.
 
 Do not weaken the policy or add an exception to make a check pass.
 Keep deterministic analysis independent of AI providers.
-The [evidence contract](docs/evidence.md) defines completeness and comparison limits.
+The [evidence rules](docs/architecture.md#evidence-rules) define completeness limits.
 
 Run `make mock` after changing interfaces that use generated fakes.
-Run `make schema` after changing configuration, report, agent-result, or result contracts.
+Run `make schema` after changing configuration, report, or result contracts.
 This command rewrites the published schemas and checks for drift.
 Review those changes with their source types.
 
@@ -90,7 +91,7 @@ Review those changes with their source types.
 Update the topic owner when a command, configuration field, metric, or output changes.
 Keep active human documentation directly under `docs/`.
 Keep one owner for each fact and link from other pages.
-Do not add folder indexes.
+Keep `docs/README.md` as the only index. Do not add other folder indexes.
 
 - Write one instruction per sentence, with at most 20 words.
 - Use at most 25 words in descriptive sentences.
@@ -126,12 +127,13 @@ make docs
 ```
 
 `make docs` runs checker tests, Markdown lint, local link and anchor checks, and YAML/JSON example checks.
+It loads each documented policy that starts with `version: 1` with the policy reader, so it also needs Go.
 It also renders the active Mermaid diagrams under `.archfit-cache/docs/`.
 Inspect those diagrams after a layout change. A successful render does not prove that a diagram is clear.
 The first tool install downloads Puppeteer's browser. Later checks use the installed browser with its normal sandbox.
 
 The documentation CI workflow runs the same command.
-Archives, release history, and fixture documents do not enter this gate.
+Release history and fixture documents do not enter this gate.
 Check behavior claims against source and tests. This gate checks document structure and examples, not product behavior.
 
 Delete replaced designs, completed plans, and dated reports; git history keeps them.
