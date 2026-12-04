@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" class="fig" viewBox="0 0 1000 380" width="1000" height="380" role="img" aria-labelledby="t d">
+<title id="t">The work loop for one change</title><desc id="d">The work loop. 1, archfit rules shows the rules. 2, archfit can asks before a new dependency. 3, edit the code. 4, archfit check gives the status. Then do what next: says. pass: done. fail with next: fix the code: edit again. fail with next: archfit request: ask an owner, then wait or do other work. unknown: do the step that next: names, then check again.</desc>
+<style>
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:#e6edf3;font-size:13px}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:#8b949e}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:#9198a1}
+.fig .fa{fill:#8b949e}
+.fig .wh{fill:#fff}
+.fig .stage{fill:#0f141b;stroke:#30363d}
+.fig .card{fill:#161b22;stroke:#30363d;stroke-width:1.25}
+.fig .well{fill:#1c232c}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:#6e7681;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:#6e7681;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:#30363d;stroke-width:1.25}
+.fig .f-n{fill:#6e7681}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:#9198a1}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:#122033;stroke:#20487f;stroke-width:1.25}
+.fig .f-engine{fill:#1f6feb}
+.fig .k-engine{fill:#79c0ff}
+.fig .l-engine{fill:none;stroke:#20487f;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:#1f6feb;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:#79c0ff}
+.fig .mk-engine{fill:none;stroke:#1f6feb;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-app{fill:#1f1d32;stroke:#513c7c;stroke-width:1.25}
+.fig .f-app{fill:#8957e5}
+.fig .k-app{fill:#d2a8ff}
+.fig .l-app{fill:none;stroke:#513c7c;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:#8957e5;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:#d2a8ff}
+.fig .mk-app{fill:none;stroke:#8957e5;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-ok{fill:#13251e;stroke:#22582f;stroke-width:1.25}
+.fig .f-ok{fill:#238636}
+.fig .k-ok{fill:#7ee787}
+.fig .l-ok{fill:none;stroke:#22582f;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:#238636;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:#7ee787}
+.fig .mk-ok{fill:none;stroke:#238636;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-bad{fill:#29191d;stroke:#772e2e;stroke-width:1.25}
+.fig .f-bad{fill:#da3633}
+.fig .k-bad{fill:#ff7b72}
+.fig .l-bad{fill:none;stroke:#772e2e;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:#da3633;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:#ff7b72}
+.fig .mk-bad{fill:none;stroke:#da3633;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-warn{fill:#272318;stroke:#70551d;stroke-width:1.25}
+.fig .f-warn{fill:#9e6a03}
+.fig .k-warn{fill:#e3b341}
+.fig .l-warn{fill:none;stroke:#70551d;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:#9e6a03;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:#e3b341}
+.fig .mk-warn{fill:none;stroke:#9e6a03;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .y1{fill:#101822;stroke:#193254;stroke-width:1.25}
+.fig .y2{fill:#121e2d;stroke:#1d3e6a;stroke-width:1.25}
+.fig .y3{fill:#15253b;stroke:#214a81;stroke-width:1.25}
+.fig .y4{fill:#182e4d;stroke:#285ba3;stroke-width:1.25}
+.fig .y5{fill:#1c3a63;stroke:#2e6dc5;stroke-width:1.25}
+.fig .y6{fill:#1f6feb}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+
+</style>
+<defs><pattern id="user-guide-loop-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="user-guide-loop-mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-n" d="M2 1.8L8 5L2 8.2"/></marker><marker id="user-guide-loop-mk-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-ok" d="M2 1.8L8 5L2 8.2"/></marker><marker id="user-guide-loop-mk-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-bad" d="M2 1.8L8 5L2 8.2"/></marker><marker id="user-guide-loop-mk-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path class="mk-warn" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="379" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="378" rx="15.5" fill="url(#user-guide-loop-dots)"/>
+<text x="28" y="40" class="cap">EACH CHANGE, BY AN AUTHOR OR AN AGENT</text>
+<text x="772" y="40" class="cap">THEN DO WHAT NEXT: SAYS</text>
+<rect x="28" y="148" width="150" height="64" rx="12" class="s-engine"/>
+<text x="44" y="176" class="t2 b m">archfit rules</text>
+<text x="44" y="195" class="t3 mu">the rules that apply</text>
+<g><circle cx="30" cy="150" r="11" class="f-engine"/><text x="30" y="154.4" class="t3 b wh" text-anchor="middle">1</text></g>
+<path d="M178 180L206 180" class="l-n" marker-end="url(#user-guide-loop-mk-n)"/>
+<rect x="206" y="148" width="150" height="64" rx="12" class="s-engine"/>
+<text x="222" y="176" class="t2 b m">archfit can A B</text>
+<text x="222" y="195" class="t3 mu">before a dependency</text>
+<g><circle cx="208" cy="150" r="11" class="f-engine"/><text x="208" y="154.4" class="t3 b wh" text-anchor="middle">2</text></g>
+<path d="M356 180L384 180" class="l-n" marker-end="url(#user-guide-loop-mk-n)"/>
+<rect x="384" y="148" width="150" height="64" rx="12" class="card dash"/>
+<text x="400" y="176" class="t2 b">Edit the code</text>
+<text x="400" y="195" class="t3 mu">you or the agent</text>
+<g><circle cx="386" cy="150" r="11" class="f-engine"/><text x="386" y="154.4" class="t3 b wh" text-anchor="middle">3</text></g>
+<path d="M534 180L562 180" class="l-n" marker-end="url(#user-guide-loop-mk-n)"/>
+<rect x="562" y="148" width="150" height="64" rx="12" class="s-engine"/>
+<text x="578" y="176" class="t2 b m">archfit check</text>
+<text x="578" y="195" class="t3 mu">the status and next:</text>
+<g><circle cx="564" cy="150" r="11" class="f-engine"/><text x="564" y="154.4" class="t3 b wh" text-anchor="middle">4</text></g>
+<rect x="772" y="60" width="200" height="64" rx="12" class="s-ok"/><g><rect x="786" y="72" width="56" height="22" rx="11" class="f-ok"/><text x="814" y="87.6" class="t2 b wh" text-anchor="middle">pass</text></g><text x="850" y="88" class="t3"><tspan class="b k-ok">done</tspan></text><text x="786" y="112" class="t3 mu">Push, or open the pull request.</text>
+<rect x="772" y="148" width="200" height="64" rx="12" class="s-bad"/><g><rect x="786" y="160" width="43" height="22" rx="11" class="f-bad"/><text x="807.5" y="175.6" class="t2 b wh" text-anchor="middle">fail</text></g><text x="837" y="176" class="t3"><tspan class="m">archfit request</tspan></text><text x="786" y="200" class="t3 mu">Ask an owner. Then wait.</text>
+<path d="M712 168L733 168Q742 168 742 159L742 101Q742 92 751 92L772 92" class="l-ok" marker-end="url(#user-guide-loop-mk-ok)"/>
+<path d="M712 180L772 180" class="l-bad" marker-end="url(#user-guide-loop-mk-bad)"/>
+<path d="M872 212L872 248" class="l-bad" marker-end="url(#user-guide-loop-mk-bad)"/>
+<rect x="772" y="250" width="200" height="56" rx="12" class="card dash"/>
+<text x="786" y="274" class="t2 b">Do other work</text>
+<text x="786" y="292" class="t3 mu">while the owner answers</text>
+<path d="M602 212L602 256Q602 266 592 266L469 266Q459 266 459 256L459 212" class="l-bad" marker-end="url(#user-guide-loop-mk-bad)"/>
+<text x="530.5" y="288" class="t3" text-anchor="middle"><tspan class="b k-bad">fail</tspan><tspan class="mu"> · </tspan><tspan class="m">next: fix the code</tspan></text>
+<path d="M680 212L680 308Q680 318 670 318L652 318Q642 318 642 308L642 212" class="l-warn" marker-end="url(#user-guide-loop-mk-warn)"/>
+<text x="662" y="340" class="t3" text-anchor="middle"><tspan class="b k-warn">unknown</tspan><tspan class="mu"> · do the step that </tspan><tspan class="m">next:</tspan><tspan class="mu"> names</tspan></text>
+<text x="500" y="368" class="t3 fa" text-anchor="middle">For coding agents, the hooks run steps 2 and 4.</text>
+</svg>
