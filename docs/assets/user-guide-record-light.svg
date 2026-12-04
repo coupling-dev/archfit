@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" class="fig" viewBox="0 0 1000 372" width="1000" height="372" role="img" aria-labelledby="t d">
+<title id="t">The lines of a record</title><desc id="d">A record of archfit check with each line labeled. orders/orders.go:5: coupling: orders -&gt; billing/ledger is past the surface gives the place, the rule, and the error. why: gives the reason for the rule. balance: 2/10 (min 7): intrusive, billing is high gives the score, the minimum, the strength, and the target with its volatility. surface: billing/api (public) gives what the target lets other modules use. next: gives the one step to do. archfit: fail, 1 error gives the status and the number of errors.</desc>
+<style>
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:#1f2328;font-size:13px}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:#66707b}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:#59636e}
+.fig .fa{fill:#66707b}
+.fig .wh{fill:#fff}
+.fig .stage{fill:#f6f8fa;stroke:#d1d9e0}
+.fig .card{fill:#ffffff;stroke:#d1d9e0;stroke-width:1.25}
+.fig .well{fill:#eaeef2}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:#8c959f;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:#8c959f;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:#d1d9e0;stroke-width:1.25}
+.fig .f-n{fill:#8c959f}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:#59636e}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:#ddf4ff;stroke:#54aeff;stroke-width:1.25}
+.fig .f-engine{fill:#0969da}
+.fig .k-engine{fill:#0550ae}
+.fig .l-engine{fill:none;stroke:#54aeff;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:#0969da;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:#0550ae}
+.fig .mk-engine{fill:none;stroke:#0969da;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-app{fill:#fbefff;stroke:#c297ff;stroke-width:1.25}
+.fig .f-app{fill:#8250df}
+.fig .k-app{fill:#6639ba}
+.fig .l-app{fill:none;stroke:#c297ff;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:#8250df;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:#6639ba}
+.fig .mk-app{fill:none;stroke:#8250df;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-ok{fill:#dafbe1;stroke:#4ac26b;stroke-width:1.25}
+.fig .f-ok{fill:#1a7f37}
+.fig .k-ok{fill:#116329}
+.fig .l-ok{fill:none;stroke:#4ac26b;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:#1a7f37;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:#116329}
+.fig .mk-ok{fill:none;stroke:#1a7f37;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-bad{fill:#ffebe9;stroke:#ff8182;stroke-width:1.25}
+.fig .f-bad{fill:#cf222e}
+.fig .k-bad{fill:#a40e26}
+.fig .l-bad{fill:none;stroke:#ff8182;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:#cf222e;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:#a40e26}
+.fig .mk-bad{fill:none;stroke:#cf222e;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-warn{fill:#fff8c5;stroke:#d4a72c;stroke-width:1.25}
+.fig .f-warn{fill:#9a6700}
+.fig .k-warn{fill:#7d4e00}
+.fig .l-warn{fill:none;stroke:#d4a72c;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:#9a6700;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:#7d4e00}
+.fig .mk-warn{fill:none;stroke:#9a6700;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .y1{fill:#f8fbfe;stroke:#c9def7;stroke-width:1.25}
+.fig .y2{fill:#eef4fc;stroke:#b0cff3;stroke-width:1.25}
+.fig .y3{fill:#e1edfb;stroke:#93bdef;stroke-width:1.25}
+.fig .y4{fill:#d0e3f8;stroke:#70a8ea;stroke-width:1.25}
+.fig .y5{fill:#bad5f5;stroke:#4e93e4;stroke-width:1.25}
+.fig .y6{fill:#0969da}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+.fig .term{fill:#0d1117;stroke:#30363d;stroke-width:1.25}
+.fig .tx{fill:#e6edf3}
+.fig .tk{fill:#8b949e}
+.fig .tn{fill:#79c0ff}
+.fig .tr{fill:#ff7b72;font-weight:600}
+.fig .tl{fill:#8b949e;font-size:11px;font-weight:600;letter-spacing:.08em}
+.fig .br{fill:none;stroke:#6e7681;stroke-width:1.25}
+</style>
+<defs><pattern id="user-guide-record-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern></defs>
+<rect x=".5" y=".5" width="999" height="371" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="370" rx="15.5" fill="url(#user-guide-record-dots)"/>
+<rect x="28" y="40" width="664" height="296" rx="12" class="term"/>
+<circle cx="48" cy="58" r="5" fill="#ff5f57"/>
+<circle cx="64" cy="58" r="5" fill="#febc2e"/>
+<circle cx="80" cy="58" r="5" fill="#28c840"/>
+<path class="br" d="M51 94v-5h131.92v5"/>
+<text x="116.96" y="82" class="tl" text-anchor="middle">WHERE</text>
+<path class="br" d="M199.79999999999998 94v-5h57.519999999999996v5"/>
+<text x="228.56" y="82" class="tl" text-anchor="middle">RULE</text>
+<path class="br" d="M274.2 94v-5h325.35999999999996v5"/>
+<text x="436.88" y="82" class="tl" text-anchor="middle">WHAT IS WRONG</text>
+<text x="50" y="116" class="t3"><tspan class="m tx">orders/orders.go:5</tspan><tspan class="m tk">: </tspan><tspan class="m tn">coupling</tspan><tspan class="m tk">: </tspan><tspan class="m tx">orders -&gt; billing/ledger is past the surface</tspan></text>
+<text x="50" y="152" class="t3"><tspan class="m tk">  why: </tspan><tspan class="m tx">new knowledge across a module boundary needs a balance of at least 7</tspan></text>
+<path class="hair" d="M684 148H716"/>
+<circle cx="716" cy="148" r="2.5" class="f-n"/>
+<text x="724" y="152" class="t3"><tspan x="724" dy="0">The reason for the rule.</tspan></text>
+<text x="50" y="188" class="t3"><tspan class="m tk">  balance: </tspan><tspan class="m tx">2/10 (min 7): intrusive, billing is high</tspan></text>
+<path class="hair" d="M684 184H716"/>
+<circle cx="716" cy="184" r="2.5" class="f-n"/>
+<text x="724" y="181" class="t3"><tspan x="724" dy="0">The score and the minimum, the strength</tspan><tspan x="724" dy="15">of the use, the target and its volatility.</tspan></text>
+<text x="50" y="224" class="t3"><tspan class="m tk">  surface: </tspan><tspan class="m tx">billing/api (public)</tspan></text>
+<path class="hair" d="M684 220H716"/>
+<circle cx="716" cy="220" r="2.5" class="f-n"/>
+<text x="724" y="224" class="t3"><tspan x="724" dy="0">What the target lets other modules use.</tspan></text>
+<text x="50" y="260" class="t3"><tspan class="m tk">  next: </tspan><tspan class="m tn">use the surface, or: archfit request -m &quot;&lt;why …&gt;&quot;</tspan></text>
+<path class="hair" d="M684 256H716"/>
+<circle cx="716" cy="256" r="2.5" class="f-n"/>
+<text x="724" y="260" class="t3"><tspan x="724" dy="0">The one step to do. Do it.</tspan></text>
+<text x="50" y="304" class="t3"><tspan class="m tk">archfit: </tspan><tspan class="m tr">fail, 1 error</tspan></text>
+<path class="hair" d="M684 300H716"/>
+<circle cx="716" cy="300" r="2.5" class="f-n"/>
+<text x="724" y="297" class="t3"><tspan x="724" dy="0">The status and the number of errors.</tspan><tspan x="724" dy="15">It comes last.</tspan></text>
+<text x="500" y="360" class="t3 fa" text-anchor="middle">One block for each error, then the status line. The record goes to stdout.</text>
+</svg>

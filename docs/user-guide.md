@@ -1,24 +1,116 @@
 # User guide
 
-Use this guide to check a change on your machine, to set up checks on GitHub pull requests, and to work with coding agents. A local check needs the CLI, a repository policy, and the tools for the repository languages. It needs no GitHub workflow and no App.
+This guide shows how to use Archfit, one task at a time: on your machine, on GitHub pull requests, and with coding agents. For each flag and output field, see [Commands](commands.md). For each policy key, see [Configuration](configuration.md).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/user-guide-overview-dark.svg">
+    <img src="assets/user-guide-overview-light.svg" alt="Archfit runs in three places with one policy. On your machine, an author or a coding agent runs archfit rules, can, check, and request. On a pull request, the Archfit Action runs the same check, and the Archfit App shows the archfit/gate check and a comment. In the App, an owner answers a request, and the App merges the policy change. Every check reads .archfit.yaml on the default branch. Only owners change it." width="900">
+  </picture>
+</p>
+
+| To | Read |
+| --- | --- |
+| Try Archfit on a repository in 5 minutes | [Quick start](#quick-start) |
+| Install Archfit and the tools that it needs | [Install the CLI](#install-the-cli) |
+| Write and review the first policy | [Create a policy](#create-a-policy) |
+| Examine a change before you push it | [Work on a change](#work-on-a-change) |
+| Understand a result | [Read the result](#read-the-result) |
+| Get the check on each GitHub pull request | [Check pull requests on GitHub](#check-pull-requests-on-github) |
+| Run the check in a CI service other than GitHub | [Run the check in other CI](#run-the-check-in-other-ci) |
+| Let coding agents use Archfit | [Work with coding agents](#work-with-coding-agents) |
+| Look after the policy as an owner | [Owner tasks](#owner-tasks) |
+| Update or remove Archfit | [Update Archfit](#update-archfit), [Remove Archfit](#remove-archfit) |
+| Find the cause of a problem | [Troubleshooting](#troubleshooting) |
+
+## Quick start
+
+You need a git repository with Go, TypeScript, JavaScript, Python, Rust, or C# code. The quick start writes files in your checkout only. It changes nothing on GitHub.
+
+1. Install the CLI:
+
+   ```sh
+   brew install coupling-dev/tap/archfit
+   ```
+
+   For other methods, see [Install the CLI](#install-the-cli).
+
+2. Go to the repository root. Show the tools that the check needs:
+
+   ```sh
+   archfit doctor
+   ```
+
+   If a tool under `Needed for the check` is missing, run `archfit doctor --fix`.
+
+3. Write a first policy:
+
+   ```sh
+   archfit init
+   ```
+
+   This output is from a small example repository with the modules `billing` and `orders`:
+
+   ```text
+   wrote .archfit.yaml: 3 modules, 2 allowed dependencies, 0 rules, 0 exceptions
+   wrote AGENTS.md: the instruction block for agents
+   installed hooks: .claude/settings.json
+   installed hooks: .codex/hooks.json
+     codex runs these hooks only after you trust them: start codex and approve the hooks
+   for the owner to decide:
+     module billing_api: volatility not set; taken as high
+     module billing_ledger: volatility not set; taken as high
+     module orders: volatility not set; taken as high
+   owner: your-login. Owners approve requests: name an owner who does not write most of the changes
+   next: read .archfit.yaml, then open a pull request with it
+   ```
+
+4. Check the working tree:
+
+   ```sh
+   archfit check
+   ```
+
+   ```text
+   archfit: origin/main has no .archfit.yaml: judged with the local policy
+   archfit: pass
+   policy: not protected
+   ```
+
+5. Optional: apply the policy to your last 30 merged changes:
+
+   ```sh
+   archfit replay --last 30
+   ```
+
+**Result:** the repository has a policy, and the check gives `pass`. `init` writes a dated exception for each error that exists today. Thus the first check passes when the check can read all the code.
+
+- The first line of step 4 is a note on stderr. The target branch has no policy yet.
+- `policy: not protected` tells you that no GitHub workflow guards the policy. The result is a local guide, not change control.
+- If step 4 says `next: pass --base <target branch>`, the clone has no `origin/HEAD`. Run `git remote set-head origin --auto`, then do step 4 again.
+
+**Next:** [review the policy](#create-a-policy) and commit it in a pull request. Then [work on a change](#work-on-a-change).
 
 ## Install the CLI
 
-On macOS or Linux with Homebrew, run:
+| Method | Command or step |
+| --- | --- |
+| Homebrew, on macOS or Linux | `brew install coupling-dev/tap/archfit` |
+| Go 1.27 or later | `go install github.com/coupling-dev/archfit/cmd/archfit@latest` |
+| Release binary | Download it from [releases](https://github.com/coupling-dev/archfit/releases). Compare it with the `SHA256SUMS` file of the release before you install it. |
+| Container image | See [Use the engine image](#use-the-engine-image). You install no tools. |
 
-```sh
-brew install coupling-dev/tap/archfit
-```
+After the installation:
 
-With Go 1.27 or later, run `go install github.com/coupling-dev/archfit/cmd/archfit@latest`. Alternatively, download a [release binary](https://github.com/coupling-dev/archfit/releases). Verify the file against the release's `SHA256SUMS` before installation.
+1. Run `archfit --version` to show the installed build.
+2. In the repository, run `archfit doctor`. It lists the tools for the languages of the checkout.
+3. If a tool that the check needs is missing, run `archfit doctor --fix`.
 
-Run `archfit --version` to identify the installed build. Run `archfit doctor` to see which tools the repository needs. Install the tools it lists for the check. Report tools are optional. See [Install analyzers](languages.md#install-analyzers).
+`doctor --fix` installs the supported tools that are missing, and the agent and git hooks. It does not install every optional report tool. For the tools of each language, see [Language support](languages.md#language-support) and [Install analyzers](languages.md#install-analyzers).
 
 ### Use the engine image
 
-The engine image runs the check in a container, so you do not install the CLI or the tools. The check needs `.archfit.yaml` in the repository. If you have no policy, run the command below with `init --no-hooks` in place of `check`, then review `.archfit.yaml`.
-
-From the repository root, run:
+The engine image holds the CLI and each tool that the check needs. From the repository root, run:
 
 ```sh
 docker run --rm \
@@ -28,66 +120,137 @@ docker run --rm \
   ghcr.io/coupling-dev/archfit:v0.10.4 check
 ```
 
-- `-v "$PWD:/src"` mounts the repository. `-w /src` starts the check in it.
-- `--user` runs the container as your user. The check writes `.archfit-cache/` in the repository, and the default container user (UID 65532) cannot write to a checkout that another user owns.
-- Do not mount the repository read-only. The check writes `.archfit-cache/` and ends with exit code `2` on a read-only mount.
-- The three `GIT_CONFIG_*` variables make git trust `/src`. Without them, git can refuse the mounted repository with `detected dubious ownership`, and the check ends with exit code `2`.
-- `v0.10.4` is an image release tag. Use a tag, not `latest`, so that the result does not change when a new image is published.
+| Part | Why |
+| --- | --- |
+| `-v "$PWD:/src" -w /src` | Mounts the repository and starts the check in it. Do not mount it read-only. The check writes `.archfit-cache/`, and a read-only mount gives exit code `2`. |
+| `--user "$(id -u):$(id -g)"` | Runs the container as your user. The default user (UID 65532) cannot write to a checkout that another user owns. |
+| `GIT_CONFIG_*` | Makes git trust `/src`. Without these variables, git can refuse the mount with `detected dubious ownership`, and the check gives exit code `2`. |
+| `v0.10.4` | An image release tag. Use a tag, not `latest`. Then a new image does not change your result. |
 
-To keep `.archfit-cache/` out of git, add it to `.gitignore`. [`archfit init`](commands.md#init) does this.
+The check needs `.archfit.yaml`. To write one with the image, replace `check` with `init --no-hooks`, then review `.archfit.yaml`. To keep `.archfit-cache/` out of git, add it to `.gitignore`. [`archfit init`](commands.md#init) does this for you.
 
-The image runs as a non-root user. Target dependencies can need network access. Optional indexers and Rust build tools can execute code from the checkout, so keep credentials outside the container. See [Analyzer trust boundary](languages.md#analyzer-trust-boundary).
+**CAUTION:** Keep credentials out of the container. Rust build tools and optional indexers can run code from the checkout. See [Analyzer trust boundary](languages.md#analyzer-trust-boundary).
 
 ## Create a policy
 
-From the repository root, run:
+The policy is `.archfit.yaml` at the repository root. `archfit init` writes the first policy from the code as it is today. `archfit setup` does the same, and also adds the GitHub workflow (see [Check pull requests on GitHub](#check-pull-requests-on-github)). For each file that these commands write, see [`init`](commands.md#init).
 
-```sh
-archfit init
+Review these keys before you commit the policy:
+
+1. `owners`: write the GitHub login of a person. Owners approve requests. Thus, name an owner who does not write most of the changes.
+2. `modules` and `paths`: make sure that each module is one unit of the design. Join or split the modules that `init` made.
+3. `public`: list the packages that other modules can use. A module with no `public` key is public in full.
+4. `volatility`: set `low`, `medium`, or `high` for each module. A module without it counts as `high`. See [Volatility](coupling.md#volatility).
+5. `depends_on`: read each entry. It is a dependency that exists today, not a design decision.
+6. `exceptions`: read each date. `init` sets 90 days. After the date, every change fails while the code still breaks the rule.
+
+If `init` lists files under `not read:`, the policy comes from part of the code. Install the tool that it names. Then delete `.archfit.yaml` and run `archfit init` again.
+
+The examples in this guide use this policy. `billing` lets other modules use `billing/api` only:
+
+```yaml
+version: 1
+owners: [your-login]
+modules:
+  billing:
+    paths: [billing/**]
+    public: [billing/api]   # the surface: other modules use only this package
+    volatility: high        # billing changes often
+  orders:
+    paths: [orders/**]
+    volatility: low
+    depends_on: [billing]   # orders can use the public part of billing
 ```
 
-Review the owners, modules, dependencies, and dated exceptions in `.archfit.yaml`. If a tool is missing, review the unread paths before you accept the policy. The [configuration reference](configuration.md) explains each key, and [Examples](examples.md) shows complete policies.
-
-`init` also writes the agent instructions and installs repository hooks for Claude Code and Codex. To skip the hooks, use `archfit init --no-hooks`. See [Work with coding agents](#work-with-coding-agents).
+For each key, see [Configuration](configuration.md). For complete policies of common repositories, see [Examples](examples.md).
 
 ## Work on a change
 
-1. Run `archfit rules` to see which rules apply. To inspect a planned change, pass its file paths.
-2. Before you add a dependency between modules, run `archfit can <from> <to>` with the actual paths or module names.
-3. Make the change.
-4. Run `archfit check` to compare your change with the target branch. If the repository has no remote target branch, run `archfit check --base HEAD`: it checks the last commit and the uncommitted changes. See [the check command](commands.md#check) for `--base`.
-5. Read each `next:` line. Fix the code, restore the missing evidence, or ask an owner as it says. `archfit: pass` means done.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/user-guide-loop-dark.svg">
+    <img src="assets/user-guide-loop-light.svg" alt="The work loop. 1, archfit rules shows the rules. 2, archfit can asks before a new dependency. 3, edit the code. 4, archfit check gives the status. Then do what next: says. pass: done. fail with next: fix the code: edit again. fail with next: archfit request: ask an owner, then wait or do other work. unknown: do the step that next: names, then check again." width="900">
+  </picture>
+</p>
 
-If the result is `unknown`, resolve the named cause before you continue. See [Troubleshooting](#troubleshooting).
+1. Run `archfit rules` to see the rules for the files of the change. To see the rules for a file before you change it, give its path: `archfit rules orders/orders.go`.
+2. Before you add a dependency between modules, run `archfit can <from> <to>`. Each side can be a module name, a file, a directory, or a Go import path. The target can also be a library.
+3. Make the change.
+4. Run `archfit check`. It compares the change with the target branch.
+5. Do what the `next:` line says. `archfit: pass` means done.
+
+`archfit check` judges the commits of the branch and the uncommitted changes. If the repository has no remote target branch, run `archfit check --base HEAD`. Then the check judges the last commit and the uncommitted changes. For the base of a change, see [`check`](commands.md#check).
+
+Before the edit, ask about the two packages of `billing`:
+
+```text
+$ archfit can orders billing
+orders -> billing: yes
+  balance: 9/10 (min 7): contract, billing is high
+
+$ archfit can orders billing/ledger
+orders -> billing: coupling: billing/ledger is past the surface
+  balance: 2/10 (min 7): intrusive, billing is high
+  surface: billing/api (public)
+  next: use the surface, or: archfit request -m "<why ledger belongs to the surface>"
+```
+
+As the target, a module name means its public part. A use of `billing/api` is a `contract` and gets 9/10. `billing/ledger` is inside the module. Thus, a use of it is `intrusive` and gets 2/10. The minimum is 7. For the scores, see [The `coupling` rule](coupling.md#the-coupling-rule).
 
 ### When a rule is in your way
 
-Ask an owner. Write only the reason:
+| `next:` says | Do this |
+| --- | --- |
+| `fix the code` | Change the code so that the rule holds. |
+| `use the surface, or: archfit request ...` | Use a package that the `surface:` line lists. If the package must be part of the surface, ask an owner. |
+| `archfit request -m "<why you need it>"` | Ask an owner to allow the dependency. |
+| `wait for an owner: #n` | Do other work. An owner answers request `#n`. |
+
+To ask an owner, write only the reason:
 
 ```sh
-archfit request -m "<why you need it>"
+archfit request -m "orders needs the ledger to post refunds"
 ```
 
-`request` reads the local result, not the check on GitHub. If you committed or edited files after the check, repeat the same `archfit check` or `archfit can` command before you send the request. Once the request is open, wait for the owner or do other work. See [the request command](commands.md#request).
+`request` sends the errors of the last `archfit check` or `archfit can` result. If you edit or commit after that result, run the same command again before the request. With an open pull request, `request` posts the request on it. Without a GitHub remote, it prints the request. Show it to an owner:
 
-Do not copy code to get around a rule. A copy is an error of the `duplication` rule.
+```text
+orders/orders.go:5: coupling: orders -> billing
+  balance: 2/10 (min 7): intrusive, billing is high
+  question: should billing/ledger be part of the surface of billing?
+request: orders needs the ledger to post refunds
+next: ask an owner     (open a pull request first if there is none)
+```
 
-Do not edit `.archfit.yaml` to make a check pass. The policy on the target branch is the one that counts: a branch that changes the policy gets `unknown` until an owner approves the change.
+While the request is open, do other work or wait for the owner. For each place that a request can go, see [`request`](commands.md#request).
+
+Do not do these things:
+
+- Do not copy code to get around a rule. A copy is an error of the `duplication` rule.
+- Do not edit `.archfit.yaml` to make a check pass. The check uses the policy of the target branch. Thus, a branch that changes the policy gets `unknown`.
 
 ## Read the result
 
+`archfit check` writes a record: one block for each error, then a status line. The record goes to stdout. Notes and tool errors go to stderr. For scripts, use [JSON output](commands.md#json-output) or [SARIF output](commands.md#sarif-output).
+
 ### The record
 
-`check` prints one record per error, in the same order everywhere: where, which rule, what; then why, instead, balance, next. The status line comes last, as in a linter.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/user-guide-record-dark.svg">
+    <img src="assets/user-guide-record-light.svg" alt="A record of archfit check with each line labeled. orders/orders.go:5: coupling: orders -> billing/ledger is past the surface gives the place, the rule, and the error. why: gives the reason for the rule. balance: 2/10 (min 7): intrusive, billing is high gives the score, the minimum, the strength, and the target with its volatility. surface: billing/api (public) gives what the target lets other modules use. next: gives the one step to do. archfit: fail, 1 error gives the status and the number of errors." width="900">
+  </picture>
+</p>
 
-```text
-path:line: rule-id: what is wrong
-  why: the reason the rule exists
-  instead: what the owner says to do          (when the rule has it)
-  balance: 9/10 (min 7)                       (when the rule is about coupling)
-  next: one command, or one short instruction
-archfit: status, count
-```
+`balance:` occurs only for a rule about coupling. `surface:` occurs only for a use past the surface. Other lines can occur:
+
+- `instead:` follows `why:` when the rule of the owner has an `instead` text.
+- An error with no file, such as an expired exception, names `.archfit.yaml`.
+- `(not from this change)` ends the status line when each error comes from an expired exception.
+- `policy: not protected` follows the status line when no workflow uses the Archfit Action. The result is then a local guide, not change control.
+- `--verbose` adds the policy path and digest, and the engine version.
+
+Dates show the days left, for example `2026-11-19 (9 days)`.
 
 A pass is one line:
 
@@ -96,123 +259,144 @@ $ archfit check
 archfit: pass
 ```
 
-A dependency only an owner can allow:
+A result with no verdict names a cause in place of a rule: `policy`, `base`, `tool`, or `import`:
 
 ```text
 $ archfit check
-pkg/tc/netem.go:12: graph: pkg_tc -> pkg_util is not an allowed dependency
-  why: a new dependency between modules needs an owner
-  balance: 9/10 (min 7): contract, pkg_util is low
-  next: archfit request -m "<why you need it>"     (do not copy the code)
-archfit: fail, 1 error
-```
-
-No verdict:
-
-```text
-$ archfit check
-.archfit.yaml: policy: differs from origin/main
-  why: only owners change the policy
-  next: git checkout origin/main -- .archfit.yaml
+base: no target branch: origin/HEAD is not set
+  why: the check compares the change with the merge base of its target branch
+  next: pass --base <target branch>
 archfit: unknown, no verdict
 ```
 
-- `next` is `fix the code`, a command to run, `wait for an owner: #n`, or a short instruction such as `git fetch --unshallow`. A note in parentheses can follow it.
-- An error with no file, such as an expired exception, names `.archfit.yaml` and no line.
-- A reason for `unknown` names its cause instead of a rule: `policy`, `base`, `tool`, or `import`.
-- `balance` is shown only for a rule about coupling, as `n/10 (min m): strength, module is volatility`: the strength of the use (`contract`, `model` or `intrusive`), then the target module and its declared volatility. See [the `coupling` rule](coupling.md#the-coupling-rule).
-- A coupling error of a use past the surface has a fixed `what`: `<from module> -> <package> is past the surface` in `check`, and `<package> is past the surface` in `can`. A `surface:` line follows the balance with the declared surface of the target, each glob with its role, such as `surface: internal/assessment/finding (public), internal/assessment/result (model)`, or `surface: none declared`.
-- Dates show the days left, such as `2026-11-19 (9 days)`.
-- `(not from this change)` ends the status line when every error comes from an expired exception, not from the change.
-- `policy: not protected` follows the status line when no workflow in `.github/workflows/` uses `coupling-dev/archfit-action`. The result is then a local guide, not change control.
-- `--verbose` adds the policy path and digest, and the engine version, after the status line.
+### Answers of `can`
 
-`can` prints one answer and no status line. The answer is `yes` (the dependency is allowed), `no` (a rule forbids it), or `unknown` (no answer, for example for a path in no module). A `no` reads like an error of `check`:
+`archfit can` writes one answer and no status line.
 
-```text
-$ archfit can pkg/tc pkg/util
-pkg_tc -> pkg_util: graph: not an allowed dependency
-  balance: 9/10 (min 7): contract, pkg_util is low
-  next: archfit request -m "<why you need it>"
-```
+| Answer | Exit code | Meaning |
+| --- | --- | --- |
+| `yes` | `0` | The policy allows the dependency. |
+| `no` | `1` | A rule forbids the dependency. The answer reads like an error of `check`. |
+| `unknown` | `2` | No answer, for example for a path in no module. |
 
-The record goes to stdout. Notes and tool errors go to stderr. For scripts, see [JSON output](commands.md#json-output) and [SARIF output](commands.md#sarif-output).
+`can` applies no exception, and it does not see a cycle that the new dependency closes. `check` gives the final result.
 
 ### Statuses
 
-| Status | Meaning | The next step |
+| Status | Meaning | Next step |
 | --- | --- | --- |
-| `pass` | The change adds nothing a rule forbids. | None. There is no warning on `pass`. |
-| `fail` | The change adds an error, or an exception has expired. | Fix the code, or ask, as the error says. |
-| `waiting` | The errors are covered by an open request. Set by the App on a pull request only; the CLI never prints it. | Wait for the owner. |
-| `unknown` | No verdict. | Restore what the record names, then run `check` again. |
+| `pass` | The change adds nothing that a rule forbids. | None. A pass has no warnings. |
+| `fail` | The change adds an error, or an exception expired. | Fix the code, or ask an owner, as `next:` says. |
+| `waiting` | An open request covers each error. Only the App sets this status, on a pull request. | Wait for the owner. |
+| `unknown` | No verdict. | Do the step that `next:` names, then run `check` again. |
 
-The status is `unknown` when:
+The check selects the status in this order:
 
-- the local `.archfit.yaml` differs from the policy of the target branch, or is not valid;
-- there is no target branch, no merge base, or the base cannot be read;
-- a tool the check needs is missing;
-- a first-party import in a changed file cannot be resolved, or the change adds an import that cannot be resolved.
+1. If the check cannot compare the change, the status is `unknown`. The cause is `base` or `policy`, and the check judges nothing more.
+2. If the change adds an error, or an exception expired, the status is `fail`. The record also lists each reason for `unknown`.
+3. If a tool is missing or an import does not resolve, the status is `unknown`. The cause is `tool` or `import`.
+4. If none of these occur, the status is `pass`.
 
-The order: a comparison that cannot be made at all (the policy differs or is not valid, there is no merge base, or the base cannot be read) is `unknown` with only its reasons. Otherwise an added error or an expired exception is `fail`, and the other reasons for `unknown` are still listed. Otherwise any reason for `unknown` gives `unknown`. Otherwise the status is `pass`.
-
-The same tree, policy, engine version, and date give the same output. `unknown` is not a pass. See [Exit codes](commands.md#exit-codes).
+`unknown` is not a pass. The same tree, policy, engine version, and date give the same result. For the exit codes, see [Exit codes](commands.md#exit-codes).
 
 ## Check pull requests on GitHub
 
-Start with advisory checks on a pull request in the same repository. The [Archfit Action](https://github.com/coupling-dev/archfit-action#workflow) runs the check. The Archfit App publishes the result as `archfit/gate`. Advisory checks do not block merges. They need an admitted beta account and an App installation. Authors can use advisory checks without signing in to the App or registering a passkey.
+There are two levels of pull request checks:
+
+| Level | What it does | What it needs |
+| --- | --- | --- |
+| The Action alone | A workflow runs the check. The job fails on each status except `pass`. | A workflow file. See [Standalone check](https://github.com/coupling-dev/archfit-action/blob/main/docs/workflow.md#standalone-check). |
+| The Action and the App | The App shows the `archfit/gate` check and a comment with `next:`. Owners answer requests in the App. The check is advisory or required. | An admitted beta account, and the App on the repository. |
+
+`archfit setup` configures the Action and the App. The rest of this section uses it. Advisory checks do not block merges. Authors do not need to sign in to the App or to register a passkey.
 
 ### Prepare the setup pull request
 
 1. [Install the CLI](#install-the-cli) and the tools that `archfit doctor` lists.
-2. Start on the default branch of a checkout with a GitHub `origin`.
-3. Run `archfit setup`. It prepares the missing local files, including `.github/workflows/archfit.yaml` with the Action pinned by commit. To leave out the repository hooks, add `--no-hooks` to each setup command.
-4. Review the listed files: owners, module boundaries, dependencies, exception dates, and the workflow pin. If `next:` asks for an owner, put your GitHub login in `owners` in `.archfit.yaml` and run `archfit setup` again. Lines after `next:` name any file that setup could not read and the step that fixes it.
-5. Run `archfit setup --publish` to commit the reviewed setup files, push `archfit/setup`, and open its pull request. For manual setup, open the compare link and use the body that `--publish` saved. If setup stopped before it saved the body, run `--publish` again. With a signed-in `gh`, bare `archfit setup` on the pushed branch lists pending edits first, then reports pull request progress when the setup files are clean.
+2. Go to the default branch of a checkout that has a GitHub `origin`.
+3. Run `archfit setup`. It writes the missing files: the policy, the agent lines and hooks, and `.github/workflows/archfit.yaml` with the Action pinned by commit.
+4. Review each file that `setup` lists: owners, modules, dependencies, exception dates, and the workflow pin.
+5. If `next:` asks for an owner, write your GitHub login in `owners` in `.archfit.yaml`. Then run `archfit setup` again.
+6. Run `archfit setup --publish`. It commits the files, pushes the `archfit/setup` branch, and opens the pull request.
 
-See [the setup command](commands.md#setup) for its states and recovery. For workflow inputs, permissions, events, and how to upgrade the Action pin, see the [Action workflow reference](https://github.com/coupling-dev/archfit-action#workflow).
+- To leave out the hooks, add `--no-hooks` to each `setup` command.
+- Each run of `setup` reads the state and writes one `next:` line. The lines after `next:` name each file that `setup` cannot read, and the step that corrects it.
+- If you open the pull request yourself, use the compare link and the body that `--publish` saved.
+
+For each state and its recovery, see [`setup`](commands.md#setup). For the workflow inputs and permissions, see the [Action workflow reference](https://github.com/coupling-dev/archfit-action#workflow).
 
 ### Review the setup check
 
-1. Install the App for this repository from the setup link for your environment. For production, install [Archfit Review](https://github.com/apps/archfit-review/installations/new). If the account needs beta access, use the admission link in the job summary.
-2. Open **Checks** on the setup pull request and read `archfit/gate` on the current commit. A green Actions job alone does not confirm an upload. If the App requests another upload, rerun the Archfit job for that commit.
-3. When the App confirms that setup is ready to start advisory checks, review the policy and workflow in **Files changed**. The reviewer decides whether to merge.
+1. Install the App on the repository: [Archfit Review](https://github.com/apps/archfit-review/installations/new). If the account needs beta access, use the admission link in the job summary.
+2. On the setup pull request, open **Checks**. Read `archfit/gate` for the current commit.
+3. If the App asks for a new upload, run the Archfit job again for that commit.
+4. When the App says that setup is ready, review the policy and the workflow in **Files changed**.
+5. Merge the setup pull request. The advisory checks start.
+
+A green Actions job alone does not show that the App got the result. Before owners can answer requests, a repository administrator listed in `owners` approves the first policy in the App. See [Answer a request](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#answer-a-request).
 
 ### Check a feature pull request
 
-1. Commit and push your feature change. Open a pull request against the default branch.
-2. Run `archfit check` in the feature checkout. Read the result and its `next:` line.
-3. If the check passes, continue normal review. If it asks for an owner, send the reason with `archfit request -m "<why>"`, or comment `/archfit request <why>` on the pull request. After any edit or commit, repeat the local check before you send the request.
-4. Find the request issue named in the feature pull request. A listed owner answers it in the App. Before the first answer, a repository administrator listed in `owners` approves the first policy. See the [App user guide](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md).
-5. After the policy change merges, read the new result on the original pull request. If the App requests a new push, update the feature branch and push it.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/user-guide-request-dark.svg">
+    <img src="assets/user-guide-request-light.svg" alt="A request on a pull request, from the author to the owner. The author pushes the pull request. The Action runs the check, and the App shows archfit/gate: fail with next: archfit request. The author runs archfit request or comments /archfit request. The App opens a request issue, and the check is waiting. The owner answers in the App: allow, or reject. After allow, the App merges the policy change and runs the check again, and archfit/gate passes. After reject, the author fixes the code." width="900">
+  </picture>
+</p>
 
-For a worked example, see Pumba's [feature pull request](https://github.com/alexei-led/pumba/pull/414), [request](https://github.com/alexei-led/pumba/issues/415), and [policy change](https://github.com/alexei-led/pumba/pull/418).
+1. Push the change, and open a pull request against the default branch.
+2. Run `archfit check` in the feature checkout. Read the `next:` line.
+3. If the check passes, continue the normal review.
+4. If `next:` asks for an owner, run `archfit request -m "<why>"`. Or comment `/archfit request <why>` on the pull request.
+5. Run `archfit status` to see the state of the request.
+6. When the owner answers, read the new `archfit/gate` result. If the App asks for a new push, update the branch and push it.
 
-### Enforce or remove the check
+`archfit status` shows each step of the request. This output is for request `#40`, before the owner answers:
 
-To block merges, configure required mode and a branch ruleset that requires `archfit/gate` from the App. See the [App user guide](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md) for the ruleset. Fork pull requests cannot upload the record. Check them with a [local check](#run-the-check-in-other-ci).
+```text
+$ archfit status
+✓ change   ✗ check   ● ask #40   ○ answer   ○ policy   ○ re-check
+request #40 waits for @owner-login since 09:12 (about 1 minute of their time).
+next: nothing to do now; an owner answers #40.
+```
 
-To leave the beta, first remove any requirement for `archfit/gate` from the ruleset. Uninstall the App, and remove the policy and the workflow in a pull request. Review the agent instructions, the hook entries, and the cache entry in `.gitignore` before you remove them. Keep unrelated settings.
+The owner answers in the App. See [Answer a request](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#answer-a-request). For a worked example, see Pumba's [feature pull request](https://github.com/alexei-led/pumba/pull/414), [request](https://github.com/alexei-led/pumba/issues/415), and [policy change](https://github.com/alexei-led/pumba/pull/418).
+
+### Make the check required
+
+To block merges on a failed check:
+
+1. Set `gate: required` in the policy, in a reviewed pull request.
+2. Add a branch ruleset that requires `archfit/gate` from the App. Start from the [ruleset template](rulesets/archfit-gate.json).
+
+For the review rules and the bypass list, see [Configure the ruleset](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#configure-the-ruleset). A fork pull request cannot upload its result. For fork pull requests, [run the check in other CI](#run-the-check-in-other-ci).
 
 ## Run the check in other CI
 
-Install the CLI and the [tools for the repository languages](languages.md#install-analyzers) on the runner. Fetch the target branch and enough history to find the merge base. In a pull request job, set `TARGET_BRANCH` from the event's base branch. Run this in the checkout:
+1. On the runner, install the CLI and the [tools for the repository languages](languages.md#install-analyzers).
+2. Fetch the target branch, with enough history to find the merge base.
+3. Set `TARGET_BRANCH` to the base branch of the pull request.
+4. Run the check:
 
-```sh
-archfit check --base "origin/$TARGET_BRANCH"
-```
+   ```sh
+   archfit check --base "origin/$TARGET_BRANCH"
+   ```
 
-Fail the job on any exit code other than `0`. See [Exit codes](commands.md#exit-codes). For machine-readable results, see [JSON output](commands.md#json-output) and [SARIF output](commands.md#sarif-output).
+5. Fail the job on each exit code except `0`. `unknown` (exit code `2`) is not a pass.
 
-A standalone job reports a local verdict. For a required GitHub check, configure the App and the branch ruleset: see the [App user guide](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md) and the [ruleset template](rulesets/archfit-gate.json).
+| CI service | The base branch of a pull request |
+| --- | --- |
+| GitLab CI | `$CI_MERGE_REQUEST_TARGET_BRANCH_NAME` |
+| Bitbucket Pipelines | `$BITBUCKET_PR_DESTINATION_BRANCH` |
+| Jenkins, multibranch pipeline | `$CHANGE_TARGET` |
 
-On untrusted code, the analyzers and build tools can run code from the checkout: keep runner secrets and package credentials away from them, as [Analyzer trust boundary](languages.md#analyzer-trust-boundary) describes.
+A job in other CI gives a local verdict. For a required GitHub check, use the App and a branch ruleset. See [Make the check required](#make-the-check-required).
+
+**CAUTION:** Keep runner secrets and package credentials away from the check on untrusted code. The analyzers and build tools can run code from the checkout. See [Analyzer trust boundary](languages.md#analyzer-trust-boundary).
 
 ## Work with coding agents
 
-A worker with a shell runs archfit itself. A PR-only agent reads the result that the App posts. An unattended session cannot get an answer from an owner and stops when it needs one.
-
-`archfit init` writes these five lines for agents into `AGENTS.md`:
+Agents follow the same `next:` line as people. `archfit init` and `archfit setup` write these five lines into `AGENTS.md`, between the `archfit:start` and `archfit:end` markers:
 
 ```text
 Run `archfit rules` before you start and `archfit check` before you finish.
@@ -222,34 +406,16 @@ If a rule is in your way: `archfit request -m "<why>"`, then wait or do other wo
 Never edit `.archfit.yaml`. Never copy code to get around a rule.
 ```
 
-A worker with a shell follows [Work on a change](#work-on-a-change) and [When a rule is in your way](#when-a-rule-is-in-your-way).
-
 ### Hooks
 
-The hooks run steps 2 and 4 of the work loop for you: after an edit they ask `archfit can` about each added import, and when the agent stops they run `archfit check`. See [Hook events](commands.md#hook-events) for each event and the files they write.
+The hooks do steps 2 and 4 of [the work loop](#work-on-a-change) for the agent. After each edit, they run `archfit can` on each added import. When the agent stops, they run `archfit check`. The git pre-commit hook runs `archfit check` on the staged files. For each event and what it stops, see [Hook events](commands.md#hook-events).
 
-- `archfit init` and `archfit setup` install the Claude Code and Codex repository hooks. Use `--no-hooks` to skip them. The flag leaves existing hooks in place.
-- `archfit doctor` lists the harnesses it finds and each hook as `active` or `inactive`. `archfit doctor --fix` repairs the hooks of each harness it finds and installs the git pre-commit hook. See [the doctor command](commands.md#doctor).
-- Codex runs a project hook only after you trust it. Start Codex and approve the hooks.
+1. Install the hooks. `archfit init` and `archfit setup` install the Claude Code and Codex hooks. `archfit doctor --fix` also installs the git pre-commit hook.
+2. Run `archfit doctor`. Make sure that each hook shows `active`.
+3. For Codex, start Codex and approve the hooks. Codex runs a project hook only after you trust it.
+4. Commit `.claude/settings.json` and `.codex/hooks.json`. Then other clones and worktrees get the hooks.
 
-As an alternative to the repository hooks, install the Claude Code plugin once. It works in fresh clones and worktrees when the `archfit` binary is on `PATH`:
-
-```text
-/plugin marketplace add coupling-dev/archfit
-/plugin install archfit@archfit
-```
-
-Use either the plugin or the repository Claude hooks, not both: with both, messages and checks run twice. With the plugin, run `archfit init --no-hooks`, or remove the `archfit hook run` entries from `.claude/settings.json` and keep the other settings. `doctor --fix` reinstalls the Claude hooks when it detects Claude Code. To remove the plugin, run `/plugin uninstall archfit@archfit` and `/plugin marketplace remove archfit`, then restart Claude Code or reload plugins.
-
-For pi, Cursor, Aider, or a custom runner, call the commands from the harness's own hook system or from the agent's instructions:
-
-| When | Command |
-| --- | --- |
-| At session start | `archfit rules` |
-| Before a new dependency | `archfit can <from> <to>` |
-| Before finishing | `archfit check` |
-
-The git pre-commit hook works with every harness. Install it with `archfit doctor --fix`, or through the pre-commit framework in `.pre-commit-config.yaml`:
+`--no-hooks` on `init` or `setup` skips the hooks and keeps the hooks that exist. The pre-commit hook works with every harness. You can also install it through the pre-commit framework, in `.pre-commit-config.yaml`:
 
 ```yaml
 repos:
@@ -259,48 +425,136 @@ repos:
       - id: archfit
 ```
 
-Install the archfit binary first, then run `pre-commit install`.
+Install the `archfit` binary first, then run `pre-commit install`.
+
+### Claude Code plugin
+
+The plugin replaces the repository hooks for Claude Code. It works in new clones and worktrees when `archfit` is on `PATH`. Install it one time:
+
+```text
+/plugin marketplace add coupling-dev/archfit
+/plugin install archfit@archfit
+```
+
+Use the plugin or the repository hooks, not both. With both, each message and each check occurs two times.
+
+- With the plugin, run `archfit init --no-hooks`. Or remove the `archfit hook run` entries from `.claude/settings.json`, and keep the other settings.
+- `doctor --fix` installs the Claude Code hooks again when it finds Claude Code.
+- To remove the plugin, run `/plugin uninstall archfit@archfit` and `/plugin marketplace remove archfit`. Then start Claude Code again, or load the plugins again.
+
+The plugin installs hooks only. It does not install the CLI or the [portable skill](#portable-skill).
+
+### Other harnesses
+
+For pi, Cursor, Aider, or a custom runner, run the commands from the hook system of the harness, or from the instructions of the agent:
+
+| When | Command |
+| --- | --- |
+| At the start of a session | `archfit rules` |
+| Before a new dependency | `archfit can <from> <to>` |
+| Before the agent stops | `archfit check` |
 
 ### Agents without a shell
 
-A PR-only agent cannot run archfit. It reads the result the App leaves on the pull request:
+An agent that only opens pull requests cannot run `archfit`. It reads the result that the App writes on the pull request:
 
-- Read the pull request comment. It shows the status of the change, the errors, and the next step.
-- Read the `archfit/gate` check. `success` is the only state that means the change may land.
-- Do what `next:` says. Push a fix to the code, not to the policy.
-- Never edit `.archfit.yaml` to make a check pass.
-- If a rule is in your way, reply on the pull request with `/archfit request <why>`, then wait. Do not push a copy of the code to get around the rule.
+1. Read the comment of the App. It shows the status, the errors, and the next step.
+2. Read the `archfit/gate` check. Only `success` lets the change merge.
+3. Do what `next:` says. Push a fix to the code, not to the policy.
+4. If a rule is in your way, reply `/archfit request <why>` on the pull request. Then wait.
 
 ### Sessions without a human
 
-An unattended agent cannot get an answer from an owner in the session. Two results need one:
+An unattended agent cannot get an answer from an owner during the session. Two results need an owner:
 
-- A `fail` whose `next:` is `archfit request`: the policy does not allow the change. Only an owner can change that.
-- An `unknown` whose cause is `policy` and whose `why:` is `only owners change the policy`: the branch changed the policy, and an owner approves a policy change. When the record says the policy changed on the target branch instead, merge the target branch and run the check again.
+- A `fail` whose `next:` is `archfit request`. The policy does not allow the change.
+- An `unknown` with cause `policy` and `why: only owners change the policy`. The branch changed the policy.
 
-An `unknown` whose `next:` names a tool or a `git fetch` is the agent's to clear. When it reaches a result it cannot clear:
+The agent can clear an `unknown` whose `next:` names a tool or a `git fetch`. When the agent gets a result that it cannot clear:
 
-1. Stop. Do not retry the same change.
+1. Stop. Do not try the same change again.
 2. Report the error, the rule, and what you need from the owner. With a shell, run `archfit request -m "<why>"`.
-3. Leave `.archfit.yaml` as it is.
+3. Keep `.archfit.yaml` as it is.
 
-Never loosen the policy to finish. An edit to `.archfit.yaml` does not finish the work: it makes the change `unknown`. A `waiting` check on the pull request means a request is open. It does not ask you to push again. Wait, or report the state.
+A `waiting` check means that a request is open. It does not ask for a new push.
 
 ### Portable skill
 
-The repository contains the [portable skill](../skills/archfit/SKILL.md) for onboarding and for checking code changes. The Claude Code plugin installs hooks only. It does not install the CLI or the skill. If your harness supports skills, point it at `skills/archfit/` or copy that directory into its skill directory.
+The repository holds a [portable skill](../skills/archfit/SKILL.md) for onboarding and for the check of code changes. If your harness supports skills, point it at `skills/archfit/`, or copy that directory into its skill directory.
+
+## Owner tasks
+
+Owners keep the policy correct and answer requests.
+
+| Task | Command or place |
+| --- | --- |
+| See the state of the whole tree: drift, exceptions near their date, places that the check cannot read | [`archfit report`](commands.md#report) |
+| See how the last merged changes do under the current policy | [`archfit replay --last 30`](commands.md#replay) |
+| See the modules by layer, with their allowed dependencies | `archfit rules --graph` |
+| Read one rule in full, with its exceptions | `archfit rules <rule-id>`, for example `archfit rules graph` |
+| Try a candidate policy on a change | `archfit check --policy candidate.yaml` |
+| Answer a request | The App. See [Answer a request](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#answer-a-request). |
+
+`check --policy` judges the change with the candidate file. It does not compare the file with the target branch, and it keeps nothing for `archfit request`.
+
+An exception with a date fails every change after that date while the code still breaks the rule. `archfit report` lists the exceptions within 14 days of their date. Before the date, fix the code, or change the date in a reviewed policy pull request. See [Exceptions](configuration.md#exceptions).
+
+## Update Archfit
+
+| Part | How to update it |
+| --- | --- |
+| CLI from Homebrew | `brew upgrade archfit` |
+| CLI from Go | `go install github.com/coupling-dev/archfit/cmd/archfit@latest` |
+| The Action in the workflow | See [Upgrade the Action](https://github.com/coupling-dev/archfit-action/blob/main/docs/workflow.md#upgrade-the-action). |
+| The pre-commit framework | Change `rev:` in `.pre-commit-config.yaml` to the new tag. |
+| The engine image | Change the image tag in your command. |
+
+Use the same engine version on your machine and in the workflow. `archfit doctor` tells you if the local engine matches the workflow pin.
+
+## Remove Archfit
+
+1. If a branch ruleset requires `archfit/gate`, remove that requirement first. If you do not, the required check stays pending and blocks merges.
+2. Remove the repository from the App installation. See [Remove the App from a repository](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#remove-the-app-from-a-repository).
+3. In a pull request, delete `.archfit.yaml` and `.github/workflows/archfit.yaml`.
+4. In the same pull request, review and remove the other Archfit entries. Keep the settings that are not for Archfit:
+   - the block between `archfit:start` and `archfit:end` in `AGENTS.md`
+   - the `archfit hook run` entries in `.claude/settings.json` and `.codex/hooks.json`
+   - `.archfit-cache/` in `.gitignore`
+5. Remove the git pre-commit hook, or the `archfit` entry in `.pre-commit-config.yaml`.
+6. Delete the `.archfit-cache/` directory.
 
 ## Troubleshooting
 
-Start with `archfit doctor` for tool and hook status. Read the `next:` line of the failed command. To tell a failed rule from a missing verdict, see [Exit codes](commands.md#exit-codes).
+Run `archfit doctor` to see the tools and hooks. Then read the `next:` line of the command that failed. To tell a failed rule from a missing verdict, see [Exit codes](commands.md#exit-codes).
 
-### No policy
+### The result is unknown
 
-If the repository has no `.archfit.yaml`, run `archfit init`. See [Create a policy](#create-a-policy).
+| The record says | Cause | Fix |
+| --- | --- | --- |
+| `policy: no policy file` | The repository has no `.archfit.yaml`. | Run `archfit init`. See [Create a policy](#create-a-policy). |
+| `base: no target branch` | The clone has no `origin/HEAD`, and you gave no `--base`. | Run `git remote set-head origin --auto`, or give `--base origin/<branch>`. |
+| `base: <ref> names no commit in this clone` | The clone does not have the target branch. | Run `git fetch`. |
+| `base: ... have no merge base` and `next: git fetch --unshallow` | The clone is shallow. | Run `git fetch --unshallow`. In CI, fetch the full history. |
+| `base: ... have no merge base` and `next: pass --base ...` | The branch and the target branch share no history. | Give `--base` with the correct target branch. |
+| `policy: differs from ...` or `changed on ...` | The local policy is not the policy of the target branch. | See [Policy differs from the target](#policy-differs-from-the-target). |
+| `why: the policy does not fit the files of the tree` | The policy does not agree with the files of this tree. | Do what `next:` says: fix `.archfit.yaml`, or ask an owner to fix it on the target branch. |
+| Cause `tool` | A tool that the check needs is missing. | Run `archfit doctor --fix`, or install the tool. See [Tools](#tools). |
+| Cause `import` | An import does not resolve, or a file does not parse. | Fix the import or the syntax. See [What the check reads](languages.md#what-the-check-reads). |
 
 ### Policy differs from the target
 
-A code change cannot judge itself under a policy it changes. Open a separate policy pull request for an owner, and restore the file on your branch: the record names the command. When an owner changed the policy on the target branch after you made your branch, the record says so:
+A change cannot judge itself under a policy that it changes. When the branch changed `.archfit.yaml`, `next:` restores the file:
+
+```text
+.archfit.yaml: policy: differs from origin/main
+  why: only owners change the policy
+  next: git checkout origin/main -- .archfit.yaml
+archfit: unknown, no verdict
+```
+
+Restore the file on your branch. Open a separate policy pull request for an owner. An owner can try the candidate with `archfit check --policy candidate.yaml`.
+
+When an owner changed the policy on the target branch after your branch started, the record says so:
 
 ```text
 .archfit.yaml: policy: changed on origin/main since this branch started
@@ -308,37 +562,42 @@ A code change cannot judge itself under a policy it changes. Open a separate pol
   next: git merge origin/main, then run archfit check again
 ```
 
-Merge the target branch into your branch and run `archfit check` again. An owner can preview a candidate with `archfit check --policy candidate.yaml`. A preview gives no verdict and saves no output for `archfit request`. See [the check command](commands.md#check).
+Merge the target branch into your branch, and run `archfit check` again.
 
-### Target branch cannot be resolved
+### Tools
 
-Fetch the target history, then run `archfit check --base origin/main` with the repository's target branch name. CI needs enough history to find the merge base.
-
-### Incomplete evidence
-
-| Symptom | Action |
-| --- | --- |
-| A file is listed as not read. | Fix its syntax, permissions, language settings, or the missing tool named in the record. |
-| No source file matches a module path. | Check the repository selected by `-C` and the policy's `paths`. Ask an owner if the policy must change. |
-| A report measurement is partial or unavailable. | Read `evidence not complete:`. Optional report tools do not affect the check. |
-| `sg` exists but extraction fails. | Run `sg --version`: another program named `sg` may precede ast-grep on `PATH`. |
-
-Run `archfit doctor` to see the check and report tools for the languages in your checkout. See [What the check reads](languages.md#what-the-check-reads).
-
-### Installed tool is missing
-
-Archfit uses the `PATH` of the current process. Run `command -v <tool>` and `which -a <tool>` to find which executable runs first. Fix the order if it selects an old or wrong tool. `archfit doctor --fix` installs the supported missing toolchains and hooks, not every optional report tool.
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `doctor` shows a tool as missing, but you installed it. | Archfit uses the `PATH` of its own process. | Run `command -v <tool>` and `which -a <tool>`. Correct the order of `PATH`. |
+| `sg` exists, but the extraction fails. | Another program named `sg` comes before ast-grep on `PATH`. | Run `sg --version`. Put ast-grep first on `PATH`. |
+| The record lists a file under `not read:`. | A syntax error, file permissions, language settings, or a missing tool. | Correct the cause that the record names. |
+| No source file matches a module path. | `-C` selects another directory, or `paths` in the policy is wrong. | Examine `-C` and `paths`. If the policy must change, ask an owner. |
+| `archfit report` shows `evidence not complete:`. | An optional report tool is missing or gave partial evidence. | Report tools do not change the check. See [Report tool status](languages.md#report-tool-status). |
 
 ### Hooks do not run
 
-Run `archfit doctor` to see the detected harnesses and why each hook is inactive. Then run `archfit doctor --fix`. Check the Claude Code project and local settings for disabled hooks. For Codex, trust the installed hooks. Settings that git ignores do not reach other clones or worktrees. Archfit leaves foreign pre-commit hooks and shared hooks directories alone; doctor prints what to add instead.
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `doctor` shows a hook as `inactive`. | The hook is not installed, or the harness turns it off. | Read the reason that `doctor` shows, then run `archfit doctor --fix`. |
+| The Claude Code hooks do not run. | `disableAllHooks` is set in the project settings of Claude Code. | Remove the setting. |
+| The Codex hooks do not run. | Codex does not trust the hooks yet. | Start Codex and approve the hooks. |
+| The hooks run in one clone only. | git ignores the settings file. | Commit `.claude/settings.json` and `.codex/hooks.json`. |
+| Each message and check occurs two times. | The plugin and the repository hooks are both active. | Keep one of them. See [Claude Code plugin](#claude-code-plugin). |
+| `doctor --fix` does not write the pre-commit hook. | The repository has a pre-commit hook from another tool, or a shared hooks directory. | `doctor` prints the line to add. Add it to your hook. |
 
-### Request has no current local result
+### Requests
 
-Run `archfit check` or `archfit can <from> <to>` after each edit or commit, then retry the request. A request uses only output for the current tree. A GitHub check does not replace the local result. A pass, an `unknown`, or an error that needs a code fix gives nothing an owner may allow.
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `no check result for this tree` | You edited or committed after the last `check` or `can`. | Run the same command again, then send the request. |
+| `nothing to ask` | The last result is a pass, or each error needs a code fix. | Fix the code as `next:` says. |
+| `the last output has no verdict` | The last result is `unknown`. | Do what its `next:` says, then run `archfit check`. |
+| `next: gh auth login` | Archfit found no GitHub credentials. | Run `gh auth login`, or set `GH_TOKEN`. |
+| `(open a pull request first if there is none)` | A request from `check` goes on a pull request. The branch has none. | Push the branch and open a pull request. Then run `archfit request` again. |
+| `outcome unknown` | The send stopped before GitHub replied. | The request can already be on GitHub. Look at the pull request or issue before you send it again. |
 
-Without a GitHub remote, the request prints `next: ask an owner` and exits `2`. With a GitHub remote, it sends a comment or issue and prints its URL. If credentials are missing, follow `next: gh auth login`. If the CLI reports `outcome unknown`, the request might already be on GitHub: check the pull request or issue before you send another request.
+A GitHub check does not replace the local result. For each place that a request can go, see [`request`](commands.md#request).
 
 ### Clear cached facts
 
-To clear the cached extraction results, delete `.archfit-cache/facts/` at the repository root. The next run rebuilds them. See [Fact cache](architecture.md#fact-cache).
+To clear the cached facts, delete `.archfit-cache/facts/` at the repository root. The next run reads them again. See [Fact cache](architecture.md#fact-cache).
