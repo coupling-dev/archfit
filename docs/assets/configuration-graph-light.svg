@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" width="1000" height="420" role="img" aria-labelledby="t d"><title id="t">What the graph rules check</title><desc id="d">Two layers: cmd is the outer layer with module app, core is the inner layer with pkg_runtime, pkg_chaos, pkg_container and pkg_util. Grey edges are listed in depends_on and pass. pkg_chaos to pkg_runtime is not listed: graph, ask. pkg_runtime to app goes from the inner layer to the outer one: layers, deny. pkg_util to pkg_container closes a cycle with pkg_container to pkg_util: cycle, deny.</desc><style>
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f2328}
+.lbl{font-size:12px;fill:#59636e;letter-spacing:.02em}
+.box{fill:#f6f8fa;stroke:#d0d7de;stroke-width:1.5}
+.card{fill:#ffffff;stroke:#d0d7de;stroke-width:1.5}
+.well{fill:#eaeef2;stroke:#8c959f;stroke-width:1.25;stroke-dasharray:5 4}
+.mod{font-size:15px;font-weight:600}
+.t13{font-size:13px}
+.sub{font-size:12px;fill:#59636e}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.monob{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:600}
+.mono11{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;fill:#59636e}
+.cap{font-size:11px;fill:#59636e}
+.edge{stroke:#8c959f;stroke-width:2;fill:none}
+.outer{fill:#f6f8fa;stroke:#afb8c1;stroke-width:1.5}
+.inner{fill:#dafbe1;stroke:#4ac26b;stroke-width:1.5}
+.s-blue{fill:#ddf4ff;stroke:#54aeff;stroke-width:1.5}
+.k-blue{fill:#0550ae}
+.f-blue{fill:#0969da}
+.e-blue{stroke:#0969da;stroke-width:2;fill:none}
+.s-purple{fill:#fbefff;stroke:#c297ff;stroke-width:1.5}
+.k-purple{fill:#6639ba}
+.f-purple{fill:#8250df}
+.e-purple{stroke:#8250df;stroke-width:2;fill:none}
+.s-green{fill:#dafbe1;stroke:#4ac26b;stroke-width:1.5}
+.k-green{fill:#116329}
+.f-green{fill:#1a7f37}
+.e-green{stroke:#1a7f37;stroke-width:2;fill:none}
+.s-red{fill:#ffebe9;stroke:#ff8182;stroke-width:1.5}
+.k-red{fill:#a40e26}
+.f-red{fill:#cf222e}
+.e-red{stroke:#cf222e;stroke-width:2;fill:none}
+.s-amber{fill:#fff8c5;stroke:#d4a72c;stroke-width:1.5}
+.k-amber{fill:#7d4e00}
+.f-amber{fill:#9a6700}
+.e-amber{stroke:#9a6700;stroke-width:2;fill:none}
+.dash{stroke-dasharray:6 5}
+.pillt{font-size:12px;font-weight:600;fill:#ffffff}
+.b{font-weight:600}
+</style><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c959f"/></marker><marker id="ah-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#cf222e"/></marker><marker id="ah-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9a6700"/></marker><marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0969da"/></marker><marker id="ah-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8250df"/></marker></defs><text x="20" y="26" class="lbl">LAYERS: [core, cmd] · INNER FIRST</text><rect x="20" y="40" width="640" height="104" rx="12" class="outer"/><text x="644" y="62" class="lbl" text-anchor="end">cmd · outer layer</text><rect x="20" y="184" width="640" height="214" rx="12" class="inner"/><text x="644" y="206" class="lbl" text-anchor="end">core · inner layer</text><rect x="200" y="78" width="120" height="50" rx="8" class="card"/><text x="260" y="100" class="b t13" text-anchor="middle">app</text><text x="260" y="117" class="mono11" text-anchor="middle">cmd/**</text><rect x="40" y="250" width="120" height="50" rx="8" class="card"/><text x="100" y="272" class="b t13" text-anchor="middle">pkg_runtime</text><text x="100" y="289" class="mono11" text-anchor="middle">pkg/runtime/**</text><rect x="200" y="250" width="120" height="50" rx="8" class="card"/><text x="260" y="272" class="b t13" text-anchor="middle">pkg_chaos</text><text x="260" y="289" class="mono11" text-anchor="middle">pkg/chaos/**</text><rect x="360" y="250" width="120" height="50" rx="8" class="card"/><text x="420" y="272" class="b t13" text-anchor="middle">pkg_container</text><text x="420" y="289" class="mono11" text-anchor="middle">pkg/container/**</text><rect x="520" y="250" width="120" height="50" rx="8" class="card"/><text x="580" y="272" class="b t13" text-anchor="middle">pkg_util</text><text x="580" y="289" class="mono11" text-anchor="middle">pkg/util/**</text><path d="M260 128L260 248" class="edge" marker-end="url(#ah)"/><path d="M320 275L358 275" class="edge" marker-end="url(#ah)"/><path d="M480 275L518 275" class="edge" marker-end="url(#ah)"/><path d="M245 300C245 352 115 352 115 302" class="e-amber dash" marker-end="url(#ah-amber)"/><text x="180" y="372" class="monob k-amber" text-anchor="middle">graph · ask</text><path d="M565 300C565 352 435 352 435 302" class="e-red" marker-end="url(#ah-red)"/><text x="500" y="372" class="monob k-red" text-anchor="middle">cycle · deny</text><path d="M100 250C100 160 140 103 198 103" class="e-red" marker-end="url(#ah-red)"/><text x="108" y="172" class="monob k-red">layers · deny</text><text x="700" y="26" class="lbl">WHAT EACH EDGE GIVES</text><path d="M700 64L748 64" class="edge" marker-end="url(#ah)"/><text x="764" y="60" class="b t13">allowed</text><text x="764" y="78" class="sub">the source lists the target in depends_on</text><path d="M700 124L748 124" class="e-amber dash" marker-end="url(#ah-amber)"/><text x="764" y="120" class="monob k-amber">graph</text><text x="764" y="138" class="sub">depends_on does not list the target</text><path d="M700 184L748 184" class="e-red" marker-end="url(#ah-red)"/><text x="764" y="180" class="monob k-red">layers</text><text x="764" y="198" class="sub">an inner layer depends on an outer one</text><path d="M700 244L748 244" class="e-red" marker-end="url(#ah-red)"/><text x="764" y="240" class="monob k-red">cycle</text><text x="764" y="258" class="sub">the edge closes a cycle of modules</text><text x="700" y="306" class="sub">The mode after the dot is the default.</text><text x="700" y="324" class="sub">An edge can break more than one rule.</text><text x="700" y="342" class="sub">Here the layers and cycle edges are</text><text x="700" y="360" class="sub">graph errors too.</text><text x="20" y="414" class="cap">Illustration: the policy example on this page.</text></svg>
