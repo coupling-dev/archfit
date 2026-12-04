@@ -21,7 +21,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 ARCHFIT="${ARCHFIT_BIN:-${REPO_ROOT}/.bin/archfit}"
 WORKSPACE="${ARCHFIT_EVAL_WORKSPACE:-${HOME}/Workspace}"
-OUTPUT_BASE="${ARCHFIT_EVAL_OUTPUT:-${REPO_ROOT}/docs/archived/reports/eval/gap-closure}"
+OUTPUT_BASE="${ARCHFIT_EVAL_OUTPUT:-${REPO_ROOT}/.archfit-cache/eval/gap-closure}"
 if [[ -n "${ARCHFIT_EVAL_REPOS:-}" ]]; then
 	read -r -a REPOS <<<"${ARCHFIT_EVAL_REPOS}"
 else
