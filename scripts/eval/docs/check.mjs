@@ -46,12 +46,25 @@ function linksAndAnchors(tokens, sourcePath, errors) {
           const src = child.attrGet('src');
           if (src) links.push({ href: src, line: token.map?.[0] + 1 || 1 });
         }
-        if (child.type === 'html_inline') addHtmlAnchors(child.content, anchors);
+        if (child.type === 'html_inline') {
+          addHtmlAnchors(child.content, anchors);
+          addHtmlSources(child.content, token.map?.[0] + 1 || 1, links);
+        }
       }
     }
-    if (token.type === 'html_block') addHtmlAnchors(token.content, anchors);
+    if (token.type === 'html_block') {
+      addHtmlAnchors(token.content, anchors);
+      addHtmlSources(token.content, token.map?.[0] + 1 || 1, links);
+    }
   }
   return { anchors, links };
+}
+
+// Raw HTML such as <picture> names files that Markdown does not parse as links.
+function addHtmlSources(source, firstLine, links) {
+  for (const match of source.matchAll(/\b(?:src|srcset)\s*=\s*"([^"]+)"/gi)) {
+    links.push({ href: match[1], line: firstLine + source.slice(0, match.index).split('\n').length - 1 });
+  }
 }
 
 function addHtmlAnchors(source, anchors) {
