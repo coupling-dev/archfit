@@ -325,7 +325,11 @@ The report first judges the whole working tree with the rules and exceptions of 
 | `drift` | An error exists that no exception covers. The report lists each one. |
 | `expired` | An exception passed its date and the code still breaks the rule. Every change fails until an owner extends the exception or the code is fixed. |
 
+The state judges rule errors only. The measurements below it describe the tree and never change it: a report can say `repository: clean` and still show a `critical` measurement, such as `unbalanced_edge`. Only the rules decide a change.
+
 Beside the state, the report lists the places the check could not read (the state does not cover them), the exceptions within 14 days of their date, the rules nothing checks, and the balance of each allowed dependency. Then come the measurements. A tool whose evidence is partial or timed out, or that the code needs and is not installed, is listed first under `evidence not complete:`: a measurement it feeds can show a zero that was not measured.
+
+An example, with illustrative module names and numbers:
 
 ```text
 $ archfit report
@@ -364,7 +368,7 @@ The architecture state has nine dimensions. Each is `measured`, `partial`, or `u
 
 | Metric | Value | Meaning |
 | --- | --- | --- |
-| `unbalanced_edge` (`unbalanced_edge.v3`) | Count. Higher is worse. | New intrusive edges across a module boundary into high volatility. External systems do not count. Zero is strong; one or more is critical. `n/a` when intrusive cross-module candidates exist but none has known volatility. |
+| `unbalanced_edge` (`unbalanced_edge.v3`) | Count. Higher is worse. | Intrusive edges across a module boundary into high volatility, counted over the whole tree. The text says `new high-risk unbalanced edges`, but the report has no stored reference to tell new from old. External systems do not count. Zero is strong; one or more is critical. `n/a` when intrusive cross-module candidates exist but none has known volatility. |
 | `cycle` (`cycle.v1`) | Count. Higher is worse. | Strongly connected dependency components. A cycle built only from Rust edges (inside a crate) or only from .NET edges (inside a project) is `poor`: the language permits it. Any other cycle is `critical`. The built-in `cycle` rule checks declared-module cycles separately. |
 | `encapsulation` (`encapsulation.v2`) | Ratio 0 to 1. Lower is worse. | Contract edges divided by contract plus intrusive edges across module boundaries. Other strengths and unknown edges do not count. `n/a` when no cross-boundary edge is classified as contract or intrusive. Compiler-enforced exports alone do not earn a perfect score. |
 | `coverage` (`coverage.v1`) | Ratio 0 to 1. Higher is better. | Analyzer coverage, not test coverage: extracted files divided by applicable files. `n/a` when no applicable files contribute. Confidence is high at up to 5% unresolved files, medium at up to 20%, and low above that. |
@@ -412,6 +416,8 @@ Every change is judged under the policy file of the working tree, not the policy
 | to look at first | Everything else: a `fail` that only says to fix the code, `unknown`, a change with no parent in this clone, or a check that could not run. Missing evidence is never counted as a pass. |
 
 When `gh` is signed in, it only labels a change with its pull request number and title. The counts are the same without it.
+
+An example for a repository where some changes would have needed an owner. The numbers are illustrative:
 
 ```text
 $ archfit replay --last 30

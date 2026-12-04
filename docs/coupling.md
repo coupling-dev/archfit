@@ -1,6 +1,6 @@
 # Coupling model
 
-Archfit scores dependencies between modules with strength, distance, and volatility. The score describes balance. The report keeps metrics and seams as measurements; it does not compare them with a stored reference. For the policy keys, see [Configuration](configuration.md). For report fields and metrics, see [`report`](commands.md#report).
+Archfit scores dependencies between modules with strength, distance, and volatility, the three dimensions of the Balanced Coupling model in Vlad Khononov's book [Balancing Coupling in Software Design](https://www.oreilly.com/library/view/balancing-coupling-in/9780137353514/): strength in Chapter 7, distance in Chapter 8, volatility in Chapter 9, and their balance in Chapter 10. The score describes balance. The report keeps metrics and seams as measurements; it does not compare them with a stored reference. For the policy keys, see [Configuration](configuration.md). For report fields and metrics, see [`report`](commands.md#report).
 
 ## The three inputs
 
@@ -49,7 +49,7 @@ Finding explanations use this **effective volatility**, not a claim about target
 
 ## Balance formula
 
-For scored edges, Archfit uses the Chapter 10 formula:
+For scored edges, Archfit uses the formula of Chapter 10 of the book:
 
 ```text
 balance = max(|S − D|, 10 − V) + 1
