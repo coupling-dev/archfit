@@ -9,7 +9,7 @@ A dependency shares knowledge. The module that is used (upstream) shares what it
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/coupling-dimensions-dark.svg">
-    <img src="assets/coupling-dimensions-light.svg" alt="orders depends on billing, so knowledge flows from billing to orders. Strength asks how much knowledge crosses, distance how far it travels, volatility how often billing changes. The balance combines the three on a scale of 1 to 10." width="900">
+    <img src="assets/coupling-dimensions-light.svg" alt="The orders module depends on the billing module, so knowledge flows from billing to orders. Strength asks how much knowledge crosses. Distance asks how far it travels. Volatility asks how often billing changes. The balance combines the three on a scale of 1 to 10." width="900">
   </picture>
 </p>
 
@@ -21,7 +21,7 @@ Coupling is not bad in itself. It is out of balance when much knowledge travels 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/coupling-quadrants-dark.svg">
-    <img src="assets/coupling-quadrants-light.svg" alt="A two by two grid of strength against distance: high cohesion, global complexity, local complexity, loose coupling. Every dependency between two modules is in the high-distance column. A complex cell is still balanced when the upstream module has low volatility." width="900">
+    <img src="assets/coupling-quadrants-light.svg" alt="A two by two grid. High strength at low distance is high cohesion. High strength at high distance is global complexity. Low strength at low distance is local complexity. Low strength at high distance is loose coupling. Every dependency between two modules is in the high distance column: the public part is loose coupling, a use past the surface is global complexity. A complex cell is still balanced when the upstream module has low volatility." width="900">
   </picture>
 </p>
 
@@ -34,7 +34,7 @@ The book gives each dimension a scale from 1 to 10. Archfit uses the values that
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/coupling-scales-dark.svg">
-    <img src="assets/coupling-scales-light.svg" alt="The three book scales from 1 to 10. Strength: Archfit scores contract 1, model 3 and intrusive 10, finds copies (symmetric 9) without a score, and does not measure functional 8. Distance: 9 at every module boundary, no score inside one module. Volatility: low 3, medium 6, high 10 from the policy." width="900">
+    <img src="assets/coupling-scales-light.svg" alt="Three scales from 1 to 10. Strength: Archfit scores contract 1 from public, model 3 from model, and intrusive 10 from any other path. It finds copies (symmetric 9) without a score and does not measure functional 8. Distance: Archfit uses 9 for every module boundary and gives no score inside one module (2); it does not use 1, 3 to 7, 8 or 10. Volatility: Archfit reads low 3, medium 6 and high 10 from the policy; undeclared counts as 10; it does not use legacy 1." width="900">
   </picture>
 </p>
 
@@ -45,7 +45,7 @@ The book has four levels of strength: contract, model, functional, and intrusive
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/coupling-surface-dark.svg">
-    <img src="assets/coupling-surface-light.svg" alt="orders uses three paths of billing, which has high volatility. billing/api is in public: contract, balance 9, pass. billing/domain is in model: model, balance 7, pass. billing/ledger is in neither: intrusive, balance 2, fail." width="900">
+    <img src="assets/coupling-surface-light.svg" alt="The orders module uses three paths of the billing module, which has high volatility. billing/api is in public: contract, strength 1, balance 9, passes. billing/domain is in model: model, strength 3, balance 7, passes. billing/ledger is in neither: intrusive, strength 10, balance 2, fails the default minimum of 7." width="900">
   </picture>
 </p>
 
@@ -99,7 +99,7 @@ Between two modules, D is always 9. So a use past the surface of a `high` module
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/coupling-balance-dark.svg">
-    <img src="assets/coupling-balance-light.svg" alt="Balance by target volatility and use. Low: public 9, model 8, past the surface 8. Medium: 9, 7, 5. High: 9, 7, 2. Below the default min_balance of 7, a new use fails." width="900">
+    <img src="assets/coupling-balance-light.svg" alt="Rows are the volatility of the target: low 3, medium 6, high 10. Columns are the use: public part (contract 1), model part (model 3), past the surface (intrusive 10). Low: 9, 8, 8. Medium: 9, 7, 5. High: 9, 7, 2. The default min_balance is 7, so a use past the surface fails into a medium or high module." width="900">
   </picture>
 </p>
 
@@ -110,7 +110,7 @@ The bands are `critical` (1–2), `high` (3–4), `medium` (5–6), `low` (7–8
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/coupling-automation-dark.svg">
-    <img src="assets/coupling-automation-light.svg" alt="Archfit reads the policy, the imports and the literals. It scores each use between modules: strength from the surface, distance 9, volatility of the target, then the balance. archfit can answers before an import, archfit check fails a new use below min_balance, archfit request asks an owner to change the surface, and archfit report measures the whole tree." width="900">
+    <img src="assets/coupling-automation-light.svg" alt="Archfit reads the policy, the imports and the literals of a change. It scores each dependency between two modules: strength from the surface of the target, distance 9, and the volatility of the target, then the balance. archfit can answers before an import. archfit check fails a new use below min_balance. archfit request asks an owner to change the surface. archfit report measures the whole tree and never decides a change." width="900">
   </picture>
 </p>
 
