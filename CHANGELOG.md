@@ -8,6 +8,7 @@ History before 0.9.0 is in [docs/archived/CHANGELOG-v0-v5.md](https://github.com
 
 - The documentation has nine pages. The new user guide replaces the getting started, first pull request, CI, coding agent, and troubleshooting pages. Results, rules, metrics, and evidence moved into the commands, configuration, languages, and architecture pages.
 - The `--help` footer links to the user guide. The `--help` of v0.10.4 and earlier links to removed pages: use the [documentation index](docs/README.md) instead.
+- The README is a front page: the problem, the Balanced Coupling model, a replay-first start, and what Archfit does not do. `docs/coupling.md` cites the book that the model comes from, and `docs/commands.md` says that a `clean` repository can list a `critical` measurement.
 - Example policies are in `docs/examples.md`, and the `examples/` directory is removed. `make docs` loads every documented policy that starts with `version: 1` with the policy reader.
 
 ## v0.10.4
