@@ -2,7 +2,7 @@
 
 | Read | To |
 | --- | --- |
-| [User guide](user-guide.md) | Install the CLI, check a change, set up GitHub pull request checks, work with coding agents, and fix common problems. |
+| [User guide](user-guide.md) | Try Archfit in 5 minutes. Then check a change, read a result, set up GitHub pull request checks, work with coding agents, and correct common problems. |
 | [Configuration](configuration.md) | Write `.archfit.yaml`: modules, layers, rules, and exceptions. |
 | [Examples](examples.md) | Start from a complete policy for a common repository. |
 | [Commands](commands.md) | Look up a command, a flag, an exit code, or the JSON and SARIF output. |
