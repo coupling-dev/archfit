@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 470" width="1000" height="470" role="img" aria-labelledby="t d">
+<title id="t">Strength against distance, and the volatility that balances them</title><desc id="d">A two by two grid. High strength at low distance is high cohesion. High strength at high distance is global complexity. Low strength at low distance is local complexity. Low strength at high distance is loose coupling. Every dependency between two modules is in the high distance column: the public part is loose coupling, a use past the surface is global complexity. A complex cell is still balanced when the upstream module has low volatility.</desc>
+<style>
+.fig{--stage:#0f141b;--card:#161b22;--well:#1c232c;--ink:#e6edf3;--muted:#9198a1;--faint:#8b949e;--line:#30363d;--strong:#6e7681;--engine-soft:#122033;--engine-line:#20487f;--engine-solid:#1f6feb;--engine-ink:#79c0ff;--app-soft:#1f1d32;--app-line:#513c7c;--app-solid:#8957e5;--app-ink:#d2a8ff;--ok-soft:#13251e;--ok-line:#22582f;--ok-solid:#238636;--ok-ink:#7ee787;--bad-soft:#29191d;--bad-line:#772e2e;--bad-solid:#da3633;--bad-ink:#ff7b72;--warn-soft:#272318;--warn-line:#70551d;--warn-solid:#9e6a03;--warn-ink:#e3b341;--y1:#101822;--y1e:#193254;--y2:#121e2d;--y2e:#1d3e6a;--y3:#15253b;--y3e:#214a81;--y4:#182e4d;--y4e:#285ba3;--y5:#1c3a63;--y5e:#2e6dc5;--y6:#1f6feb;--y6e:#1f6feb}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+
+</style>
+<defs><pattern id="coupling-quadrants-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern></defs>
+<rect x=".5" y=".5" width="999" height="469" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="468" rx="15.5" fill="url(#coupling-quadrants-dots)"/>
+<text x="295" y="56" class="cap" text-anchor="middle">LOW DISTANCE · CLOSE</text>
+<text x="555" y="56" class="cap" text-anchor="middle">HIGH DISTANCE · FAR</text>
+<text x="40" y="144" class="t2 b">High strength</text>
+<text x="40" y="164" class="t3 mu">much knowledge</text>
+<text x="40" y="304" class="t2 b">Low strength</text>
+<text x="40" y="324" class="t3 mu">little knowledge</text>
+<rect x="170" y="76" width="250" height="150" rx="12" class="s-ok"/>
+<text x="188" y="108" class="t1 k-ok">High cohesion</text>
+<text x="188" y="132" class="t2"><tspan x="188" dy="0">Parts that change together</tspan><tspan x="188" dy="17">are kept together.</tspan></text>
+<rect x="430" y="76" width="250" height="150" rx="12" class="s-bad"/>
+<text x="448" y="108" class="t1 k-bad">Global complexity</text>
+<text x="448" y="132" class="t2"><tspan x="448" dy="0">A change cascades</tspan><tspan x="448" dy="17">across a long distance.</tspan></text>
+<rect x="170" y="236" width="250" height="150" rx="12" class="s-warn"/>
+<text x="188" y="268" class="t1 k-warn">Local complexity</text>
+<text x="188" y="292" class="t2"><tspan x="188" dy="0">Unrelated parts</tspan><tspan x="188" dy="17">are kept together.</tspan></text>
+<rect x="430" y="236" width="250" height="150" rx="12" class="s-ok"/>
+<text x="448" y="268" class="t1 k-ok">Loose coupling</text>
+<text x="448" y="292" class="t2"><tspan x="448" dy="0">Little knowledge</tspan><tspan x="448" dy="17">travels far.</tspan></text>
+<g><rect x="448" y="184" width="168" height="24" rx="12" class="s-bad"/><text x="532" y="200.2" class="t3 b k-bad" text-anchor="middle">past the surface · intrusive</text></g>
+<g><rect x="448" y="344" width="134" height="24" rx="12" class="s-ok"/><text x="515" y="360.2" class="t3 b k-ok" text-anchor="middle">public part · contract</text></g>
+<text x="295" y="416" class="t3 mu" text-anchor="middle">Inside one module: Archfit abstains</text>
+<text x="555" y="416" class="t3 b k-engine" text-anchor="middle">Between two modules: D = 9, always</text>
+<rect x="710" y="76" width="250" height="310" rx="12" class="s-warn"/>
+<text x="728" y="108" class="t1 k-warn">Low volatility balances it</text>
+<text x="728" y="134" class="t2"><tspan x="728" dy="0">A complex cell is still balanced</tspan><tspan x="728" dy="17">when the upstream module</tspan><tspan x="728" dy="17">seldom changes: the cascade</tspan><tspan x="728" dy="17">seldom comes.</tspan></text>
+<rect x="724" y="214" width="222" height="70" rx="8" class="card"/>
+<text x="736" y="236" class="t3 m"><tspan x="736" dy="0">BALANCE =</tspan><tspan x="736" dy="18">  (STRENGTH XOR DISTANCE)</tspan><tspan x="736" dy="18">  OR NOT VOLATILITY</tspan></text>
+<text x="728" y="312" class="t3 mu">Past the surface into:</text>
+<g><rect x="728" y="324" width="128" height="24" rx="12" class="s-bad"/><text x="792" y="340.2" class="t3 b k-bad" text-anchor="middle">a high module: 2/10</text></g>
+<g><rect x="728" y="354" width="123" height="24" rx="12" class="s-ok"/><text x="789.5" y="370.2" class="t3 b k-ok" text-anchor="middle">a low module: 8/10</text></g>
+<text x="40" y="452" class="t3 mu">Book chapter 10. Opposite levels of strength and distance give modularity; equal levels give complexity.</text>
+</svg>

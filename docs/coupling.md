@@ -1,100 +1,140 @@
 # Coupling model
 
-Archfit scores dependencies between modules with strength, distance, and volatility, the three dimensions of the Balanced Coupling model in Vlad Khononov's book [Balancing Coupling in Software Design](https://www.oreilly.com/library/view/balancing-coupling-in/9780137353514/): strength in Chapter 7, distance in Chapter 8, volatility in Chapter 9, and their balance in Chapter 10. The score describes balance. The report keeps metrics and seams as measurements; it does not compare them with a stored reference. For the policy keys, see [Configuration](configuration.md). For report fields and metrics, see [`report`](commands.md#report).
+Archfit scores each dependency between two modules with the Balanced Coupling model from Vlad Khononov's book [Balancing Coupling in Software Design](https://www.oreilly.com/library/view/balancing-coupling-in/9780137353514/), chapters 7 to 10. This page shows the model, how Archfit measures it from your code and policy, and what Archfit leaves out. For the policy keys, see [Configuration](configuration.md). For the report metrics, see [`report`](commands.md#report).
 
-## The three inputs
+## The model
 
-### Strength
+A dependency shares knowledge. The module that is used (upstream) shares what it knows with the module that uses it (downstream). The book asks three questions about that knowledge.
 
-Strength measures how much knowledge crosses a boundary. Lower ordinals mean weaker coupling.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/coupling-dimensions-dark.svg">
+    <img src="assets/coupling-dimensions-light.svg" alt="orders depends on billing, so knowledge flows from billing to orders. Strength asks how much knowledge crosses, distance how far it travels, volatility how often billing changes. The balance combines the three on a scale of 1 to 10." width="900">
+  </picture>
+</p>
 
-| Strength | Ordinal | Meaning |
-| --- | ---: | --- |
-| `contract` | 1 | The dependency uses the target's public part (`public`). |
-| `model` | 3 | The dependency uses the target's model part (`model`). |
-| `functional` | 8 | Shared business responsibility. An import does not show it. |
-| `symmetric` | 9 | Both modules hold the same knowledge: a copy (`duplication`). |
-| `intrusive` | 10 | The dependency uses anything else in the target: past its surface. |
+Coupling is not bad in itself. It is out of balance when much knowledge travels far into a module that changes often. The book combines the three dimensions in two steps:
 
-One rule gives a dependency between two modules its strength: where the target is declared in the surface of its module. The check, `can`, a request, and the report use the same rule, so one dependency has one strength and one balance.
+1. **Strength against distance.** Opposite levels give modularity. Equal levels give complexity.
+2. **Volatility.** Complexity costs little when the upstream module seldom changes.
 
-- A path in `public` is `contract`, a path in `model` is `model`, and any other path of the module is `intrusive`.
-- A module that declares neither `public` nor `model` is public as a whole. So is a module the report adds on its own (a Go workspace member, a Rust module that no policy module covers): it declares nothing.
-- A path matches a part as the check matches it: a glob covers the path, or, for a file, the directory that holds it (`public: [pkg/api]` covers `pkg/api/client.ts`, not `pkg/api/deep/x.ts`).
-- A dependency inside one module, or to a path in no module, has no strength: the report abstains.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/coupling-quadrants-dark.svg">
+    <img src="assets/coupling-quadrants-light.svg" alt="A two by two grid of strength against distance: high cohesion, global complexity, local complexity, loose coupling. Every dependency between two modules is in the high-distance column. A complex cell is still balanced when the upstream module has low volatility." width="900">
+  </picture>
+</p>
 
-Type facts that an extractor reads (Go `go/types`, .NET Roslyn symbols, a Python private name) never set or change a strength, and connascence does not either. A C# `internal` member used through `InternalsVisibleTo` in a public file stays `contract`, because the check cannot see it and one dependency has one number.
+As a rule in the book: `BALANCE = (STRENGTH XOR DISTANCE) OR NOT VOLATILITY`. The [balance formula](#balance-formula) puts the same rule on a scale from 1 to 10.
 
-### Distance
+## How Archfit measures each dimension
 
-Distance measures the cost of changing modules together. The model is level-relative:
+The book gives each dimension a scale from 1 to 10. Archfit uses the values that it can read from the code and the policy. Where it cannot read a value, it gives no score.
 
-| Boundary | Distance |
-| --- | ---: |
-| Same module | 2 |
-| Any module boundary | 9 |
-| Unresolved boundary | Unknown. Abstain. |
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/coupling-scales-dark.svg">
+    <img src="assets/coupling-scales-light.svg" alt="The three book scales from 1 to 10. Strength: Archfit scores contract 1, model 3 and intrusive 10, finds copies (symmetric 9) without a score, and does not measure functional 8. Distance: 9 at every module boundary, no score inside one module. Volatility: low 3, medium 6, high 10 from the policy." width="900">
+  </picture>
+</p>
 
-Owner and deploy-unit labels name module boundaries. They do not change the distance: a cross-owner or cross-deploy-unit dependency still has D=9.
+### Strength: the declared surface
 
-### Volatility
+The book has four levels of strength: contract, model, functional, and intrusive. A copy is symmetric, the strongest degree of functional coupling. Archfit reads strength from one fact: where the used path sits in the surface of the target module, its `public` and `model` globs.
 
-Volatility measures the expected rate of change. The ordinals are `low` 3, `medium` 6, and `high` 10. Undeclared volatility scores as 10, but remains unrated. Reports identify this gap and can recommend `declare_volatility`.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/coupling-surface-dark.svg">
+    <img src="assets/coupling-surface-light.svg" alt="orders uses three paths of billing, which has high volatility. billing/api is in public: contract, balance 9, pass. billing/domain is in model: model, balance 7, pass. billing/ledger is in neither: intrusive, balance 2, fail." width="900">
+  </picture>
+</p>
 
-Explicit `volatility:` takes precedence over `subdomain:`. `core` means high, `supporting` and `generic` mean low. Every dependency uses the target module's volatility: the upstream module decides. A copy (`symmetric`) uses the higher volatility of both modules.
+- A path in `public` is `contract` (1). A path in `model` is `model` (3). Any other path of the module is `intrusive` (10).
+- A module that declares neither `public` nor `model` is public as a whole. So is a module that the report adds on its own, such as a Go workspace member or an uncovered Rust module.
+- A glob covers a path, or, for a file, the directory that holds it: `public: [pkg/api]` covers `pkg/api/client.ts`, not `pkg/api/deep/x.ts`.
+- A dependency inside one module, or to a path in no module, has no strength. Archfit abstains.
+- The check, `can`, `request`, and the report use this one rule, in every language. One dependency has one strength and one balance.
+- Type facts (Go `go/types`, .NET Roslyn symbols, Python private names) and connascence never set a strength. A C# `internal` member used through `InternalsVisibleTo` in a public file stays `contract`.
 
-The model also has a volatility cascade that propagates volatility through the module graph. No version 1 policy key turns it on, so neither the check nor the report applies it: the volatility that applies is always the declared one.
+### Distance: one rung for every module boundary
 
-Finding explanations use this **effective volatility**, not a claim about target churn. These static signals indicate change-propagation risk, not proof of an observed runtime cascade.
+The book's distance scale goes from one object (1) to systems of different vendors (10), and the far end depends on your level. Archfit measures modules, so every module boundary is the far end:
+
+| Where the dependency goes | Distance |
+| --- | --- |
+| Into another module | 9 |
+| Inside one module | 2. No strength, so no score. |
+| To a path in no module | Unknown. Archfit abstains. |
+
+Owner and deploy-unit labels name a boundary, but do not change its distance.
+
+### Volatility: declared in the policy
+
+The book derives volatility from the subdomain: core changes most, supporting and generic change little. Archfit reads it from the policy, never from Git history:
+
+| Policy of the target module | Volatility |
+| --- | --- |
+| `volatility: low`, or `subdomain: supporting` or `generic` | 3 |
+| `volatility: medium` | 6 |
+| `volatility: high`, or `subdomain: core` | 10 |
+| Neither key | 10, reported as unrated |
+
+- `volatility` wins over `subdomain`. The upstream module decides: a dependency takes the volatility of its target.
+- The report shows undeclared volatility as a gap and can recommend `declare_volatility`.
+- Volatility is a declared expectation, not measured churn. A low balance is a risk, not an observed cascade.
 
 ## Balance formula
 
-For scored edges, Archfit uses the formula of Chapter 10 of the book:
+Archfit uses the formula of chapter 10 as the book gives it:
 
 ```text
 balance = max(|S − D|, 10 − V) + 1
 ```
 
-The result is an integer from 1 to 10. Higher values mean better balance. Unknown strength or distance abstains. Same-module edges have no strength, so they abstain in `local_coupling` and do not enter `coupling_balance`.
+- `|S − D|` is modularity and `10 − V` is stability. The higher one wins, so either one can balance a dependency.
+- `+ 1` keeps the result from 1 to 10. Higher is better. Unknown strength or distance gives no score, not 0.
 
-The score maps to these severity bands:
+Between two modules, D is always 9. So a use past the surface of a `high` module scores `max(|10 − 9|, 10 − 10) + 1 = 2`. The same use into a `low` module scores `max(1, 7) + 1 = 8`: low volatility balances it.
 
-| Balance | Band |
-| ---: | --- |
-| 1–2 | `critical` |
-| 3–4 | `high` |
-| 5–6 | `medium` |
-| 7–8 | `low` |
-| 9–10 | `none` |
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/coupling-balance-dark.svg">
+    <img src="assets/coupling-balance-light.svg" alt="Balance by target volatility and use. Low: public 9, model 8, past the surface 8. Medium: 9, 7, 5. High: 9, 7, 2. Below the default min_balance of 7, a new use fails." width="900">
+  </picture>
+</p>
 
-### Examples
+The bands are `critical` (1–2), `high` (3–4), `medium` (5–6), `low` (7–8), and `none` (9–10).
 
-A use of the public part of a module across its boundary has S=1, D=9, and V=10. Its balance is 9, with band `none`.
+## How Archfit applies the model
 
-A use past the surface of a module with V=10 has S=10, D=9. Its balance is 2, with band `critical`.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/coupling-automation-dark.svg">
+    <img src="assets/coupling-automation-light.svg" alt="Archfit reads the policy, the imports and the literals. It scores each use between modules: strength from the surface, distance 9, volatility of the target, then the balance. archfit can answers before an import, archfit check fails a new use below min_balance, archfit request asks an owner to change the surface, and archfit report measures the whole tree." width="900">
+  </picture>
+</p>
 
-The same use past the surface of a module with V=3 has balance 8, with band `low`.
+### The `coupling` rule
 
-## The `coupling` rule
+The built-in `coupling` rule checks each new use across a module boundary, also inside an allowed dependency. A balance below `min_balance` (default 7) is an error. For the mode and `min_balance`, see [Built-in rules](configuration.md#built-in-rules).
 
-The built-in `coupling` rule checks new dependencies across module boundaries. Its mode and `min_balance` (default 7) are policy keys: see [Built-in rules](configuration.md#built-in-rules). The balance uses the formula above at D=9. The record names its inputs: the strength, then the target module and its declared volatility, as in `balance: 7/10 (min 7): model, architecture-policy is high`.
+In short: a module can use the public part and the model part of an allowed dependency. It can reach past the surface only into a `low` module. With `min_balance: 8`, a use of the model part passes only into a `low` module.
 
-| Target volatility | Public part (`contract`) | Model part (`model`) | Past the surface (`intrusive`) | Copy |
-| --- | ---: | ---: | ---: | ---: |
-| `low` | 9 | 8 | 8 | 8 |
-| `medium` | 9 | 7 | 5 ✗ | 5 ✗ |
-| `high` | 9 | 7 | 2 ✗ | 1 ✗ |
+`archfit rules <path>` lists the surface of each allowed dependency. Ask before you write the import. These are real answers on Archfit's own repository:
 
-The ✗ marks a balance below the default `min_balance` of 7.
+```text
+$ archfit can internal/config/views.go internal/assessment/finding
+policy-config-adapter -> assessment-repair: yes
+  balance: 9/10 (min 7): contract, assessment-repair is high
 
-- The strength comes from the declared surface of the target, as above.
-- The volatility that applies is the target's for every use, and the higher of the two modules for a copy.
-- The `public` and `model` globs alone tell the three uses apart, so the check needs no type analysis. With `min_balance: 8`, a use of the model part passes only into a `low` module.
-- The rule applies inside allowed dependencies too. `archfit rules <path>` lists the surface of each allowed dependency.
+$ archfit can internal/config/views.go internal/assessment/score
+policy-config-adapter -> assessment-repair: coupling: internal/assessment/score is past the surface
+  balance: 2/10 (min 7): intrusive, assessment-repair is high
+  surface: internal/assessment/finding (public)
+  next: use the surface, or: archfit request -m "<why score belongs to the surface>"
+```
 
-In words: a module may use the public part and the model part of a module it is allowed to depend on. It may reach past the surface only into a `low` module.
-
-A use past the surface names the package and the surface the target declares, and its next step is to use the surface or to ask whether the package belongs to it. This is a probe on Archfit's own repository, one import added and never committed:
+The balance line names its inputs: the strength, the target module, and its volatility. A change that adds the second import fails the check:
 
 ```text
 $ archfit check
@@ -104,28 +144,28 @@ internal/config/views.go:4: coupling: policy-config-adapter -> internal/assessme
   surface: internal/assessment/finding (public)
   next: use the surface, or: archfit request -m "<why score belongs to the surface>"
 archfit: fail, 1 error
-policy: not protected
 ```
 
-The request asks one question: should `internal/assessment/score` be part of the surface? An owner answers by declaring it `public` or `model`, or by rejecting the request. The use itself is never approved as it is; only the declaration changes. Every other coupling error keeps the step of the rule's mode: `fix the code` for `deny`, a request for `ask`.
+A use past the surface is never approved as it is. The request asks one question: does `internal/assessment/score` belong to the surface? An owner declares it `public` or `model`, or rejects the request. Every other coupling error has the step of the rule's mode: `fix the code` for `deny`, a request for `ask`.
 
-## Distributed-monolith seam measurements
+### Report measurements
 
-The report groups dependencies into ordered module pairs, called seams. One seam can contain many dependency edges. A seam qualifies as a distributed-monolith measurement when at least one scored import edge meets all of these conditions:
+`archfit report` scores every dependency of the tree, not only new ones. Its measurements never gate a change and keep no stored reference.
 
-- Its strength is `intrusive`, `functional`, or `symmetric`.
-- It crosses a module boundary.
-- Its effective volatility is `high` and declared. Undeclared volatility never qualifies.
-- Its source role is not `composition_root`, `generated`, or `test`, unless its strength is `intrusive`: a role never excuses an intrusive use.
+- `coupling_balance` is the mean balance between modules, from 0 to 100. `unbalanced_edge` counts uses past the surface into `high` modules. See [`report`](commands.md#report).
+- A seam is an ordered module pair. It counts as a distributed monolith when one of its imports goes past the surface into a module with declared `high` volatility. Undeclared or `medium` volatility never counts. A test or composition-root source does not excuse it, and owner or deploy labels alone do not make it count.
 
-Medium volatility does not qualify. Qualification is separate from the balance score. Owner and deploy labels do not change D=9 or make a seam qualify by themselves.
+## What Archfit leaves out
 
-The seam ledger, `coupling_balance`, and `unbalanced_edge` are report measurements. They have no stored-reference gate or metric ratchet. The check applies the `coupling` rule to errors added by the change, independently of these report measurements.
+| In the book | In Archfit | Why |
+| --- | --- | --- |
+| Functional coupling (8): shared business rules | Not measured | No import shows it. |
+| Symmetric coupling (9): a copy | The [`duplication`](configuration.md#duplication) rule finds identical literals, without a balance | A copy has no import to score. |
+| Degrees of strength (connascence) | Not used | Strength comes from the surface only. |
+| Distance 1, 3 to 8, and 10 | Every boundary is 9 | Archfit measures modules, not objects, libraries, or vendors. |
+| Social and runtime distance | Labels and report-only evidence | They do not change D or a result. See [Evidence rules](architecture.md#evidence-rules). |
+| Legacy volatility (1) | Not in the policy | The policy has `low`, `medium`, and `high`. |
+| Inferred volatility: strong use of a volatile module makes a module volatile | Not applied | One new dependency would change the balance of untouched code. |
+| Published-language coupling: copied message records, a shared `.proto`, HTTP or YARP calls | Not in the graph | It leaves no import. |
 
-## Copies and limits
-
-The `duplication` rule checks identical literals added across module boundaries. It is separate from import-edge scoring. See [Built-in rules](configuration.md#built-in-rules) for its limits.
-
-Published-language coupling between services has no type edge and is not measured in any language: message records duplicated in each service, a `.proto` that another project compiles directly, and HTTP or YARP runtime calls. These stay outside the dependency graph.
-
-Every language gets its strength from the declared surface. Runtime async evidence is report-only. It does not change distance or gate results. Unknown facts can lower confidence or leave a dimension partial. See [Evidence rules](architecture.md#evidence-rules).
+Archfit is an independent implementation of the model. A mistake in how it reads the model is Archfit's, not the book's.
