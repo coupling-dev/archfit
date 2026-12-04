@@ -45,30 +45,12 @@ archfit: fail, 1 error
 
 The author can fix the import and run the check again, or ask an owner to change the policy in a reviewed pull request. Before adding a dependency, `archfit can <from> <to>` gives the same answer. `archfit report` checks the current tree, and `archfit replay` applies today's policy to past changes. See [how to read a result](docs/user-guide.md#the-record).
 
-```mermaid
-flowchart LR
-    P["Declare<br/>.archfit.yaml:<br/>modules, surface,<br/>volatility"]
-    C["Check<br/>archfit check<br/>on every change"]
-    F["Fix<br/>next: use the surface"]
-    R["Ask<br/>archfit request"]
-    O["Decide<br/>owner changes the policy<br/>in a reviewed PR"]
-    M(["merge"])
-    D["Detect<br/>archfit report<br/>archfit replay"]
-    P --> C
-    C -->|pass| M
-    C -->|fail| F
-    F --> C
-    C -->|needs an owner| R
-    R --> O
-    O --> P
-    P -.-> D
-    classDef core fill:#ecfdf5,stroke:#059669,color:#064e3b
-    classDef up fill:#fef3c7,stroke:#d97706,color:#451a03
-    classDef stay fill:#f1f5f9,stroke:#64748b,color:#0f172a
-    class P,C core
-    class R,O up
-    class F,M,D stay
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/workflow-dark.svg">
+    <img src="docs/assets/workflow-light.svg" alt="An owner declares the architecture in .archfit.yaml. Archfit checks every change. A passing change merges. A failing change gets a fix and a new check. A change that needs a new rule goes to an owner: the author asks with archfit request, the owner decides in a reviewed policy pull request, and the declared policy changes. The report and replay commands read the same policy to find existing drift." width="900">
+  </picture>
+</p>
 
 The owner's path is a normal workflow, not an escape hatch. In Pumba, a [feature pull request](https://github.com/alexei-led/pumba/pull/414) failed a rule. The author [asked for the dependency](https://github.com/alexei-led/pumba/issues/415). The owner [allowed it in a separate policy pull request](https://github.com/alexei-led/pumba/pull/418). Later changes can use that dependency under the updated policy.
 
