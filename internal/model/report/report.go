@@ -65,9 +65,9 @@ type Scorecard struct {
 }
 
 // Direction records whether a rising metric value is an improvement or a
-// regression. It is a property of the metric's definition, not a user choice
-// (Technical Details, docs/archived/plans/20260702-wave1-gate-integrity.md): the metric
-// that produces a MetricResult stamps its own Direction for report readers.
+// regression. It is a property of the metric's definition, not a user choice:
+// the metric that produces a MetricResult stamps its own Direction for report
+// readers.
 type Direction string
 
 // Direction constants.

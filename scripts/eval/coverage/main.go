@@ -7,8 +7,7 @@
 //
 // Usage:
 //
-//	go run ./scripts/eval/coverage --dir docs/archived/reports/eval/gap-closure > docs/archived/reports/eval/gap-closure/coverage.md
-//	go run ./scripts/eval/coverage --dir ~/Workspace/archfit/docs/archived/reports/eval > docs/archived/reports/eval/gap-closure/coverage.md
+//	go run ./scripts/eval/coverage --dir .archfit-cache/eval/gap-closure > .archfit-cache/eval/gap-closure/coverage.md
 package main
 
 import (
@@ -453,7 +452,7 @@ func run(dir string) error {
 }
 
 func main() {
-	dir := flag.String("dir", "docs/archived/reports/eval/gap-closure", "directory containing full.json files")
+	dir := flag.String("dir", ".archfit-cache/eval/gap-closure", "directory containing full.json files")
 	flag.Parse()
 
 	if err := run(*dir); err != nil {
