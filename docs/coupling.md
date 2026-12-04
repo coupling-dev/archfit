@@ -38,7 +38,7 @@ The book gives each dimension a scale from 1 to 10. Archfit uses the values that
   </picture>
 </p>
 
-### Strength: the declared surface
+### Strength
 
 The book has four levels of strength: contract, model, functional, and intrusive. A copy is symmetric, the strongest degree of functional coupling. Archfit reads strength from one fact: where the used path sits in the surface of the target module, its `public` and `model` globs.
 
@@ -56,7 +56,7 @@ The book has four levels of strength: contract, model, functional, and intrusive
 - The check, `can`, `request`, and the report use this one rule, in every language. One dependency has one strength and one balance.
 - Type facts (Go `go/types`, .NET Roslyn symbols, Python private names) and connascence never set a strength. A C# `internal` member used through `InternalsVisibleTo` in a public file stays `contract`.
 
-### Distance: one rung for every module boundary
+### Distance
 
 The book's distance scale goes from one object (1) to systems of different vendors (10), and the far end depends on your level. Archfit measures modules, so every module boundary is the far end:
 
@@ -68,7 +68,7 @@ The book's distance scale goes from one object (1) to systems of different vendo
 
 Owner and deploy-unit labels name a boundary, but do not change its distance.
 
-### Volatility: declared in the policy
+### Volatility
 
 The book derives volatility from the subdomain: core changes most, supporting and generic change little. Archfit reads it from the policy, never from Git history:
 
