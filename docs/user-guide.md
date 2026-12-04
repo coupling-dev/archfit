@@ -337,7 +337,7 @@ Run `archfit doctor` to see the detected harnesses and why each hook is inactive
 
 Run `archfit check` or `archfit can <from> <to>` after each edit or commit, then retry the request. A request uses only output for the current tree. A GitHub check does not replace the local result. A pass, an `unknown`, or an error that needs a code fix gives nothing an owner may allow.
 
-Without a GitHub remote, the request prints `next: ask an owner` and exits `2`. With a GitHub remote, it sends a comment or issue and prints its URL. If credentials are missing, follow `next: gh auth login`. If the CLI reports `outcome unknown`, the request might already be on GitHub: check the pull request or issue before you send another request.
+If the CLI reports `outcome unknown`, the request can already be on GitHub. Look at the pull request or issue before you send another request. For where a request goes, see [the request command](commands.md#request).
 
 ### Clear cached facts
 

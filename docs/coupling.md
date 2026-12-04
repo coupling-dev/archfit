@@ -75,6 +75,23 @@ A use past the surface of a module with V=10 has S=10, D=9. Its balance is 2, wi
 
 The same use past the surface of a module with V=3 has balance 8, with band `low`.
 
+### The `coupling_balance` measurement
+
+The report metric `coupling_balance` (`bc_score.v7`) is the mean balance of the scored cross-module coupling facts, changed from the scale 1–10 to 0–100. It does not decide a check.
+
+| Value | Band |
+| ---: | --- |
+| 0–20 | `critical` |
+| 21–40 | `poor` |
+| 41–60 | `mixed` |
+| 61–80 | `serviceable` |
+| 81–100 | `strong` |
+
+- Confidence comes from the scored share of module and declared-external facts: 80% or more is high, 50–79% is medium, and less is low. Low confidence limits the band to `mixed`.
+- Less than five scored facts, or less than three connected modules, cannot give high confidence. Zero scored facts give `n/a`.
+- Critical edges limit the value to 60. Distributed-monolith edges limit it to 40 if they are 5% or more of the scored and abstained facts.
+- The JSON fields `raw_value` and `cap_applied` show the value before the limit, and the limit.
+
 ## The `coupling` rule
 
 The built-in `coupling` rule checks new dependencies across module boundaries. Its mode and `min_balance` (default 7) are policy keys: see [Built-in rules](configuration.md#built-in-rules). The balance uses the formula above at D=9. The record names its inputs: the strength, then the target module and its declared volatility, as in `balance: 7/10 (min 7): model, architecture-policy is high`.
