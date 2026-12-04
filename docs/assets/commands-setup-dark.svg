@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 250" width="1000" height="250" role="img" aria-labelledby="t d"><title id="t">The steps of archfit setup</title><desc id="d">Step 1, the CLI: archfit setup writes the policy, the workflow and the hooks. Step 2, you: review the files and name an owner. Step 3, the CLI: archfit setup --publish commits, pushes archfit/setup and opens the pull request. Step 4, you on GitHub: install the App and read archfit/gate. Step 5, you: merge the setup pull request, and advisory checks start. Step 6, optional, an administrator: a ruleset requires archfit/gate, and the checks become required.</desc><style>
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:#e6edf3}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.cmd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:600}
+.h{font-size:14px;font-weight:600}
+.b{font-size:12px;font-weight:600}
+.sub{font-size:12px;fill:#9198a1}
+.cap{font-size:11px;fill:#9198a1}
+.lane{font-size:11px;font-weight:600;fill:#9198a1;letter-spacing:.06em}
+.frame{fill:none;stroke:#30363d;stroke-width:1}
+.box{fill:#161b22;stroke:#30363d;stroke-width:1.5}
+.cli{fill:#121d2f;stroke:#4493f8;stroke-width:1.5}
+.you{fill:#161b22;stroke:#6e7681;stroke-width:1.5;stroke-dasharray:5 4}
+.ok{fill:#12261e;stroke:#3fb950;stroke-width:1.5}
+.warn{fill:#2e2410;stroke:#d29922;stroke-width:1.5}
+.bad{fill:#3c1618;stroke:#f85149;stroke-width:1.5}
+.chg{fill:#2e2410;stroke:#9e6a03;stroke-width:1}
+.edge{stroke:#6e7681;stroke-width:1.75;fill:none}
+.dash{stroke-dasharray:5 4}
+.sep{stroke:#30363d;stroke-width:1}
+.ah{fill:#6e7681}
+.dot{fill:#0d1117;stroke:#6e7681;stroke-width:2}
+.base{fill:#4493f8;stroke:#4493f8;stroke-width:2}
+.tok{fill:#3fb950;font-weight:600}
+.twarn{fill:#d29922;font-weight:600}
+.tbad{fill:#f85149;font-weight:600}
+.tblue{fill:#4493f8;font-weight:600}
+</style><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<text class="sub" x="500" y="26" text-anchor="middle">Run archfit setup again at any step: it reads the state and prints one next: line.</text>
+<rect class="cli" x="10" y="48" width="150" height="112" rx="8"/>
+<text class="lane" x="22" y="68" text-anchor="start">1 · CLI</text>
+<text class="cmd" x="85.0" y="98" text-anchor="middle">archfit setup</text>
+<text class="sub" x="85.0" y="116" text-anchor="middle">writes the policy,</text>
+<text class="sub" x="85.0" y="134" text-anchor="middle">workflow and hooks</text>
+<rect class="you" x="175" y="48" width="150" height="112" rx="8"/>
+<text class="lane" x="187" y="68" text-anchor="start">2 · YOU</text>
+<text class="b" x="250.0" y="98" text-anchor="middle">Review the files</text>
+<text class="sub" x="250.0" y="116" text-anchor="middle">owners, modules,</text>
+<text class="sub" x="250.0" y="134" text-anchor="middle">exceptions, pin</text>
+<path class="edge" d="M160,104 H173" marker-end="url(#ah)"/>
+<rect class="cli" x="340" y="48" width="150" height="112" rx="8"/>
+<text class="lane" x="352" y="68" text-anchor="start">3 · CLI</text>
+<text class="cmd" x="415.0" y="98" text-anchor="middle">setup --publish</text>
+<text class="sub" x="415.0" y="116" text-anchor="middle">commits, pushes</text>
+<text class="sub" x="415.0" y="134" text-anchor="middle">archfit/setup, opens PR</text>
+<path class="edge" d="M325,104 H338" marker-end="url(#ah)"/>
+<rect class="you" x="505" y="48" width="150" height="112" rx="8"/>
+<text class="lane" x="517" y="68" text-anchor="start">4 · YOU, ON GITHUB</text>
+<text class="b" x="580.0" y="98" text-anchor="middle">Install the App</text>
+<text class="sub" x="580.0" y="116" text-anchor="middle">Read archfit/gate</text>
+<text class="sub" x="580.0" y="134" text-anchor="middle">on the setup PR</text>
+<path class="edge" d="M490,104 H503" marker-end="url(#ah)"/>
+<rect class="you" x="670" y="48" width="150" height="112" rx="8"/>
+<text class="lane" x="682" y="68" text-anchor="start">5 · YOU</text>
+<text class="b" x="745.0" y="98" text-anchor="middle">Merge the</text>
+<text class="b" x="745.0" y="116" text-anchor="middle">setup pull request</text>
+<path class="edge" d="M655,104 H668" marker-end="url(#ah)"/>
+<rect class="you" x="835" y="48" width="150" height="112" rx="8"/>
+<text class="lane" x="847" y="68" text-anchor="start">6 · ADMIN, OPTIONAL</text>
+<text class="b" x="910.0" y="98" text-anchor="middle">Add a ruleset</text>
+<text class="sub" x="910.0" y="116" text-anchor="middle">that requires</text>
+<text class="sub mono" x="910.0" y="134" text-anchor="middle">archfit/gate</text>
+<path class="edge" d="M820,104 H833" marker-end="url(#ah)"/>
+<path class="edge" d="M745.0,160 V194" marker-end="url(#ah)"/>
+<rect class="ok" x="678" y="196" width="134" height="30" rx="15"/>
+<text class="b tok" x="745.0" y="216" text-anchor="middle">advisory checks on</text>
+<path class="edge" d="M910.0,160 V194" marker-end="url(#ah)"/>
+<rect class="ok" x="843" y="196" width="134" height="30" rx="15"/>
+<text class="b tok" x="910.0" y="216" text-anchor="middle">required checks on</text>
+</svg>
