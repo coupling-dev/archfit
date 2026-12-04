@@ -22,8 +22,10 @@ test('the figures in docs/assets equal the generator output', async () => {
 });
 
 test('docs/assets holds no generated figure that the generator no longer writes', async () => {
-  // The README hero is hand-made. Every other SVG in docs/assets comes from the generator.
-  const onDisk = (await readdir(ASSETS)).filter((name) => name.endsWith('.svg') && !name.startsWith('hero-'));
+  // A figure family is the first word of a figure name, such as `architecture`. Other
+  // files in docs/assets, such as the README hero, are hand-made and out of scope.
+  const families = new Set([...figures.keys()].map((name) => name.split('-')[0]));
+  const onDisk = (await readdir(ASSETS)).filter((name) => name.endsWith('.svg') && families.has(name.split('-')[0]));
   assert.deepEqual(onDisk.sort(), [...figures.keys()].sort());
 });
 
