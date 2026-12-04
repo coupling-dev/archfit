@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 424" width="1000" height="424" role="img" aria-labelledby="t d">
+<title id="t">The Archfit workflow</title><desc id="d">An owner declares the architecture in .archfit.yaml. Archfit checks every change. A passing change merges. A failing change gets a fix and a new check. A change that needs a new rule goes to an owner: the author asks with archfit request, the owner decides in a reviewed policy pull request, and the declared policy changes. The report and replay commands read the same policy to find existing drift.</desc>
+<style>
+.fig{--stage:#0f141b;--card:#161b22;--well:#1c232c;--ink:#e6edf3;--muted:#9198a1;--faint:#8b949e;--line:#30363d;--strong:#6e7681;--engine-soft:#122033;--engine-line:#20487f;--engine-solid:#1f6feb;--engine-ink:#79c0ff;--app-soft:#1f1d32;--app-line:#513c7c;--app-solid:#8957e5;--app-ink:#d2a8ff;--ok-soft:#13251e;--ok-line:#22582f;--ok-solid:#238636;--ok-ink:#7ee787;--bad-soft:#29191d;--bad-line:#772e2e;--bad-solid:#da3633;--bad-ink:#ff7b72;--warn-soft:#272318;--warn-line:#70551d;--warn-solid:#9e6a03;--warn-ink:#e3b341;--mute-soft:#1c232c;--mute-line:#30363d;--mute-solid:#6e7681;--mute-ink:#9198a1;--y1:#111a26;--y1e:#1a355a;--y2:#132032;--y2e:#1f4171;--y3:#16273f;--y3e:#24508c;--y4:#193151;--y4e:#285ea7;--y5:#1d3c68;--y5e:#2f71cb;--y6:#1f6feb;--y6e:#1f6feb}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+@keyframes workflow-a1{0%{transform:translate(288px,210px);opacity:0}2.85%{transform:translate(288px,210px);opacity:0}3.86%{transform:translate(288px,210px);opacity:1}9%{transform:translate(374px,210px);opacity:1}10.01%{transform:translate(374px,210px);opacity:0}12.14%{transform:translate(626px,210px);opacity:0}13.14%{transform:translate(626px,210px);opacity:1}18.29%{transform:translate(712px,210px);opacity:1}19.29%{transform:translate(712px,210px);opacity:0}31.42%{transform:translate(472px,172px);opacity:0}32.43%{transform:translate(472px,172px);opacity:1}36.14%{transform:translate(472px,112px);opacity:1}37.15%{transform:translate(472px,112px);opacity:0}39.99%{transform:translate(528px,112px);opacity:0}41%{transform:translate(528px,112px);opacity:1}44.71%{transform:translate(528px,172px);opacity:1}45.72%{transform:translate(528px,172px);opacity:0}52.85%{transform:translate(500px,248px);opacity:0}53.86%{transform:translate(500px,248px);opacity:1}57.57%{transform:translate(500px,308px);opacity:1}58.58%{transform:translate(500px,308px);opacity:0}60.71%{transform:translate(374px,346px);opacity:0}61.71%{transform:translate(374px,346px);opacity:1}66.14%{transform:translate(288px,346px);opacity:1}67.15%{transform:translate(288px,346px);opacity:0}69.28%{transform:translate(162px,308px);opacity:0}70.29%{transform:translate(162px,308px);opacity:1}74%{transform:translate(162px,248px);opacity:1}75.01%{transform:translate(162px,248px);opacity:0}77.14%{transform:translate(288px,210px);opacity:0}78.14%{transform:translate(288px,210px);opacity:1}83.29%{transform:translate(374px,210px);opacity:1}84.29%{transform:translate(374px,210px);opacity:0}100%{transform:translate(374px,210px);opacity:0}}
+.fig .workflow-a1{animation:workflow-a1 14s linear infinite}
+@keyframes workflow-a2{0%{opacity:0}6.43%{opacity:0}8.57%{opacity:1}15.71%{opacity:1}17.86%{opacity:0}100%{opacity:0}}
+.fig .workflow-a2{animation:workflow-a2 14s linear infinite}
+@keyframes workflow-a3{0%{opacity:0}15.71%{opacity:0}17.86%{opacity:1}25%{opacity:1}27.14%{opacity:0}100%{opacity:0}}
+.fig .workflow-a3{animation:workflow-a3 14s linear infinite}
+@keyframes workflow-a4{0%{opacity:0}33.57%{opacity:0}35.71%{opacity:1}42.86%{opacity:1}45%{opacity:0}100%{opacity:0}}
+.fig .workflow-a4{animation:workflow-a4 14s linear infinite}
+@keyframes workflow-a5{0%{opacity:0}42.14%{opacity:0}44.29%{opacity:1}51.43%{opacity:1}53.57%{opacity:0}100%{opacity:0}}
+.fig .workflow-a5{animation:workflow-a5 14s linear infinite}
+@keyframes workflow-a6{0%{opacity:0}55%{opacity:0}57.14%{opacity:1}64.29%{opacity:1}66.43%{opacity:0}100%{opacity:0}}
+.fig .workflow-a6{animation:workflow-a6 14s linear infinite}
+@keyframes workflow-a7{0%{opacity:0}63.57%{opacity:0}65.71%{opacity:1}72.86%{opacity:1}75%{opacity:0}100%{opacity:0}}
+.fig .workflow-a7{animation:workflow-a7 14s linear infinite}
+@keyframes workflow-a8{0%{opacity:0}71.43%{opacity:0}73.57%{opacity:1}80.71%{opacity:1}82.86%{opacity:0}100%{opacity:0}}
+.fig .workflow-a8{animation:workflow-a8 14s linear infinite}
+@keyframes workflow-a9{0%{opacity:0}80.71%{opacity:0}82.86%{opacity:1}90%{opacity:1}92.14%{opacity:0}100%{opacity:0}}
+.fig .workflow-a9{animation:workflow-a9 14s linear infinite}
+</style>
+<defs><pattern id="workflow-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="workflow-mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-n" d="M2 1.8L8 5L2 8.2"/></marker><marker id="workflow-mk-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-ok" d="M2 1.8L8 5L2 8.2"/></marker><marker id="workflow-mk-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-bad" d="M2 1.8L8 5L2 8.2"/></marker><marker id="workflow-mk-app" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-app" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="423" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="422" rx="15.5" fill="url(#workflow-dots)"/>
+<path d="M288 210L374 210" class="l-n" marker-end="url(#workflow-mk-n)"/>
+<path d="M626 210L712 210" class="l-ok" marker-end="url(#workflow-mk-ok)"/>
+<path d="M472 172L472 112" class="l-bad" marker-end="url(#workflow-mk-bad)"/>
+<path d="M528 112L528 172" class="l-n" marker-end="url(#workflow-mk-n)"/>
+<path d="M500 248L500 308" class="l-app" marker-end="url(#workflow-mk-app)"/>
+<path d="M374 346L288 346" class="l-app" marker-end="url(#workflow-mk-app)"/>
+<path d="M162 308L162 248" class="l-app" marker-end="url(#workflow-mk-app)"/>
+<path d="M162 172L162 112" class="l-n dash" marker-end="url(#workflow-mk-n)"/>
+<g><rect x="645.5" y="198" width="47" height="24" rx="12" class="s-ok"/><text x="669" y="214.2" class="t3 k-ok" text-anchor="middle">pass</text></g>
+<text x="462" y="156" class="t3 b k-bad" text-anchor="end">fail</text>
+<text x="538" y="156" class="t3 mu">check again</text>
+<text x="514" y="286" class="t3 b k-app">needs an owner</text>
+<text x="176" y="156" class="t3 fa">same policy</text>
+<rect x="36" y="36" width="252" height="76" rx="12" class="card"/><rect x="48" y="56" width="36" height="36" rx="9" class="well"/><g class="ico c-n" transform="translate(56 64) scale(0.83)"><path d="M3.5 5h17L14 12.6V19l-4 2v-8.4L3.5 5z"/></g><text x="94" y="72" class="t2 b">Detect</text><text x="94" y="89" class="t3 mu m">archfit report, replay</text>
+<rect x="374" y="36" width="252" height="76" rx="12" class="card"/><rect x="386" y="56" width="36" height="36" rx="9" class="well"/><g class="ico c-n" transform="translate(394 64) scale(0.83)"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7.5 10h5M10 7.5v5M13.5 15.5h4"/></g><text x="432" y="72" class="t2 b">Fix</text><text x="432" y="89" class="t3 mu">next: use the surface</text>
+<rect x="36" y="172" width="252" height="76" rx="12" class="s-app"/><rect x="48" y="192" width="36" height="36" rx="9" class="card"/><g class="ico c-app" transform="translate(56 200) scale(0.83)"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></g><text x="94" y="208" class="t2 b">Declare the policy</text><text x="94" y="225" class="t3 mu">modules, surface, volatility</text>
+<rect x="374" y="172" width="252" height="76" rx="12" class="s-engine"/><rect x="386" y="192" width="36" height="36" rx="9" class="card"/><g class="ico c-engine" transform="translate(394 200) scale(0.83)"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></g><text x="432" y="208" class="t2 b">Check</text><text x="432" y="225" class="t3 mu">archfit check, every change</text>
+<rect x="712" y="172" width="252" height="76" rx="12" class="s-ok"/><rect x="724" y="192" width="36" height="36" rx="9" class="card"/><g class="ico c-ok" transform="translate(732 200) scale(0.83)"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16 9.6"/></g><text x="770" y="208" class="t2 b">Merge</text><text x="770" y="225" class="t3 mu">the change can land</text>
+<rect x="36" y="308" width="252" height="76" rx="12" class="s-app"/><rect x="48" y="328" width="36" height="36" rx="9" class="card"/><g class="ico c-app" transform="translate(56 336) scale(0.83)"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></g><text x="94" y="344" class="t2 b">Decide</text><text x="94" y="361" class="t3 mu">owner reviews a policy PR</text>
+<rect x="374" y="308" width="252" height="76" rx="12" class="s-app"/><rect x="386" y="328" width="36" height="36" rx="9" class="card"/><g class="ico c-app" transform="translate(394 336) scale(0.83)"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.6a2.7 2.7 0 015.2.9c0 1.9-2.6 2.3-2.6 4M12 17.4v.1"/></g><text x="432" y="344" class="t2 b">Ask</text><text x="432" y="361" class="t3 mu m">archfit request</text>
+<g class="an workflow-a1" opacity="0" style="transform:translate(288px,210px)"><circle r="9.2" class="f-engine" opacity=".2"/><circle r="4.6" class="f-engine"/></g>
+<g class="an workflow-a2" opacity="0"><rect x="370" y="168" width="260" height="84" rx="15" class="ring-engine"/></g>
+<g class="an workflow-a3" opacity="0"><rect x="708" y="168" width="260" height="84" rx="15" class="ring-ok"/></g>
+<g class="an workflow-a4" opacity="0"><rect x="370" y="32" width="260" height="84" rx="15" class="ring-engine"/></g>
+<g class="an workflow-a5" opacity="0"><rect x="370" y="168" width="260" height="84" rx="15" class="ring-engine"/></g>
+<g class="an workflow-a6" opacity="0"><rect x="370" y="304" width="260" height="84" rx="15" class="ring-app"/></g>
+<g class="an workflow-a7" opacity="0"><rect x="32" y="304" width="260" height="84" rx="15" class="ring-app"/></g>
+<g class="an workflow-a8" opacity="0"><rect x="32" y="168" width="260" height="84" rx="15" class="ring-app"/></g>
+<g class="an workflow-a9" opacity="0"><rect x="370" y="168" width="260" height="84" rx="15" class="ring-engine"/></g>
+</svg>

@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "check": "node check.mjs",
+    "figures": "node figures/build.mjs",
     "test": "node --test"
   },
   "devDependencies": {

@@ -1,195 +1,283 @@
 # Architecture
 
-Archfit is a Go command-line tool. Its six layers keep policy, analysis, workflow, and system integrations in separate places.
+This page is for contributors who change the Archfit engine. It shows how the engine turns a change and a policy into a status, and why the engine has this shape. For commands, policy keys, and language setup, read [Commands](commands.md), [Configuration](configuration.md), and [Languages](languages.md).
 
-## Layers and ownership
+## The engine and its neighbors
 
-| Layer | Responsibility | Main packages |
-|---|---|---|
-| `model` | Neutral evidence and report contracts | `internal/model/**`, `internal/evidence`, `internal/report/ports` |
-| `support` | Shared analysis scope | `internal/scope` |
-| `core` | Policy, relationships, assessment, syntax analysis | `internal/policy`, `internal/relationship/**`, `internal/assessment/**`, `internal/syntax` |
-| `application` | Use-case stages and report projection | `internal/application` |
-| `adapter` | Config, acquisition, tools, persistence, output | `internal/config`, `internal/evidence/acquisition`, `internal/extract/**`, `internal/toolrun`, `internal/factcache`, `internal/history`, `internal/ownership`, `internal/output/record`, `internal/output/reporttext`, `internal/output/jsonout`, `internal/reportschema` |
-| `cmd` | CLI composition, development tools, architecture tests | `cmd/**`, `internal/calibrate`, `scripts/eval`, architecture tests |
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-context-dark.svg">
+    <img src="assets/architecture-context-light.svg" alt="A developer or coding agent sends commands to the Archfit engine and gets a record and an exit code. A CI job runs the engine and uploads the result to the Archfit App. The engine reads the Git repository, runs language tools, and keeps facts in a cache. The engine requests changes through GitHub. The App and GitHub exchange checks and policy pull requests. The engine reads git objects and never changes the working tree. It writes a text record, JSON, or SARIF, and exits with 0 for pass, 1 for fail, or 2 for unknown." width="900">
+  </picture>
+</p>
 
-The module map and import limits live in `.archfit.yaml`. See `AGENTS.md` for the generated module table and blocking rules.
+- **Tools.** Extractors start language tools as subprocesses through one runner, `toolrun.Runner`. Some tools run code from the repository. See [trust boundaries](#trust-boundaries).
+- **GitHub.** `request`, `setup`, `status`, and `replay` call GitHub. The [Action](https://github.com/coupling-dev/archfit-action) runs the engine in CI. The [App](https://github.com/coupling-dev/archfit-app/blob/main/docs/architecture.md) receives the result as a claim and keeps the decisions of the owners.
 
-## Run flow
+## What shapes the design
 
-```mermaid
-flowchart LR
-  cli[CLI composition] --> prep[Prepare policy and scope]
-  prep --> acquire[Acquire evidence]
-  acquire --> relate[Classify relationships]
-  relate --> assess[Calculate measurements and advisories]
-  assess --> project[Project report]
-  project --> output[Render output]
-  adapters[Config, tools, stores] --> acquire
-  classDef neutral fill:#f1f5f9,stroke:#64748b,color:#0f172a
-  classDef process fill:#e0f2fe,stroke:#0284c7,color:#082f49
-  classDef healthy fill:#dcfce7,stroke:#16a34a,color:#14532d
-  classDef attention fill:#fef3c7,stroke:#d97706,color:#451a03
-  classDef blocked fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
-  class cli,prep,acquire,relate,assess,project,output process
-  class adapters neutral
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-goals-dark.svg">
+    <img src="assets/architecture-goals-light.svg" alt="Eight goals decide the structure of the engine. Unknown is not pass. Judge the change, not the repository. Owners hold the policy. The same input gives the same result. The working tree stays untouched. Rules do not depend on tools. One judgment serves every entry point. Every error says what to do." width="900">
+  </picture>
+</p>
 
-The application owns the stage order. Acquisition returns observations. Relationship analysis turns graph evidence into a classified relationship set. Assessment calculates report measurements and diagnostic advisories. Repository errors and exceptions come separately from `internal/application/repostate`, using the check rules on the whole tree. Projection maps internal results to the report contract. Renderers consume that contract.
+Eight goals decide the structure. Each section below shows the mechanism behind one or more of them.
 
-## Check flow
+## Terms
 
-`archfit check` with a version 1 policy runs `internal/application/changecheck`. It shares no slow extraction with `report`.
+This page uses one name for each concept.
 
-```mermaid
-flowchart LR
-  target[Target branch and merge base] --> policy[Policy against the target branch]
-  policy --> tree[Policy against the tree]
-  tree --> facts[Head and base facts]
-  facts --> count[Errors counted on base and head]
-  count --> project[Project the result]
-  project --> store[Store the last result]
-  ports[Git, policy files, facts, clock, store] --> target
-  classDef neutral fill:#f1f5f9,stroke:#64748b,color:#0f172a
-  classDef process fill:#e0f2fe,stroke:#0284c7,color:#082f49
-  class target,policy,tree,facts,count,project,store process
-  class ports neutral
-```
+| Term | Meaning |
+| --- | --- |
+| Policy | `.archfit.yaml`: owners, layers, modules, rules, and exceptions. |
+| Module | A named set of path globs. A module has a layer, a volatility, and can have a public surface. |
+| Fact | One observation from a tree: an import, a source file, or a string literal. |
+| Unknown item | A fact that the engine needs and cannot read. It has a cause: `import`, `tool`, or `base`. |
+| Error | One break of a rule. Its key is the rule and the dependency (`rule`, `from`, `to`). An `unowned` error has its file as the key. An error has one or more sites, each a file and a line. |
+| Exception | A dated policy entry. Until its date, it removes the errors of its key. |
+| Status | The answer for a change: `pass`, `fail`, or `unknown`. Only the App sets `waiting`. |
+| Record | The text output of `check` or `can`. Each error has a `why` line and a `next` line. |
+| Evidence | The facts of a report run, with the completeness of each. |
+| Dimension | One of the nine areas that `archfit report` measures, for example `coupling`. |
 
-1. The target branch is `--base`, else `origin/HEAD`. The base is the merge base of HEAD and the target. When HEAD is the tip of the target branch, the base is its first parent. The first commit of a repository has none: its base is git's empty tree, so the change is every file. A clone with no base gives `unknown`: a shallow clone names `git fetch --unshallow`, a full clone names `--base`.
-2. The policy on the target branch is the approved one. A local policy that differs from it gives `unknown`, and no facts are read. The record says to merge the target when the local file is the one at the merge base (the target changed the policy), and to restore the file when the branch changed it. A target with no policy file is not compared: the check judges with the local policy and prints one line on stderr. `--policy FILE` judges with that file, compares nothing, and stores nothing.
-3. `resolved.Policy.CheckTree` checks the policy against every file of the working tree, not only the files the extractors read. A path that matches nothing gives `unknown`.
-4. `checkfacts` reads the facts of the head and the base with the settings of the policy that judges. `count.Assess` counts the errors of each tree, applies the exceptions on the date, and gives the status.
-5. `changecheck/project.go` builds the `internal/model/result` value. The result is stored in `.archfit-cache/last.json` for `archfit request`.
+## How `check` gives a status
 
-The same tree, policy, engine version, and date give the same result. Result identities omit one leading `v` from the build version; `archfit --version` keeps the display version unchanged. When the working tree changes during the run, nothing is stored. `changecheck` states its needs as ports, and `cmd/archfit` wires them.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-check-dark.svg">
+    <img src="assets/architecture-check-light.svg" alt="The policy from the target branch judges two trees: the merge base and the head. The facts of each tree are read and cached by tree id. Every rule gives errors by key on each tree. The count compares the head with the base. No new error gives pass. An added error gives fail. A missing fact for a changed file gives unknown." width="900">
+  </picture>
+</p>
 
-Git object writes use a private directory for the command, with the repository's object database as a read-only alternate. Working-tree ids, their readers, and pre-commit snapshots share that storage until command cleanup. After staging into the private index, Archfit removes `.archfit-cache/` before computing tree ids and diffs. A check does not need write access to `.git`; the pre-commit hook still needs access to create and remove its temporary worktree metadata.
+The check judges two trees with one policy: the merge base and the head. The head is the working tree with all edits, staged or not. It includes untracked files and leaves out ignored files. The figure uses illustrative module names.
 
-| Package | Responsibility |
-|---|---|
-| `internal/application/changecheck` | The check flow, its ports, and the projection into the result |
-| `internal/application/importcheck` | The `can` answers for the imports an edit added, for the post-tool-use hook |
-| `internal/evidence/acquisition/checkfacts` | The facts of a tree, read from git objects and cached by tree id |
-| `internal/assessment/change` | The built-in and custom rules on one tree |
-| `internal/assessment/copies` | The `duplication` rule |
-| `internal/assessment/count` | Errors counted on base and head, exceptions with dates, the status |
-| `internal/policy/resolved` | The schema 1 policy model |
-| `internal/model/result` | The result contract |
-| `internal/output/record` | The text record, JSON, and SARIF of a result |
+### Decision logic
 
-## Dependency rules
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-gates-dark.svg">
+    <img src="assets/architecture-gates-light.svg" alt="The check tests eight gates from top to bottom and stops at the first match. Gates 1 to 4 belong to changecheck, and each gives unknown: no target branch or merge base, a local policy that differs from the target policy, a policy that is missing or not valid, and a policy that does not fit the tree. Gates 5 to 8 belong to count.Assess. Gate 5, a base that cannot be read, gives unknown. Gate 6, an added error or an expired exception, gives fail. Gate 7, an unknown item that counts, gives unknown. Gate 8 gives pass. Every unknown and fail gives a next step." width="900">
+  </picture>
+</p>
 
-- Dependencies point from outer layers to inner layers.
-- Core packages do not import command or adapter implementations.
-- Application code uses ports. It does not import concrete extractors, output adapters, or persistence adapters.
-- Relationship analysis owns classification and coupling semantics. Assessment consumes its public relationship contract.
-- Assessment does not read the raw graph or relationship classifier internals.
-- `output/record` renders the check/can result as text, JSON, or SARIF. `output/reporttext` and `output/jsonout` render the repository report. They consume finished contracts and do not make policy or assessment decisions.
-- CLI packages wire concrete implementations. They do not implement domain rules, metrics, or decisions.
-- Neutral model packages do not import project packages.
+An unknown item counts at gate 7 in three cases:
 
-`archfit check` enforces configured module and layer boundaries. Go architecture tests enforce additional import rules and report-surface stability. After a boundary change, run `go test ./internal/ -run 'TestArchImports|TestAssessmentProductionDoesNotImportRawGraphOrCoupling|TestAssessmentConsumesOnlyThePublicRelationshipContract|TestReportProjectionHasOneOwner'` and `go test ./internal/ -run TestModelSurfaceNoDrift`. Then run `archfit check`. See [development](development.md) for the full local check sequence.
+- A tool is missing.
+- The item is in a file that the change adds lines to.
+- The head has more items of a key than the base.
 
-## Change guide
+A `fail` comes before such an `unknown`, because the author must fix the added error first.
 
-| Change | Owner |
-|---|---|
-| Add policy syntax or boundary semantics | `internal/policy` and config adapters |
-| Add source or tool observations | Evidence contracts, then the relevant acquisition adapter |
-| Change relationship classification or coupling | `internal/relationship` |
-| Change check errors or report measurements | `internal/assessment` |
-| Change command workflow or stage order | `internal/application` |
-| Change public report fields | `internal/model/report` and its schema |
-| Change rendering | `internal/output/**` |
-| Change flags or concrete wiring | `cmd/archfit` |
+### Added or existing
 
-Keep decisions with their domain owner. Add a port when an inner layer needs an outer-layer service. Ask `archfit can <file> <target>` before adding a cross-module dependency.
+The count compares keys. The key of an error is its rule and its dependency.
 
-## Accepted boundaries
+| On the base | On the head | The error is |
+| --- | --- | --- |
+| The key is absent. | The key is present. | Added. |
+| The key has 2 sites. | The key has 3 sites. | Added. |
+| The key has 2 sites. | The key has 2 sites, in moved code or a renamed file. | Existing. |
 
-`internal/extract/dotnet` uses strength constants from `internal/relationship/coupling`. It emits vocabulary only. It does not classify or score relationships. If an extractor needs classification behavior, move the shared value to a neutral model package first.
+`duplication` and `unowned` also need an added line. A valid exception removes the errors of its key from both trees before the count. After its date, the exception is an error of every change while the head still breaks its rule. See [added or existing](configuration.md#added-or-existing) for examples.
 
-The report projection sits in the application layer because it maps domain results to the report contract. It has a restricted import rule so it cannot reach into relationship or evidence internals.
+### Facts of a tree
 
-Configuration authoring uses restricted CLI adapters to translate authoring results.
-The exception register is `cmdDomainAdapterFiles` in `internal/arch_test.go`.
-These adapters can run an authoring pipeline. Command stages still enter through application use cases.
+`internal/evidence/acquisition/checkfacts` reads the facts of a tree. It observes and never judges.
 
-The evidence adapter and persistence adapter modules have a declared module cycle through shared adapter responsibilities. The self-check reports it as an error of the `cycle` rule, which a dated exception in `.archfit.yaml` accepts. Keep core and application dependencies pointed inward.
+- **Tree id.** A git tree id names each tree: the merge base by the tree of its commit, and the head by `git.WorkingTreeID`. The id leaves out `.archfit-cache/`, so the cache never changes its own key.
+- **Snapshot.** On a cache miss, the engine writes the tree from git objects to a temporary directory and reads it there. Thus the head shows the same files as the base and CI.
+- **Extractors.** They run behind `internal/extract/registry`. See [what the check reads](languages.md#what-the-check-reads) for the tools of each language.
+- **No optional analyzer.** The check never runs one, so its facts do not change when an `analyzers` key changes.
+- **Private object directory.** Git object writes go to a private directory, and the object database of the repository is a read-only alternate. A check needs no write access to `.git`. The pre-commit hook still needs access to create and remove the metadata of its temporary worktree.
 
-## Contracts to preserve
+### The result
 
-The Go tests enforce additional contracts that are not visible in the layer table.
-Update the matching tests when a contract changes.
+`internal/application/changecheck` owns the run, and `cmd/archfit` wires its [ports](#ports-and-adapters).
 
-| Contract | Owner and check |
-|---|---|
-| Policy purity | `internal/policy` owns policy contracts. It may use the model kernel and the approved pure matcher. The `policy_owns_domain_contracts` subtest in `TestArchImports` checks its imports. `internal/policy/resolved` holds the schema 1 policy model; `internal/config/policyfile` projects the file into it. It imports no config package; `TestImportsNoConfig` checks this. |
-| Projected configuration | Stages receive their own option contracts. They do not receive `internal/config`. `internal/config` projects options for each consumer. `TestPolicyDoesNotImportConfig` and module rules enforce the boundary. |
-| Relationship and assessment | `internal/relationship` owns classification and coupling. Assessment consumes its public contract. `TestAssessmentConsumesOnlyThePublicRelationshipContract` checks this rule. |
-| Report projection | `internal/application` maps results to report DTOs. The projector does not import relationship or evidence internals. `TestReportProjectionHasOneOwner` checks this rule. |
-| Model surface | `internal/model` is a published contract. `TestModelSurfaceNoDrift` checks `internal/testdata/model_surface.golden`. See [development](development.md) before changing it. |
-| Tool boundaries | Go, Rust, and .NET tools run through adapters and `toolrun.Runner`. Core code does not start subprocesses. `TestArchImports` checks the import boundary. `TestExtractorsRunToolsOnlyThroughToolrun` keeps `internal/extract/dotnet`, `internal/extract/tsimports`, `internal/extract/pyimports`, and `internal/extract/literals` free of `os/exec` and concrete adapters. |
+- On a push with a verdict (`HEAD` is the tip of the target), `repostate` judges the head facts alone. The result then carries the state of the repository.
+- `changecheck/project.go` builds the `internal/model/result` value. The `Store` port keeps it in `.archfit-cache/last.json` for `archfit request`, unless the working tree changes during the run.
+- The same tree, policy, engine version, and date give the same result.
 
-The .NET Roslyn helper is an adapter artifact built from `tools/dotnet/archfit-roslyn`. The Go side starts it through `toolrun.Runner` and reads its JSON. It is not a core dependency. `internal/extract/dotnet` emits strength hints only; `internal/relationship` classifies.
+## One judgment for every entry point
 
-Rust extraction first reports crate-level facts. The optional cargo-modules analyzer adds intra-crate evidence. See [evidence rules](#evidence-rules) for evidence limits. See [languages](languages.md) for analyzer setup.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-judgment-dark.svg">
+    <img src="assets/architecture-judgment-light.svg" alt="Seven entry points reach four use cases. The post-tool-use hook runs importcheck, which calls canquery. archfit can runs canquery. The stop hook, the pre-commit hook, archfit check, and archfit replay run changecheck, which calls count.Assess. archfit report runs repostate, which calls count.Stand. Both count functions call change.Evaluate. canquery and change.Evaluate both end at change.Judge, which judges one dependency." width="900">
+  </picture>
+</p>
+
+`change.Judge` applies the built-in and custom rules to one dependency. `change.Evaluate` judges every import of a tree and finds the cycles that a new import closes. A cycle needs the whole tree, so `can` cannot see it.
+
+### From a failed check to an owner decision
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-owner-dark.svg">
+    <img src="assets/architecture-owner-light.svg" alt="Six steps across four lanes. The engine reports fail and the next step, archfit request. The developer or agent runs archfit request with a reason. The engine comments on the pull request on GitHub. The Archfit App shows the request to the policy owner, who approves, approves until a date, or rejects. The policy pull request merges. The Action runs the check again under the new policy. The engine stops at the request. The App owns the answer and the policy pull request." width="900">
+  </picture>
+</p>
+
+The engine stops at the request. The App owns the request contract, the answer, and the policy pull request. The owner can approve, approve until a date, or reject. Before a pull request exists, `archfit request` opens an issue from the last `can` answer. See the [App architecture](https://github.com/coupling-dev/archfit-app/blob/main/docs/architecture.md#requests-and-answers) for the App side.
+
+## How `report` measures the repository
+
+`archfit report` answers a different question with a separate pipeline.
+
+| | `archfit check` | `archfit report` |
+| --- | --- | --- |
+| Question | Does this change add an error? | What is the state of the whole repository? |
+| Trees | Merge base and head | The working tree |
+| Facts | Parsers and build tools | Also the optional analyzers |
+| Cache key | Git tree id | Digest of the extractor inputs |
+| Result | A status and its exit code | A state and measurements, not a status |
+| Formats | Text, JSON, SARIF | Text, JSON |
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-report-dark.svg">
+    <img src="assets/architecture-report-light.svg" alt="Seven stages run in order: prepare, acquire, classify, assess, score, project, and render. Adapters do prepare, acquire, and render. Core does classify, assess, and score. The application does project and runs the stages in order. A branch reads the same cached head facts as the check, applies the check rules to the head, and cmd adds the repository state before render." width="900">
+  </picture>
+</p>
+
+`application.Service` owns the order. Its `StageExecutor` runs stages 1 to 5: stage 3 is `internal/relationship`, and stages 4 and 5 are `internal/assessment`. `internal/application/report.go` projects the result to the report contract (stage 6). `cmd/archfit` adds the repository state from `repostate`. The renderers read only the finished contract.
+
+## Layers
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-layers-dark.svg">
+    <img src="assets/architecture-layers-light.svg" alt="Six layers from the outside in: cmd, adapter, application, core, support, model. A layer imports only the layers below it. Each row names what the layer owns and what it must never do." width="900">
+  </picture>
+</p>
+
+Dependencies point inward. If an inner layer needs an outer service, add a port. The modules and their allowed dependencies are in `.archfit.yaml`. Run `archfit rules --graph` to see the module graph by layer. Before you add a dependency between modules, run `archfit can <file> <target>`.
+
+## Ports and adapters
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-ports-dark.svg">
+    <img src="assets/architecture-ports-light.svg" alt="The changecheck use case declares six ports: Policies, Repository, Facts, Protection, Store, and Clock. In production, cmd wires a real adapter into each port: policy files from git objects, the git command line, the extractors and the fact cache, a workflow scan, a result file, and the system clock. In a unit test, the test wires an in-memory fake into each port, so the test needs no git and no tools. The use case calls core packages directly, with no port." width="900">
+  </picture>
+</p>
+
+Every use case follows the pattern of the figure. A use case states each need for the outside world as a port. `cmd/archfit` wires an adapter into each port, and a unit test wires a fake into the same port.
+
+`init` and `doctor` have no use case. `cmd/archfit` calls their adapters directly. See [accepted deviations](#accepted-deviations).
 
 ## Evidence rules
 
-Evidence status describes completeness, not whether a value is good. Report measurements and repository rule errors stay separate.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-evidence-dark.svg">
+    <img src="assets/architecture-evidence-light.svg" alt="Each report dimension has required facts. A fact is observed, proved not applicable, or missing. state.Promote gives the status. Measured: every required fact is observed or proved not applicable. Partial: at least one required fact is observed and another is missing. Unmeasured: no required fact is observed. Missing evidence is not zero. A producer reports zero only after a full count. Only a probe proves a fact not applicable. An exception does not prove complete evidence." width="900">
+  </picture>
+</p>
 
-Each report dimension has a fixed set of required facts, in `internal/assessment/state.RequiredFacts`. Configuration can change which producers apply, but it never removes a required fact. `state.Promote` gives each applicable dimension its status:
+Evidence status describes completeness, not quality. Report measurements and the errors of repository rules stay separate.
 
-| Status | Condition |
-| --- | --- |
-| `measured` | The dimension applies, and every required fact is complete or proved not applicable. |
-| `partial` | The dimension applies, at least one required fact is complete, and another is incomplete. |
-| `unmeasured` | The dimension does not apply, or no required fact was observed. |
+Each report dimension has a fixed set of required facts, in `internal/assessment/state.RequiredFacts`. The policy can change which producers apply, but it never removes a required fact. `state.Promote` gives each applicable dimension its status. A dimension that does not apply is `unmeasured`.
 
-- Missing evidence is not zero. A missing row, an unavailable tool, or a failed producer is not zero.
-- A producer reports zero only after it completes the relevant denominator. A completed empty inventory is an observed zero.
-- Only a producer's own applicability probe proves a fact not applicable. A config opt-out does not.
-- An exception does not prove complete evidence.
-- Every `partial` or `unmeasured` dimension names its missing facts. Facts outside the claim do not block promotion.
+- A completed empty inventory is an observed zero.
+- Each `partial` or `unmeasured` dimension names its missing facts.
 
 | Dimension | Required facts | Limits |
 | --- | --- | --- |
-| `intent` | declared intent inventory | Module and layer counts are policy facts, not proof that code follows the rules. |
-| `structure` | primary dependency inventory, internal edge classification | External edge direction and layer are out of claim. |
-| `modularity` | declared module inventory, module boundary attribution, module graph shape | Inferred public surface is out of claim. |
+| `intent` | declared intent inventory | Module and layer counts are policy facts, not proof that code obeys the rules. |
+| `structure` | primary dependency inventory, internal edge classification | External edge direction and layer are outside the claim. |
+| `modularity` | declared module inventory, module boundary attribution, module graph shape | An inferred public surface is outside the claim. |
 | `coupling` | coupling candidate inventory, coupling strength, coupling distance, coupling volatility, extractor resolution within ceiling | Same-module and undeclared-external edges are outside the denominator. Abstentions count in it. A partial TypeScript or Roslyn row blocks the extractor fact. |
 | `change_locality` | eligible commit sample, commit-to-module attribution | Always `unmeasured`: the report collects no co-change history. |
-| `complexity` | declared module graph, dependency chain depth, module fan-in distribution, module fan-out distribution | Function length and cognitive complexity are out of claim. |
-| `testability` | production source inventory, supplied coverage units, coverage path resolution, coverage module attribution, coverage freshness | Needs supplied coverage. Statement and line units are never averaged. Sidecars are unsigned. |
+| `complexity` | declared module graph, dependency chain depth, module fan-in distribution, module fan-out distribution | Function length and cognitive complexity are outside the claim. |
+| `testability` | production source inventory, supplied coverage units, coverage path resolution, coverage module attribution, coverage freshness | Needs supplied coverage. The engine never averages statement and line units. Sidecars are unsigned. |
 | `operations` | declared operational topology, corroborated deploy unit, owner provenance, declared-to-corroborated topology reconciliation | Git author data is not owner provenance. A declared deploy unit does not corroborate itself. |
 | `drift` | admissible persisted reference, complete two-sided seam identity | Always `unmeasured`: the report stores no reference. |
 
-See [`report`](commands.md#report) for what a reader sees, and [languages](languages.md#what-the-check-reads) for how the check treats missing facts.
+See [`report`](commands.md#report) for what a reader sees, and [what the check reads](languages.md#what-the-check-reads) for how the check treats missing facts.
+
+## Trust boundaries
+
+| Boundary | What crosses it | Rule |
+| --- | --- | --- |
+| Branch and target policy | The policy that judges | The policy on the target branch judges. A branch that edits `.archfit.yaml` gets `unknown`. Exclusions and language settings are policy inputs, so a branch cannot use them to hide code. |
+| Repository code and tools | Facts from subprocesses | `cargo-modules`, the typed Go loader, MSBuild, and the Roslyn helper can run code from the repository. Run Archfit on untrusted code only in an isolated environment. See the [analyzer trust boundary](languages.md#analyzer-trust-boundary). |
+| Adapters and core | Neutral facts | Only adapters start processes, through `toolrun.Runner`. Core packages read the evidence contract only. |
+| Supplied coverage | Coverage files | The engine parses coverage and never generates it. A source hash makes stale coverage visible. |
+| Engine and App | The result | The result is a claim of the producer. The App compares the workflow and the policy with the approved ones. It does not prove that the analysis is correct. |
 
 ## Fact cache
 
-The fact cache stores extractor facts under `.archfit-cache/facts/<analyzer>/<key>.json`. It does not store relationship classifications, assessment results, scores, or verdicts. Those are recomputed on each run. A cache entry changes extraction cost, never evidence completeness or provenance.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-cache-dark.svg">
+    <img src="assets/architecture-cache-light.svg" alt="One key function gives the key of an entry: a SHA-256 digest of the schema version, the analyzer, the tool version, the config slice, and the input tree. The check fills the parts with checkfacts, the engine and ast-grep versions, the policy settings and Go build settings, and the git tree id. The report fills them with each analyzer, the version of that tool, the part of the policy that the analyzer reads, and a hash of the file contents. A lookup on a hit returns the facts. On a miss, the engine writes the tree from git objects to a temporary directory, the extractors read it, and the engine saves the entry unless the read had a tool or base item. An analyzer input over 20,000 filesystem entries, 64 directory levels, or 32 MiB gets no key. The cache keeps at most 1 GiB and then evicts to 768 MiB." width="900">
+  </picture>
+</p>
 
-The check keys the facts of a tree by its git tree id, under `.archfit-cache/facts/checkfacts/`. The key also holds the engine version, the `ast-grep` version, the policy settings the facts depend on, and the Go build settings (`GOOS`, `GOARCH`, `GOFLAGS`, `CGO_ENABLED`, the go env file). Facts read with `cargo` or `dotnet` are served only while that tool has the same version. Facts with a `tool` or `base` item are not cached. A build without a version reads without the cache.
+The fact cache keeps extractor facts under `.archfit-cache/facts/<analyzer>/<key>.json`. It does not keep relationship classifications, assessment results, scores, or verdicts: the engine calculates them again on each run. A cache entry changes the cost of extraction, never the completeness or provenance of evidence.
 
-The report keys each extractor by a SHA-256 digest of NUL-separated values:
+In the check:
 
-```text
-schema version, analyzer name, tool version, analyzer config hash, input tree hash
-```
+- The Go build settings in the key are `GOOS`, `GOARCH`, `GOFLAGS`, `CGO_ENABLED`, and the go env file.
+- The engine serves facts read with `cargo` or `dotnet` only while that tool has the same version.
+- A build without a version reads without the cache.
+
+In the report:
 
 - The input tree hash covers sorted relative paths and file content hashes, not modification times. Discovery skips `.git` and `.archfit-cache`.
-- Discovery stops after 20,000 filesystem entries or 64 directory levels, and refuses an input over 32 MiB. The extractor then runs without a cache key. The entry cap prints a warning on stderr.
-- Go keys each workspace member with the toolchain version, the Go environment, build settings, module files, and the member's workspace dependency inputs. A local `replace` bypasses the cache for that member; a local replacement in `go.work` bypasses it for the run.
+- An input over a limit gets no key, and the extractor runs without the cache. Only the entry limit prints a warning on stderr.
+- Go keys each workspace member with the toolchain version, the Go environment, build settings, module files, and the workspace dependency inputs of the member. A local `replace` bypasses the cache for that member. A local replacement in `go.work` bypasses it for the run.
 - TypeScript and Python report extraction does not use the cache.
-- Process errors and timeouts are not cached. Go caches only clean module loads.
+- The cache keeps no process error and no timeout. Go caches only clean module loads.
 
-The cache is best effort. A missing, unreadable, or corrupt entry is a miss, and a failed write does not fail analysis. The cache caps fact data at 1 GiB and evicts the oldest entries until usage is at most 768 MiB. Delete `.archfit-cache` to clear it.
+The cache is best effort. A missing, unreadable, or corrupt entry is a miss, and a failed write does not fail the analysis. To clear the cache, delete `.archfit-cache`.
+
+## How Archfit enforces its own architecture
+
+Archfit applies two kinds of control to its own code:
+
+1. **The policy.** `.archfit.yaml` declares the six layers, the modules, and their allowed dependencies. Each custom rule has a `why` and an `instead`. The `archfit` workflow runs the Action on each pull request and on each push to `main`.
+2. **Go architecture tests.** They hold the rules that a module policy cannot express, for example imports of `os` or `os/exec`.
+
+| Invariant | Policy rule | Go test |
+| --- | --- | --- |
+| Core starts no process and imports no extractor. | `core_no_toolrun`, `assessment_no_toolrun`, `core_no_extract`, `assessment_no_extract` | `TestArchImports`: the core ring imports no `os`, `os/exec`, YAML library, or adapter. |
+| Extractors run tools only through `toolrun.Runner`. | — | `TestExtractorsRunToolsOnlyThroughToolrun` |
+| Relationship analysis owns classification. Assessment reads only its public contract. | `assessment_no_coupling_internals`, `assessment_no_relationship_internals`, `assessment_no_raw_graph` | `TestAssessmentConsumesOnlyThePublicRelationshipContract`, `TestAssessmentProductionDoesNotImportRawGraphOrCoupling` |
+| Acquisition observes and never judges. | `acquisition_no_assessment_judgment`, `evidence_no_policy` | — |
+| A score never decides a status. | `assessment_no_score_decision` | — |
+| The application reaches the outside world through ports. | `application_no_concrete_adapters`, `application_no_evidence_acquisition`, `application_no_factcache`, `application_no_persistence_adapters`, `application_no_ownership`, `application_no_cmd` | — |
+| One projector maps results to the report contract. | `projector_no_domain_internals` | `TestReportProjectionHasOneOwner` |
+| Renderers decide nothing. | `renderer_no_assessment`, `renderer_no_relationship`, `renderer_no_evidence`, `renderer_no_other_format`, `output_no_score` | — |
+| `cmd` wires and decides nothing. | `cli_no_domain_implementation` | `TestCommandStagesDoNotImportDomainInternals` |
+| The policy owns its contracts and reads no configuration. | — | `TestArchImports` (`policy_owns_domain_contracts`), `TestPolicyDoesNotImportConfig`, `TestImportsNoConfig` |
+| The model surface is a published contract. | — | `TestModelSurfaceNoDrift` against `internal/testdata/model_surface.golden` |
+
+The `why` of each rule in `.archfit.yaml` gives the risk that the rule prevents. After a boundary change, run these tests:
+
+```sh
+go test ./internal/ -run 'TestArchImports|TestAssessmentProductionDoesNotImportRawGraphOrCoupling|TestAssessmentConsumesOnlyThePublicRelationshipContract|TestReportProjectionHasOneOwner'
+go test ./internal/ -run TestModelSurfaceNoDrift
+archfit check
+```
+
+See [development](development.md) for the full local sequence and the golden contracts.
+
+## Accepted deviations
+
+The code differs from the layer model in these places. The policy or an architecture test records each deviation.
+
+- **Dated exceptions.** The `exceptions` of `.archfit.yaml` accept some `coupling`, `duplication`, and `cycle` errors that the code already has, until their dates. `archfit report` lists the exceptions close to their date.
+- **Adapter cycle.** The evidence adapter and persistence adapter modules form a module cycle. The extractor acquisition uses the fact cache, and the fact cache wraps the tool runner. Two dated `cycle` exceptions accept it. Keep core and application dependencies pointed inward.
+- **Command exception register.** `cmdDomainAdapterFiles` in `internal/arch_test.go` names the command files that can import domain packages: the two wiring files and `init_v3.go`. `archfit init` writes the policy through `internal/initcfg/policy3` with no application use case.
+- **.NET strength vocabulary.** `internal/extract/dotnet` uses strength constants from `internal/relationship/coupling`. It emits vocabulary only and does not classify. If an extractor needs classification behavior, first move the shared value to a neutral model package.
+- **Projection in the application layer.** The report projection maps domain results to the report contract, so it is in the application layer. The `projector_no_domain_internals` rule keeps it away from relationship and evidence internals.
 
 ## Known limits
 
-- Coverage sidecars are unsigned. Add authenticated producer evidence only when the product needs to prove producer identity or resist coordinated edits of an artifact and its sidecar.
+- Coverage sidecars are unsigned. Add authenticated producer evidence only when the product must prove the identity of a producer, or resist coordinated edits of an artifact and its sidecar.
 - Duplicate coverage aggregates use a lower bound when their unit and total agree. Different units or totals make coverage partial. Add per-unit identities when real multi-profile data needs an exact union.
-- Fact-cache eviction walks the cache tree when it crosses the size cap. Add an index only if profiling shows that this walk affects analysis time.
+- Fact cache eviction walks the cache tree when usage crosses the size cap. Add an index only if profiling shows that this walk changes the analysis time.

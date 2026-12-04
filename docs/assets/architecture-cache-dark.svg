@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 596" width="1000" height="596" role="img" aria-labelledby="t d">
+<title id="t">The fact cache</title><desc id="d">One key function gives the key of an entry: a SHA-256 digest of the schema version, the analyzer, the tool version, the config slice, and the input tree. The check fills the parts with checkfacts, the engine and ast-grep versions, the policy settings and Go build settings, and the git tree id. The report fills them with each analyzer, the version of that tool, the part of the policy that the analyzer reads, and a hash of the file contents. A lookup on a hit returns the facts. On a miss, the engine writes the tree from git objects to a temporary directory, the extractors read it, and the engine saves the entry unless the read had a tool or base item. An analyzer input over 20,000 filesystem entries, 64 directory levels, or 32 MiB gets no key. The cache keeps at most 1 GiB and then evicts to 768 MiB.</desc>
+<style>
+.fig{--stage:#0f141b;--card:#161b22;--well:#1c232c;--ink:#e6edf3;--muted:#9198a1;--faint:#8b949e;--line:#30363d;--strong:#6e7681;--engine-soft:#122033;--engine-line:#20487f;--engine-solid:#1f6feb;--engine-ink:#79c0ff;--app-soft:#1f1d32;--app-line:#513c7c;--app-solid:#8957e5;--app-ink:#d2a8ff;--ok-soft:#13251e;--ok-line:#22582f;--ok-solid:#238636;--ok-ink:#7ee787;--bad-soft:#29191d;--bad-line:#772e2e;--bad-solid:#da3633;--bad-ink:#ff7b72;--warn-soft:#272318;--warn-line:#70551d;--warn-solid:#9e6a03;--warn-ink:#e3b341;--mute-soft:#1c232c;--mute-line:#30363d;--mute-solid:#6e7681;--mute-ink:#9198a1;--y1:#111a26;--y1e:#1a355a;--y2:#132032;--y2e:#1f4171;--y3:#16273f;--y3e:#24508c;--y4:#193151;--y4e:#285ea7;--y5:#1d3c68;--y5e:#2f71cb;--y6:#1f6feb;--y6e:#1f6feb}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+@keyframes architecture-cache-a1{0%{transform:translate(240px,316px);opacity:0}4.99%{transform:translate(240px,316px);opacity:0}6.17%{transform:translate(240px,316px);opacity:1}6.73%{transform:translate(260px,316px);opacity:1}6.83%{transform:translate(263.5px,315.5px);opacity:1}6.92%{transform:translate(266px,314px);opacity:1}7%{transform:translate(267.5px,311.5px);opacity:1}7.1%{transform:translate(268px,308px);opacity:1}8.06%{transform:translate(268px,274px);opacity:1}8.16%{transform:translate(268.5px,270.5px);opacity:1}8.24%{transform:translate(270px,268px);opacity:1}8.33%{transform:translate(272.5px,266.5px);opacity:1}8.43%{transform:translate(276px,266px);opacity:1}23.83%{transform:translate(820px,266px);opacity:1}25%{transform:translate(820px,266px);opacity:0}100%{transform:translate(820px,266px);opacity:0}}
+.fig .architecture-cache-a1{animation:architecture-cache-a1 12s linear infinite}
+@keyframes architecture-cache-a2{0%{transform:translate(240px,316px);opacity:0}38.32%{transform:translate(240px,316px);opacity:0}39.5%{transform:translate(240px,316px);opacity:1}40.3%{transform:translate(260px,316px);opacity:1}40.44%{transform:translate(263.5px,316.5px);opacity:1}40.56%{transform:translate(266px,318px);opacity:1}40.68%{transform:translate(267.5px,320.5px);opacity:1}40.82%{transform:translate(268px,324px);opacity:1}42.18%{transform:translate(268px,358px);opacity:1}42.33%{transform:translate(268.5px,361.5px);opacity:1}42.44%{transform:translate(270px,364px);opacity:1}42.56%{transform:translate(272.5px,365.5px);opacity:1}42.7%{transform:translate(276px,366px);opacity:1}43.34%{transform:translate(292px,366px);opacity:1}43.5%{transform:translate(296px,366px);opacity:1}43.66%{transform:translate(300px,366px);opacity:1}43.83%{transform:translate(304px,366px);opacity:1}43.99%{transform:translate(308px,366px);opacity:1}64.53%{transform:translate(820px,366px);opacity:1}65.7%{transform:translate(820px,366px);opacity:0}100%{transform:translate(820px,366px);opacity:0}}
+.fig .architecture-cache-a2{animation:architecture-cache-a2 12s linear infinite}
+@keyframes architecture-cache-a3{0%{transform:translate(680px,390px);opacity:0}62.49%{transform:translate(680px,390px);opacity:0}63.67%{transform:translate(680px,390px);opacity:1}66.33%{transform:translate(680px,412px);opacity:1}67.51%{transform:translate(680px,412px);opacity:0}100%{transform:translate(680px,412px);opacity:0}}
+.fig .architecture-cache-a3{animation:architecture-cache-a3 12s linear infinite}
+</style>
+<defs><pattern id="architecture-cache-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="architecture-cache-mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-n" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="595" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="594" rx="15.5" fill="url(#architecture-cache-dots)"/>
+<text x="28" y="36" class="cap">ONE KEY FUNCTION, FIVE PARTS</text>
+<text x="186" y="69" class="cap" text-anchor="end">SHA-256 OF</text>
+<g><rect x="222" y="52" width="108" height="24" rx="12" class="s-engine"/><text x="276" y="68.2" class="t3 k-engine" text-anchor="middle">schema version</text></g>
+<text x="352" y="69" class="t2 b fa" text-anchor="middle">+</text>
+<g><rect x="394" y="52" width="68" height="24" rx="12" class="s-engine"/><text x="428" y="68.2" class="t3 k-engine" text-anchor="middle">analyzer</text></g>
+<text x="504" y="69" class="t2 b fa" text-anchor="middle">+</text>
+<g><rect x="537.5" y="52" width="85" height="24" rx="12" class="s-engine"/><text x="580" y="68.2" class="t3 k-engine" text-anchor="middle">tool version</text></g>
+<text x="656" y="69" class="t2 b fa" text-anchor="middle">+</text>
+<g><rect x="690.5" y="52" width="83" height="24" rx="12" class="s-engine"/><text x="732" y="68.2" class="t3 k-engine" text-anchor="middle">config slice</text></g>
+<text x="808" y="69" class="t2 b fa" text-anchor="middle">+</text>
+<g><rect x="848" y="52" width="72" height="24" rx="12" class="s-engine"/><text x="884" y="68.2" class="t3 k-engine" text-anchor="middle">input tree</text></g>
+<rect x="28" y="86" width="944" height="124" rx="12" class="card"/>
+<path d="M200 98V198" class="hair"/>
+<path d="M352 98V198" class="hair"/>
+<path d="M504 98V198" class="hair"/>
+<path d="M656 98V198" class="hair"/>
+<path d="M808 98V198" class="hair"/>
+<path d="M44 148H200 M352 148H956" class="hair"/>
+<text x="276" y="144" class="t3 mu" text-anchor="middle"><tspan x="276" dy="0">one value</tspan><tspan x="276" dy="17">for every key</tspan></text>
+<rect x="44" y="101" width="32" height="32" rx="9" class="well"/>
+<g class="ico c-n" transform="translate(50 107) scale(0.83)"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7.5 10l3 2.4-3 2.4M13 15h4"/></g>
+<text x="88" y="114" class="t2 b m">check</text>
+<text x="88" y="131" class="t3 mu">per tree</text>
+<text x="428" y="121" class="t3" text-anchor="middle"><tspan x="428" dy="0">checkfacts</tspan></text>
+<text x="580" y="112.75" class="t3" text-anchor="middle"><tspan x="580" dy="0">engine and ast-grep</tspan><tspan x="580" dy="16.5">versions</tspan></text>
+<text x="732" y="112.75" class="t3" text-anchor="middle"><tspan x="732" dy="0">policy settings and Go</tspan><tspan x="732" dy="16.5">build settings</tspan></text>
+<text x="884" y="121" class="t3" text-anchor="middle"><tspan x="884" dy="0">git tree id</tspan></text>
+<rect x="44" y="163" width="32" height="32" rx="9" class="well"/>
+<g class="ico c-n" transform="translate(50 169) scale(0.83)"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></g>
+<text x="88" y="176" class="t2 b m">report</text>
+<text x="88" y="193" class="t3 mu">per analyzer</text>
+<text x="428" y="183" class="t3" text-anchor="middle"><tspan x="428" dy="0">each analyzer</tspan></text>
+<text x="580" y="183" class="t3" text-anchor="middle"><tspan x="580" dy="0">the version of that tool</tspan></text>
+<text x="732" y="174.75" class="t3" text-anchor="middle"><tspan x="732" dy="0">the part of the policy it</tspan><tspan x="732" dy="16.5">reads</tspan></text>
+<text x="884" y="174.75" class="t3" text-anchor="middle"><tspan x="884" dy="0">hash of the file</tspan><tspan x="884" dy="16.5">contents</tspan></text>
+<text x="28" y="230" class="cap">ONE LOOKUP IN THE CHECK</text>
+<path d="M240 316L259 316Q268 316 268 307L268 275Q268 266 277 266L820 266" class="l-n" marker-end="url(#architecture-cache-mk-n)"/>
+<path d="M240 316L259 316Q268 316 268 325L268 357Q268 366 277 366L300 366" class="l-n" marker-end="url(#architecture-cache-mk-n)"/>
+<path d="M540 366L580 366" class="l-n" marker-end="url(#architecture-cache-mk-n)"/>
+<path d="M780 366L820 366" class="l-n" marker-end="url(#architecture-cache-mk-n)"/>
+<path d="M680 390L680 412" class="l-n" marker-end="url(#architecture-cache-mk-n)"/>
+<g class="an architecture-cache-a1" opacity="0" style="transform:translate(240px,316px)"><circle r="9.2" class="f-engine" opacity=".2"/><circle r="4.6" class="f-engine"/></g>
+<g class="an architecture-cache-a2" opacity="0" style="transform:translate(240px,316px)"><circle r="9.2" class="f-engine" opacity=".2"/><circle r="4.6" class="f-engine"/></g>
+<g class="an architecture-cache-a3" opacity="0" style="transform:translate(680px,390px)"><circle r="9.2" class="f-engine" opacity=".2"/><circle r="4.6" class="f-engine"/></g>
+<rect x="36" y="292" width="204" height="48" rx="12" class="card"/><rect x="48" y="299" width="34" height="34" rx="9" class="well"/><g class="ico c-n" transform="translate(55 306) scale(0.83)"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.6a2.7 2.7 0 015.2.9c0 1.9-2.6 2.3-2.6 4M12 17.4v.1"/></g><text x="92" y="320.6" class="t2 b">Entry in the cache?</text>
+<g><rect x="251" y="280" width="34" height="24" rx="12" class="s-ok"/><text x="268" y="296.2" class="t3 k-ok" text-anchor="middle">hit</text></g>
+<g><rect x="244.5" y="330" width="47" height="24" rx="12" class="s-warn"/><text x="268" y="346.2" class="t3 k-warn" text-anchor="middle">miss</text></g>
+<rect x="300" y="342" width="240" height="48" rx="12" class="card"/><rect x="312" y="349" width="34" height="34" rx="9" class="well"/><g class="ico c-n" transform="translate(319 356) scale(0.83)"><path d="M3 7.2A2.2 2.2 0 015.2 5H9l2 2.2h7.8A2.2 2.2 0 0121 9.4v8.4a2.2 2.2 0 01-2.2 2.2H5.2A2.2 2.2 0 013 17.8V7.2z"/></g><text x="356" y="364" class="t2 b">Write the tree</text><text x="356" y="381" class="t3 mu">from git objects, to a temp dir</text>
+<rect x="580" y="342" width="200" height="48" rx="12" class="card"/><rect x="592" y="349" width="34" height="34" rx="9" class="well"/><g class="ico c-n" transform="translate(599 356) scale(0.83)"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></g><text x="636" y="364" class="t2 b">Extractors read it</text><text x="636" y="381" class="t3 mu">the temp directory</text>
+<rect x="580" y="412" width="200" height="48" rx="12" class="card"/><rect x="592" y="419" width="34" height="34" rx="9" class="well"/><g class="ico c-n" transform="translate(599 426) scale(0.83)"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></g><text x="636" y="434" class="t2 b">Save the entry</text><text x="636" y="451" class="t3 mu">under facts/</text>
+<text x="800" y="434" class="t3 fa"><tspan x="800" dy="0">Not saved when the read</tspan><tspan x="800" dy="16.5">had a tool or base item.</tspan></text>
+<rect x="820" y="244" width="152" height="140" rx="12" class="s-ok"/>
+<rect x="876" y="260" width="40" height="40" rx="11" class="card"/>
+<g class="ico c-ok" transform="translate(886 270) scale(0.83)"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></g>
+<text x="896" y="332" class="t1" text-anchor="middle">Facts</text>
+<text x="896" y="352" class="t3 mu" text-anchor="middle"><tspan x="896" dy="0">same facts,</tspan><tspan x="896" dy="16">lower cost</tspan></text>
+<text x="28" y="484" class="cap">NO KEY FOR AN ANALYZER INPUT OVER</text>
+<text x="748" y="484" class="cap">THE STORE KEEPS AT MOST</text>
+<rect x="28" y="496" width="224" height="66" rx="12" class="card"/>
+<text x="46" y="531" class="t0 m">20,000</text>
+<text x="46" y="552" class="t3 mu">filesystem entries</text>
+<rect x="268" y="496" width="224" height="66" rx="12" class="card"/>
+<text x="286" y="531" class="t0 m">64</text>
+<text x="286" y="552" class="t3 mu">directory levels</text>
+<rect x="508" y="496" width="224" height="66" rx="12" class="card"/>
+<text x="526" y="531" class="t0 m">32 MiB</text>
+<text x="526" y="552" class="t3 mu">of file content</text>
+<rect x="748" y="496" width="224" height="66" rx="12" class="card"/>
+<text x="766" y="531" class="t0 m">1 GiB</text>
+<text x="766" y="552" class="t3 mu">then evicts to 768 MiB</text>
+</svg>
