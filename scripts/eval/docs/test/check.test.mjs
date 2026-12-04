@@ -30,6 +30,18 @@ test('reports missing relative files and anchors', async () => {
   });
 });
 
+test('reports missing files named in raw HTML pictures', async () => {
+  await withRoot(async (root) => {
+    await mkdir(path.join(root, 'docs'));
+    await writeFile(path.join(root, 'docs', 'there.svg'), '<svg/>');
+    const html = '<p align="center">\n  <picture>\n    <source media="(prefers-color-scheme: dark)" srcset="there.svg">\n    <img src="gone.svg" alt="x">\n  </picture>\n</p>\n\nInline <img src="also-gone.svg" alt="y"> and <img src="https://example.com/a.svg" alt="z">.';
+    const errors = await validateMarkdown(html, 'docs/source.md', root);
+    assert.equal(errors.length, 2);
+    assert.match(errors.join('\n'), /docs\/source\.md:4: link target does not exist: gone\.svg/);
+    assert.match(errors.join('\n'), /also-gone\.svg/);
+  });
+});
+
 test('uses unique GitHub heading slugs, including inline code', async () => {
   await withRoot(async (root) => {
     const errors = await validateMarkdown('# API `<x>`\n\n[valid](#api-x) [second](#api-x-1)\n\n# API `<x>`', 'README.md', root);

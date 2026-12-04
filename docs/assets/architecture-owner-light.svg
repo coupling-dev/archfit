@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 524" width="1000" height="524" role="img" aria-labelledby="t d">
+<title id="t">From a failed check to an owner decision</title><desc id="d">Six steps across four lanes. The engine reports fail and the next step, archfit request. The developer or agent runs archfit request with a reason. The engine comments on the pull request on GitHub. The Archfit App shows the request to the policy owner, who approves, approves until a date, or rejects. The policy pull request merges. The Action runs the check again under the new policy. The engine stops at the request. The App owns the answer and the policy pull request.</desc>
+<style>
+.fig{--stage:#f6f8fa;--card:#ffffff;--well:#eaeef2;--ink:#1f2328;--muted:#59636e;--faint:#66707b;--line:#d1d9e0;--strong:#8c959f;--engine-soft:#ddf4ff;--engine-line:#54aeff;--engine-solid:#0969da;--engine-ink:#0550ae;--app-soft:#fbefff;--app-line:#c297ff;--app-solid:#8250df;--app-ink:#6639ba;--ok-soft:#dafbe1;--ok-line:#4ac26b;--ok-solid:#1a7f37;--ok-ink:#116329;--bad-soft:#ffebe9;--bad-line:#ff8182;--bad-solid:#cf222e;--bad-ink:#a40e26;--warn-soft:#fff8c5;--warn-line:#d4a72c;--warn-solid:#9a6700;--warn-ink:#7d4e00;--mute-soft:#eaeef2;--mute-line:#d1d9e0;--mute-solid:#59636e;--mute-ink:#59636e;--y1:#f8fbfe;--y1e:#c9def7;--y2:#eef4fc;--y2e:#b0cff3;--y3:#e1edfb;--y3e:#93bdef;--y4:#d0e3f8;--y4e:#70a8ea;--y5:#bad5f5;--y5e:#4e93e4;--y6:#0969da;--y6e:#0969da}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+@keyframes architecture-owner-a1{0%{opacity:0}0.63%{opacity:0}2.5%{opacity:1}14.37%{opacity:1}16.25%{opacity:0}100%{opacity:0}}
+.fig .architecture-owner-a1{animation:architecture-owner-a1 16s linear infinite}
+@keyframes architecture-owner-a2{0%{opacity:0}15.63%{opacity:0}17.5%{opacity:1}29.37%{opacity:1}31.25%{opacity:0}100%{opacity:0}}
+.fig .architecture-owner-a2{animation:architecture-owner-a2 16s linear infinite}
+@keyframes architecture-owner-a3{0%{opacity:0}30.63%{opacity:0}32.5%{opacity:1}44.38%{opacity:1}46.25%{opacity:0}100%{opacity:0}}
+.fig .architecture-owner-a3{animation:architecture-owner-a3 16s linear infinite}
+@keyframes architecture-owner-a4{0%{opacity:0}45.63%{opacity:0}47.5%{opacity:1}59.38%{opacity:1}61.25%{opacity:0}100%{opacity:0}}
+.fig .architecture-owner-a4{animation:architecture-owner-a4 16s linear infinite}
+@keyframes architecture-owner-a5{0%{opacity:0}60.62%{opacity:0}62.5%{opacity:1}74.38%{opacity:1}76.25%{opacity:0}100%{opacity:0}}
+.fig .architecture-owner-a5{animation:architecture-owner-a5 16s linear infinite}
+@keyframes architecture-owner-a6{0%{opacity:0}75.63%{opacity:0}77.5%{opacity:1}89.38%{opacity:1}91.25%{opacity:0}100%{opacity:0}}
+.fig .architecture-owner-a6{animation:architecture-owner-a6 16s linear infinite}
+@keyframes architecture-owner-a7{0%{transform:translate(340px,212px);opacity:0}8.74%{transform:translate(340px,212px);opacity:0}9.63%{transform:translate(340px,212px);opacity:1}11.57%{transform:translate(380px,212px);opacity:1}11.79%{transform:translate(384.38px,211.38px);opacity:1}11.96%{transform:translate(387.5px,209.5px);opacity:1}12.14%{transform:translate(389.38px,206.38px);opacity:1}12.36%{transform:translate(390px,202px);opacity:1}15.38%{transform:translate(390px,140px);opacity:1}16.26%{transform:translate(390px,140px);opacity:0}23.74%{transform:translate(464px,108px);opacity:0}24.63%{transform:translate(464px,108px);opacity:1}25.66%{transform:translate(504px,108px);opacity:1}25.77%{transform:translate(508.38px,108.63px);opacity:1}25.87%{transform:translate(511.5px,110.5px);opacity:1}25.96%{transform:translate(513.38px,113.63px);opacity:1}26.08%{transform:translate(514px,118px);opacity:1}30.38%{transform:translate(514px,284px);opacity:1}31.26%{transform:translate(514px,284px);opacity:0}38.74%{transform:translate(588px,316px);opacity:0}39.63%{transform:translate(588px,316px);opacity:1}41.57%{transform:translate(628px,316px);opacity:1}41.79%{transform:translate(632.38px,316.63px);opacity:1}41.96%{transform:translate(635.5px,318.5px);opacity:1}42.14%{transform:translate(637.38px,321.63px);opacity:1}42.36%{transform:translate(638px,326px);opacity:1}45.38%{transform:translate(638px,388px);opacity:1}46.26%{transform:translate(638px,388px);opacity:0}53.74%{transform:translate(712px,420px);opacity:0}54.63%{transform:translate(712px,420px);opacity:1}56.57%{transform:translate(752px,420px);opacity:1}56.79%{transform:translate(756.38px,419.38px);opacity:1}56.96%{transform:translate(759.5px,417.5px);opacity:1}57.14%{transform:translate(761.38px,414.38px);opacity:1}57.36%{transform:translate(762px,410px);opacity:1}60.38%{transform:translate(762px,348px);opacity:1}61.26%{transform:translate(762px,348px);opacity:0}68.74%{transform:translate(836px,316px);opacity:0}69.63%{transform:translate(836px,316px);opacity:1}71.57%{transform:translate(876px,316px);opacity:1}71.79%{transform:translate(880.38px,315.38px);opacity:1}71.96%{transform:translate(883.5px,313.5px);opacity:1}72.14%{transform:translate(885.38px,310.38px);opacity:1}72.36%{transform:translate(886px,306px);opacity:1}75.38%{transform:translate(886px,244px);opacity:1}76.26%{transform:translate(886px,244px);opacity:0}100%{transform:translate(886px,244px);opacity:0}}
+.fig .architecture-owner-a7{animation:architecture-owner-a7 16s linear infinite}
+</style>
+<defs><pattern id="architecture-owner-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="architecture-owner-mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-n" d="M2 1.8L8 5L2 8.2"/></marker><marker id="architecture-owner-mk-app" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-app" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="523" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="522" rx="15.5" fill="url(#architecture-owner-dots)"/>
+<rect x="28" y="60" width="944" height="96" rx="14" class="card"/>
+<path d="M178 72V144" class="hair"/>
+<rect x="44" y="90" width="36" height="36" rx="9" class="well"/>
+<g class="ico c-n" transform="translate(52 98) scale(0.83)"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></g>
+<text x="92" y="106" class="t2 b">Developer</text>
+<text x="92" y="123" class="t3 mu">or agent</text>
+<rect x="28" y="164" width="944" height="96" rx="14" class="card"/>
+<path d="M178 176V248" class="hair"/>
+<rect x="44" y="194" width="36" height="36" rx="9" class="s-engine"/>
+<g class="ico c-engine" transform="translate(52 202) scale(0.83)"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></g>
+<text x="92" y="210" class="t2 b">Engine</text>
+<text x="92" y="227" class="t3 mu">archfit CLI</text>
+<rect x="28" y="268" width="944" height="96" rx="14" class="card"/>
+<path d="M178 280V352" class="hair"/>
+<rect x="44" y="298" width="36" height="36" rx="9" class="well"/>
+<g class="ico c-n" transform="translate(52 306) scale(0.83)"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M6 8.2v7.6M18 15.8V9.5a3 3 0 00-3-3h-3.5M13.8 3.8l-2.6 2.7 2.6 2.7"/></g>
+<text x="92" y="314" class="t2 b">GitHub</text>
+<text x="92" y="331" class="t3 mu">PRs, issues</text>
+<rect x="28" y="372" width="944" height="96" rx="14" class="card"/>
+<path d="M178 384V456" class="hair"/>
+<rect x="44" y="402" width="36" height="36" rx="9" class="s-app"/>
+<g class="ico c-app" transform="translate(52 410) scale(0.83)"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></g>
+<text x="92" y="418" class="t2 b">App</text>
+<text x="92" y="435" class="t3 mu">and owner</text>
+<path d="M340 212L380 212Q390 212 390 202L390 140" class="l-n" marker-end="url(#architecture-owner-mk-n)"/>
+<path d="M464 108L504 108Q514 108 514 118L514 284" class="l-n" marker-end="url(#architecture-owner-mk-n)"/>
+<path d="M588 316L628 316Q638 316 638 326L638 388" class="l-app" marker-end="url(#architecture-owner-mk-app)"/>
+<path d="M712 420L752 420Q762 420 762 410L762 348" class="l-app" marker-end="url(#architecture-owner-mk-app)"/>
+<path d="M836 316L876 316Q886 316 886 306L886 244" class="l-n" marker-end="url(#architecture-owner-mk-n)"/>
+<rect x="192" y="180" width="148" height="64" rx="12" class="s-engine"/>
+<text x="208" y="207" class="t2 b">Check fails</text>
+<text x="208" y="226" class="t3 mu">next: request</text>
+<g><circle cx="194" cy="182" r="11" class="f-engine"/><text x="194" y="186.4" class="t3 b wh" text-anchor="middle">1</text></g>
+<g><rect x="284" y="169" width="52" height="22" rx="11" class="f-bad"/><text x="310" y="184.6" class="t2 b wh" text-anchor="middle">fail</text></g>
+<rect x="316" y="76" width="148" height="64" rx="12" class="card"/>
+<text x="332" y="103" class="t2 b">Developer asks</text>
+<text x="332" y="122" class="t3 mu"><tspan class="m">archfit request</tspan></text>
+<g><circle cx="318" cy="78" r="11" class="f-engine"/><text x="318" y="82.4" class="t3 b wh" text-anchor="middle">2</text></g>
+<rect x="440" y="284" width="148" height="64" rx="12" class="card"/>
+<text x="456" y="311" class="t2 b">PR comment</text>
+<text x="456" y="330" class="t3 mu">with the reason</text>
+<g><circle cx="442" cy="286" r="11" class="f-engine"/><text x="442" y="290.4" class="t3 b wh" text-anchor="middle">3</text></g>
+<rect x="564" y="388" width="148" height="64" rx="12" class="s-app"/>
+<text x="580" y="415" class="t2 b">Owner decides</text>
+<text x="580" y="434" class="t3 mu">approve or reject</text>
+<g><circle cx="566" cy="390" r="11" class="f-app"/><text x="566" y="394.4" class="t3 b wh" text-anchor="middle">4</text></g>
+<rect x="688" y="284" width="148" height="64" rx="12" class="card"/>
+<text x="704" y="311" class="t2 b">Policy PR merges</text>
+<text x="704" y="330" class="t3 mu">the rule changes</text>
+<g><circle cx="690" cy="286" r="11" class="f-engine"/><text x="690" y="290.4" class="t3 b wh" text-anchor="middle">5</text></g>
+<rect x="812" y="180" width="148" height="64" rx="12" class="s-engine"/>
+<text x="828" y="207" class="t2 b">Check runs again</text>
+<text x="828" y="226" class="t3 mu">under the new policy</text>
+<g><circle cx="814" cy="182" r="11" class="f-engine"/><text x="814" y="186.4" class="t3 b wh" text-anchor="middle">6</text></g>
+<g><rect x="904" y="169" width="52" height="22" rx="11" class="f-ok"/><text x="930" y="184.6" class="t2 b wh" text-anchor="middle">pass</text></g>
+<text x="500" y="502" class="t3 fa" text-anchor="middle">The engine stops at the request. The Archfit App keeps the answer and the policy pull request.</text>
+<g class="an architecture-owner-a1" opacity="0"><rect x="188" y="176" width="156" height="72" rx="15" class="ring-engine"/></g>
+<g class="an architecture-owner-a2" opacity="0"><rect x="312" y="72" width="156" height="72" rx="15" class="ring-engine"/></g>
+<g class="an architecture-owner-a3" opacity="0"><rect x="436" y="280" width="156" height="72" rx="15" class="ring-engine"/></g>
+<g class="an architecture-owner-a4" opacity="0"><rect x="560" y="384" width="156" height="72" rx="15" class="ring-app"/></g>
+<g class="an architecture-owner-a5" opacity="0"><rect x="684" y="280" width="156" height="72" rx="15" class="ring-engine"/></g>
+<g class="an architecture-owner-a6" opacity="0"><rect x="808" y="176" width="156" height="72" rx="15" class="ring-engine"/></g>
+<g class="an architecture-owner-a7" opacity="0" style="transform:translate(340px,212px)"><circle r="9.2" class="f-engine" opacity=".2"/><circle r="4.6" class="f-engine"/></g>
+</svg>

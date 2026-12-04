@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 508" width="1000" height="508" role="img" aria-labelledby="t d">
+<title id="t">How archfit check gives a change its status</title><desc id="d">The policy from the target branch judges two trees: the merge base and the head. The facts of each tree are read and cached by tree id. Every rule gives errors by key on each tree. The count compares the head with the base. No new error gives pass. An added error gives fail. A missing fact for a changed file gives unknown.</desc>
+<style>
+.fig{--stage:#f6f8fa;--card:#ffffff;--well:#eaeef2;--ink:#1f2328;--muted:#59636e;--faint:#66707b;--line:#d1d9e0;--strong:#8c959f;--engine-soft:#ddf4ff;--engine-line:#54aeff;--engine-solid:#0969da;--engine-ink:#0550ae;--app-soft:#fbefff;--app-line:#c297ff;--app-solid:#8250df;--app-ink:#6639ba;--ok-soft:#dafbe1;--ok-line:#4ac26b;--ok-solid:#1a7f37;--ok-ink:#116329;--bad-soft:#ffebe9;--bad-line:#ff8182;--bad-solid:#cf222e;--bad-ink:#a40e26;--warn-soft:#fff8c5;--warn-line:#d4a72c;--warn-solid:#9a6700;--warn-ink:#7d4e00;--mute-soft:#eaeef2;--mute-line:#d1d9e0;--mute-solid:#59636e;--mute-ink:#59636e;--y1:#f8fbfe;--y1e:#c9def7;--y2:#eef4fc;--y2e:#b0cff3;--y3:#e1edfb;--y3e:#93bdef;--y4:#d0e3f8;--y4e:#70a8ea;--y5:#bad5f5;--y5e:#4e93e4;--y6:#0969da;--y6e:#0969da}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+@keyframes architecture-check-a1{0%{opacity:0}43.89%{opacity:0}45.56%{opacity:1}66.11%{opacity:1}67.78%{opacity:0}100%{opacity:0}}
+.fig .architecture-check-a1{animation:architecture-check-a1 18s linear infinite}
+@keyframes architecture-check-a2{0%{opacity:0}77.22%{opacity:0}78.89%{opacity:1}99.44%{opacity:1}100%{opacity:1}}
+.fig .architecture-check-a2{animation:architecture-check-a2 18s linear infinite}
+@keyframes architecture-check-a3{0%{opacity:1}33.33%{opacity:1}35%{opacity:0}65%{opacity:0}66.67%{opacity:1}100%{opacity:1}}
+.fig .architecture-check-a3{animation:architecture-check-a3 18s linear infinite}
+@keyframes architecture-check-a4{0%{opacity:0}42.78%{opacity:0}44.44%{opacity:1}66.11%{opacity:1}67.78%{opacity:0}100%{opacity:0}}
+.fig .architecture-check-a4{animation:architecture-check-a4 18s linear infinite}
+@keyframes architecture-check-a5{0%{opacity:1}66.67%{opacity:1}68.33%{opacity:0}100%{opacity:0}}
+.fig .architecture-check-a5{animation:architecture-check-a5 18s linear infinite}
+@keyframes architecture-check-a6{0%{opacity:0}76.11%{opacity:0}77.78%{opacity:1}99.44%{opacity:1}100%{opacity:1}}
+.fig .architecture-check-a6{animation:architecture-check-a6 18s linear infinite}
+@keyframes architecture-check-a7{0%{opacity:0}15%{opacity:0}16.67%{opacity:1}32.78%{opacity:1}34.44%{opacity:0}100%{opacity:0}}
+.fig .architecture-check-a7{animation:architecture-check-a7 18s linear infinite}
+@keyframes architecture-check-a8{0%{opacity:0}48.33%{opacity:0}50%{opacity:1}66.11%{opacity:1}67.78%{opacity:0}100%{opacity:0}}
+.fig .architecture-check-a8{animation:architecture-check-a8 18s linear infinite}
+@keyframes architecture-check-a9{0%{opacity:0}81.67%{opacity:0}83.33%{opacity:1}99.44%{opacity:1}100%{opacity:1}}
+.fig .architecture-check-a9{animation:architecture-check-a9 18s linear infinite}
+@keyframes architecture-check-a10{0%{opacity:0}73.89%{opacity:0}75.56%{opacity:1}99.44%{opacity:1}100%{opacity:1}}
+.fig .architecture-check-a10{animation:architecture-check-a10 18s linear infinite}
+@keyframes architecture-check-a11{0%{opacity:1}0.56%{opacity:1}32.78%{opacity:1}34.44%{opacity:0}100%{opacity:0}}
+.fig .architecture-check-a11{animation:architecture-check-a11 18s linear infinite}
+@keyframes architecture-check-a12{0%{opacity:0}32.22%{opacity:0}33.89%{opacity:1}66.11%{opacity:1}67.78%{opacity:0}100%{opacity:0}}
+.fig .architecture-check-a12{animation:architecture-check-a12 18s linear infinite}
+@keyframes architecture-check-a13{0%{opacity:0}65.56%{opacity:0}67.22%{opacity:1}99.44%{opacity:1}100%{opacity:1}}
+.fig .architecture-check-a13{animation:architecture-check-a13 18s linear infinite}
+@keyframes architecture-check-a14{0%{transform:translate(234px,86px);opacity:0}1.66%{transform:translate(234px,86px);opacity:0}2.44%{transform:translate(234px,86px);opacity:1}8.84%{transform:translate(637px,86px);opacity:1}8.9%{transform:translate(640.5px,86.5px);opacity:1}8.95%{transform:translate(643px,88px);opacity:1}8.99%{transform:translate(644.5px,90.5px);opacity:1}9.05%{transform:translate(645px,94px);opacity:1}9.78%{transform:translate(645px,140px);opacity:1}10.56%{transform:translate(645px,140px);opacity:0}34.99%{transform:translate(234px,86px);opacity:0}35.78%{transform:translate(234px,86px);opacity:1}42.18%{transform:translate(637px,86px);opacity:1}42.23%{transform:translate(640.5px,86.5px);opacity:1}42.28%{transform:translate(643px,88px);opacity:1}42.32%{transform:translate(644.5px,90.5px);opacity:1}42.38%{transform:translate(645px,94px);opacity:1}43.11%{transform:translate(645px,140px);opacity:1}43.89%{transform:translate(645px,140px);opacity:0}68.33%{transform:translate(234px,86px);opacity:0}69.11%{transform:translate(234px,86px);opacity:1}75.51%{transform:translate(637px,86px);opacity:1}75.57%{transform:translate(640.5px,86.5px);opacity:1}75.61%{transform:translate(643px,88px);opacity:1}75.66%{transform:translate(644.5px,90.5px);opacity:1}75.71%{transform:translate(645px,94px);opacity:1}76.44%{transform:translate(645px,140px);opacity:1}77.23%{transform:translate(645px,140px);opacity:0}100%{transform:translate(645px,140px);opacity:0}}
+.fig .architecture-check-a14{animation:architecture-check-a14 18s linear infinite}
+@keyframes architecture-check-a15{0%{transform:translate(234px,190px);opacity:0}1.66%{transform:translate(234px,190px);opacity:0}2.44%{transform:translate(234px,190px);opacity:1}3.67%{transform:translate(284px,190px);opacity:1}4.45%{transform:translate(284px,190px);opacity:0}7.22%{transform:translate(480px,190px);opacity:0}8%{transform:translate(480px,190px);opacity:1}9.22%{transform:translate(530px,190px);opacity:1}10.01%{transform:translate(530px,190px);opacity:0}34.99%{transform:translate(234px,190px);opacity:0}35.78%{transform:translate(234px,190px);opacity:1}37%{transform:translate(284px,190px);opacity:1}37.78%{transform:translate(284px,190px);opacity:0}40.55%{transform:translate(480px,190px);opacity:0}41.33%{transform:translate(480px,190px);opacity:1}42.56%{transform:translate(530px,190px);opacity:1}43.34%{transform:translate(530px,190px);opacity:0}68.33%{transform:translate(234px,190px);opacity:0}69.11%{transform:translate(234px,190px);opacity:1}70.33%{transform:translate(284px,190px);opacity:1}71.12%{transform:translate(284px,190px);opacity:0}73.88%{transform:translate(480px,190px);opacity:0}74.67%{transform:translate(480px,190px);opacity:1}75.89%{transform:translate(530px,190px);opacity:1}76.67%{transform:translate(530px,190px);opacity:0}100%{transform:translate(530px,190px);opacity:0}}
+.fig .architecture-check-a15{animation:architecture-check-a15 18s linear infinite}
+@keyframes architecture-check-a16{0%{transform:translate(234px,318px);opacity:0}2.77%{transform:translate(234px,318px);opacity:0}3.56%{transform:translate(234px,318px);opacity:1}4.78%{transform:translate(284px,318px);opacity:1}5.56%{transform:translate(284px,318px);opacity:0}8.33%{transform:translate(480px,318px);opacity:0}9.11%{transform:translate(480px,318px);opacity:1}10.33%{transform:translate(530px,318px);opacity:1}11.12%{transform:translate(530px,318px);opacity:0}36.11%{transform:translate(234px,318px);opacity:0}36.89%{transform:translate(234px,318px);opacity:1}38.11%{transform:translate(284px,318px);opacity:1}38.89%{transform:translate(284px,318px);opacity:0}41.66%{transform:translate(480px,318px);opacity:0}42.44%{transform:translate(480px,318px);opacity:1}43.67%{transform:translate(530px,318px);opacity:1}44.45%{transform:translate(530px,318px);opacity:0}69.44%{transform:translate(234px,318px);opacity:0}70.22%{transform:translate(234px,318px);opacity:1}71.44%{transform:translate(284px,318px);opacity:1}72.23%{transform:translate(284px,318px);opacity:0}74.99%{transform:translate(480px,318px);opacity:0}75.78%{transform:translate(480px,318px);opacity:1}77%{transform:translate(530px,318px);opacity:1}77.78%{transform:translate(530px,318px);opacity:0}100%{transform:translate(530px,318px);opacity:0}}
+.fig .architecture-check-a16{animation:architecture-check-a16 18s linear infinite}
+@keyframes architecture-check-a17{0%{transform:translate(760px,190px);opacity:0}13.88%{transform:translate(760px,190px);opacity:0}14.67%{transform:translate(760px,190px);opacity:1}15.89%{transform:translate(800px,190px);opacity:1}16.67%{transform:translate(800px,190px);opacity:0}47.22%{transform:translate(760px,190px);opacity:0}48%{transform:translate(760px,190px);opacity:1}49.22%{transform:translate(800px,190px);opacity:1}50.01%{transform:translate(800px,190px);opacity:0}80.55%{transform:translate(760px,190px);opacity:0}81.33%{transform:translate(760px,190px);opacity:1}82.56%{transform:translate(800px,190px);opacity:1}83.34%{transform:translate(800px,190px);opacity:0}100%{transform:translate(800px,190px);opacity:0}}
+.fig .architecture-check-a17{animation:architecture-check-a17 18s linear infinite}
+</style>
+<defs><pattern id="architecture-check-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="architecture-check-mk-app" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-app" d="M2 1.8L8 5L2 8.2"/></marker><marker id="architecture-check-mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-n" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="507" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="506" rx="15.5" fill="url(#architecture-check-dots)"/>
+<text x="28" y="36" class="cap">INPUTS</text>
+<text x="284" y="36" class="cap">FACTS OF EACH TREE</text>
+<text x="530" y="36" class="cap">ERRORS BY KEY</text>
+<text x="800" y="36" class="cap">STATUS OF THE CHANGE</text>
+<path d="M234 86L636 86Q645 86 645 95L645 140" class="l-app" marker-end="url(#architecture-check-mk-app)"/>
+<path d="M234 190L284 190" class="l-n" marker-end="url(#architecture-check-mk-n)"/>
+<path d="M480 190L530 190" class="l-n" marker-end="url(#architecture-check-mk-n)"/>
+<path d="M234 318L284 318" class="l-n" marker-end="url(#architecture-check-mk-n)"/>
+<path d="M480 318L530 318" class="l-n" marker-end="url(#architecture-check-mk-n)"/>
+<path d="M760 190L800 190" class="l-n" marker-end="url(#architecture-check-mk-n)"/>
+<path d="M886 240L886 262" class="l-n" marker-end="url(#architecture-check-mk-n)"/>
+<path d="M382 220V232M382 276V288" class="l-n dash"/>
+<rect x="28" y="56" width="206" height="60" rx="12" class="s-app"/><rect x="40" y="68" width="36" height="36" rx="9" class="card"/><g class="ico c-app" transform="translate(48 76) scale(0.83)"><rect x="5" y="11" width="14" height="10" rx="2.2"/><path d="M8 11V8a4 4 0 018 0v3"/></g><text x="86" y="84" class="t2 b">Policy</text><text x="86" y="101" class="t3 mu">from the target branch</text>
+<rect x="28" y="160" width="206" height="60" rx="12" class="card"/><rect x="40" y="172" width="36" height="36" rx="9" class="well"/><g class="ico c-n" transform="translate(48 180) scale(0.83)"><circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><path d="M6.5 7.5v9M17.5 10.5c0 4.2-5.4 3.2-11 6.2"/></g><text x="86" y="188" class="t2 b">Merge base</text><text x="86" y="205" class="t3 mu">tree from git objects</text>
+<rect x="28" y="288" width="206" height="60" rx="12" class="card"/><rect x="40" y="300" width="36" height="36" rx="9" class="well"/><g class="ico c-n" transform="translate(48 308) scale(0.83)"><circle cx="6" cy="6" r="2.2"/><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M6 8.2v7.6M18 15.8V9.5a3 3 0 00-3-3h-3.5M13.8 3.8l-2.6 2.7 2.6 2.7"/></g><text x="86" y="316" class="t2 b">Head</text><text x="86" y="333" class="t3 mu">the working tree</text>
+<rect x="284" y="160" width="196" height="60" rx="12" class="card"/><rect x="296" y="172" width="36" height="36" rx="9" class="well"/><g class="ico c-n" transform="translate(304 180) scale(0.83)"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></g><text x="342" y="188" class="t2 b">Read facts</text><text x="342" y="205" class="t3 mu">imports, files, literals</text>
+<rect x="284" y="288" width="196" height="60" rx="12" class="card"/><rect x="296" y="300" width="36" height="36" rx="9" class="well"/><g class="ico c-n" transform="translate(304 308) scale(0.83)"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></g><text x="342" y="316" class="t2 b">Read facts</text><text x="342" y="333" class="t3 mu">imports, files, literals</text>
+<rect x="284" y="232" width="196" height="44" rx="10" class="card dash"/>
+<g class="ico c-n" transform="translate(298 244) scale(0.83)"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></g>
+<text x="328" y="259" class="t3 mu">fact cache, by tree id</text>
+<rect x="530" y="140" width="230" height="224" rx="12" class="card"/>
+<text x="546" y="167" class="t1">Judge every rule</text>
+<text x="546" y="185" class="t3 mu">the same policy on both trees</text>
+<text x="546" y="210" class="t3 fa">error key</text>
+<text x="680" y="210" class="t3 fa" text-anchor="middle">base</text>
+<text x="726" y="210" class="t3 fa" text-anchor="middle">head</text>
+<path d="M542 217H748" class="hair"/>
+<g class="an architecture-check-a1" opacity="0"><rect x="538" y="249" width="214" height="25" rx="7" class="s-bad"/></g>
+<g class="an architecture-check-a2" opacity="0"><rect x="538" y="275" width="214" height="25" rx="7" class="s-warn"/></g>
+<text x="546" y="240" class="t3 m">layers a → b</text>
+<text x="680" y="240" class="t3 m" text-anchor="middle">2</text>
+<text x="546" y="266" class="t3 m">graph api → db</text>
+<text x="680" y="266" class="t3 m" text-anchor="middle">0</text>
+<text x="546" y="292" class="t3 m">unknown items</text>
+<text x="680" y="292" class="t3 m" text-anchor="middle">0</text>
+<text x="726" y="240" class="t3 m" text-anchor="middle">2</text>
+<g class="an architecture-check-a3" opacity="1"><text x="726" y="266" class="t3 m" text-anchor="middle">0</text></g>
+<g class="an architecture-check-a4" opacity="0"><text x="726" y="266" class="t3 m b k-bad" text-anchor="middle">1</text></g>
+<g class="an architecture-check-a5" opacity="1"><text x="726" y="292" class="t3 m" text-anchor="middle">0</text></g>
+<g class="an architecture-check-a6" opacity="0"><text x="726" y="292" class="t3 m b k-warn" text-anchor="middle">1</text></g>
+<text x="546" y="326" class="t3 fa"><tspan x="546" dy="0">An exception removes the errors</tspan><tspan x="546" dy="16.5">it covers, before the count.</tspan></text>
+<rect x="800" y="140" width="172" height="100" rx="12" class="card"/>
+<text x="816" y="168" class="t1">Count</text>
+<text x="816" y="188" class="t3 mu"><tspan x="816" dy="0">head against base,</tspan><tspan x="816" dy="16.5">by key. A new key or</tspan><tspan x="816" dy="16.5">more sites is added.</tspan></text>
+<g class="an architecture-check-a7" opacity="1"><g><rect x="800" y="262" width="172" height="40" rx="20" class="f-ok"/><path class="glyph" transform="translate(809 274) scale(1)" d="M4.2 8.6l2.5 2.5 5-5.4"/><text x="831" y="286.6" class="t2 b wh">pass · exit 0</text></g><text x="886" y="326" class="t3 mu" text-anchor="middle"><tspan class="m">archfit: pass</tspan></text></g>
+<g class="an architecture-check-a8" opacity="0"><g><rect x="800" y="262" width="172" height="40" rx="20" class="f-bad"/><path class="glyph" transform="translate(809 274) scale(1)" d="M4.6 4.6l6.8 6.8M11.4 4.6l-6.8 6.8"/><text x="831" y="286.6" class="t2 b wh">fail · exit 1</text></g><text x="886" y="326" class="t3 mu" text-anchor="middle">next: fix the code, or run</text><text x="886" y="343" class="t3 mu" text-anchor="middle"><tspan class="m">archfit request</tspan></text></g>
+<g class="an architecture-check-a9" opacity="0"><g><rect x="800" y="262" width="172" height="40" rx="20" class="f-warn"/><path class="glyph" transform="translate(809 274) scale(1)" d="M6.2 6.3a1.9 1.9 0 013.6.7c0 1.3-1.8 1.6-1.8 2.8M8 12.1v.1"/><text x="831" y="286.6" class="t2 b wh">unknown · exit 2</text></g><text x="886" y="326" class="t3 mu" text-anchor="middle">next: install ast-grep:</text><text x="886" y="343" class="t3 mu" text-anchor="middle"><tspan class="m">&lt;analyzer setup URL&gt;</tspan></text></g>
+<g class="an architecture-check-a10" opacity="0"><g><rect x="298" y="358" width="168" height="26" rx="13" class="f-warn"/><path class="glyph" transform="translate(307 363) scale(1)" d="M6.2 6.3a1.9 1.9 0 013.6.7c0 1.3-1.8 1.6-1.8 2.8M8 12.1v.1"/><text x="329" y="375.6" class="t2 b wh">unknown item: tool</text></g></g>
+<rect x="28" y="404" width="300" height="62" rx="12" class="card"/>
+<g><circle cx="54" cy="435" r="11" class="f-mute"/><text x="54" y="439.4" class="t3 b wh" text-anchor="middle">1</text></g><text x="78" y="432" class="t2 b">No new error</text><text x="78" y="450" class="t3 mu">head keys match the base</text>
+<g class="an architecture-check-a11" opacity="1"><rect x="28" y="404" width="300" height="62" rx="12" class="s-ok"/><g><circle cx="54" cy="435" r="11" class="f-ok"/><text x="54" y="439.4" class="t3 b wh" text-anchor="middle">1</text></g><text x="78" y="432" class="t2 b">No new error</text><text x="78" y="450" class="t3 mu">head keys match the base</text></g>
+<rect x="350" y="404" width="300" height="62" rx="12" class="card"/>
+<g><circle cx="376" cy="435" r="11" class="f-mute"/><text x="376" y="439.4" class="t3 b wh" text-anchor="middle">2</text></g><text x="400" y="432" class="t2 b">The change adds an error</text><text x="400" y="450" class="t3 mu">graph api → db: 0 on base, 1 on head</text>
+<g class="an architecture-check-a12" opacity="0"><rect x="350" y="404" width="300" height="62" rx="12" class="s-bad"/><g><circle cx="376" cy="435" r="11" class="f-bad"/><text x="376" y="439.4" class="t3 b wh" text-anchor="middle">2</text></g><text x="400" y="432" class="t2 b">The change adds an error</text><text x="400" y="450" class="t3 mu">graph api → db: 0 on base, 1 on head</text></g>
+<rect x="672" y="404" width="300" height="62" rx="12" class="card"/>
+<g><circle cx="698" cy="435" r="11" class="f-mute"/><text x="698" y="439.4" class="t3 b wh" text-anchor="middle">3</text></g><text x="722" y="432" class="t2 b">A fact is missing</text><text x="722" y="450" class="t3 mu">no ast-grep for a file the change edits</text>
+<g class="an architecture-check-a13" opacity="0"><rect x="672" y="404" width="300" height="62" rx="12" class="s-warn"/><g><circle cx="698" cy="435" r="11" class="f-warn"/><text x="698" y="439.4" class="t3 b wh" text-anchor="middle">3</text></g><text x="722" y="432" class="t2 b">A fact is missing</text><text x="722" y="450" class="t3 mu">no ast-grep for a file the change edits</text></g>
+<text x="500" y="494" class="t3 fa" text-anchor="middle">Illustration: the module names are examples. Both trees come from git objects, so the working tree does not change.</text>
+<g class="an architecture-check-a14" opacity="0" style="transform:translate(234px,86px)"><circle r="9.2" class="f-app" opacity=".2"/><circle r="4.6" class="f-app"/></g>
+<g class="an architecture-check-a15" opacity="0" style="transform:translate(234px,190px)"><circle r="9.2" class="f-engine" opacity=".2"/><circle r="4.6" class="f-engine"/></g>
+<g class="an architecture-check-a16" opacity="0" style="transform:translate(234px,318px)"><circle r="9.2" class="f-engine" opacity=".2"/><circle r="4.6" class="f-engine"/></g>
+<g class="an architecture-check-a17" opacity="0" style="transform:translate(760px,190px)"><circle r="9.2" class="f-engine" opacity=".2"/><circle r="4.6" class="f-engine"/></g>
+</svg>

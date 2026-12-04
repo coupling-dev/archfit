@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 540" width="1000" height="540" role="img" aria-labelledby="t d">
+<title id="t">The six layers of the engine</title><desc id="d">Six layers from the outside in: cmd, adapter, application, core, support, model. A layer imports only the layers below it. Each row names what the layer owns and what it must never do.</desc>
+<style>
+.fig{--stage:#f6f8fa;--card:#ffffff;--well:#eaeef2;--ink:#1f2328;--muted:#59636e;--faint:#66707b;--line:#d1d9e0;--strong:#8c959f;--engine-soft:#ddf4ff;--engine-line:#54aeff;--engine-solid:#0969da;--engine-ink:#0550ae;--app-soft:#fbefff;--app-line:#c297ff;--app-solid:#8250df;--app-ink:#6639ba;--ok-soft:#dafbe1;--ok-line:#4ac26b;--ok-solid:#1a7f37;--ok-ink:#116329;--bad-soft:#ffebe9;--bad-line:#ff8182;--bad-solid:#cf222e;--bad-ink:#a40e26;--warn-soft:#fff8c5;--warn-line:#d4a72c;--warn-solid:#9a6700;--warn-ink:#7d4e00;--mute-soft:#eaeef2;--mute-line:#d1d9e0;--mute-solid:#59636e;--mute-ink:#59636e;--y1:#f8fbfe;--y1e:#c9def7;--y2:#eef4fc;--y2e:#b0cff3;--y3:#e1edfb;--y3e:#93bdef;--y4:#d0e3f8;--y4e:#70a8ea;--y5:#bad5f5;--y5e:#4e93e4;--y6:#0969da;--y6e:#0969da}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+@keyframes architecture-layers-a1{0%{transform:translate(46px,163px);opacity:0}4.99%{transform:translate(46px,163px);opacity:0}6.17%{transform:translate(46px,163px);opacity:1}23.83%{transform:translate(46px,303px);opacity:1}25.01%{transform:translate(46px,303px);opacity:0}100%{transform:translate(46px,303px);opacity:0}}
+.fig .architecture-layers-a1{animation:architecture-layers-a1 12s linear infinite}
+@keyframes architecture-layers-a2{0%{transform:translate(46px,303px);opacity:0}54.99%{transform:translate(46px,303px);opacity:0}56.17%{transform:translate(46px,303px);opacity:1}67.17%{transform:translate(46px,206px);opacity:1}68.34%{transform:translate(46px,206px);opacity:0}100%{transform:translate(46px,206px);opacity:0}}
+.fig .architecture-layers-a2{animation:architecture-layers-a2 12s linear infinite}
+@keyframes architecture-layers-a3{0%{opacity:0}21.67%{opacity:0}24.17%{opacity:1}46.67%{opacity:1}49.17%{opacity:0}100%{opacity:0}}
+.fig .architecture-layers-a3{animation:architecture-layers-a3 12s linear infinite}
+@keyframes architecture-layers-a4{0%{opacity:0}65%{opacity:0}67.5%{opacity:1}90%{opacity:1}92.5%{opacity:0}100%{opacity:0}}
+.fig .architecture-layers-a4{animation:architecture-layers-a4 12s linear infinite}
+@keyframes architecture-layers-a5{0%{opacity:0}1.67%{opacity:0}4.17%{opacity:1}46.67%{opacity:1}49.17%{opacity:0}100%{opacity:0}}
+.fig .architecture-layers-a5{animation:architecture-layers-a5 12s linear infinite}
+@keyframes architecture-layers-a6{0%{opacity:0}51.67%{opacity:0}54.17%{opacity:1}90%{opacity:1}92.5%{opacity:0}100%{opacity:0}}
+.fig .architecture-layers-a6{animation:architecture-layers-a6 12s linear infinite}
+</style>
+<defs><pattern id="architecture-layers-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="architecture-layers-mk-engine" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-engine" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="539" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="538" rx="15.5" fill="url(#architecture-layers-dots)"/>
+<text x="28" y="42" class="cap">IMPORTS</text>
+<text x="108" y="42" class="cap">LAYER</text>
+<text x="262" y="42" class="cap">OWNS</text>
+<text x="658" y="42" class="cap">NEVER</text>
+<path d="M46 81V453" class="L-engine" marker-end="url(#architecture-layers-mk-engine)"/>
+<rect x="84" y="62" width="880" height="62" rx="12" class="y1"/>
+<circle cx="46" cy="93" r="5.5" class="y1" style="stroke-width:2;stroke:var(--engine-solid)"/>
+<text x="108" y="98" class="t1 ">cmd</text>
+<text x="262" y="97.6" class="t2 ">Flags, and the wiring of adapters into ports</text>
+<g class="ico c-bad" transform="translate(612 84) scale(0.75)"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></g>
+<text x="636" y="97.6" class="t2 ">Implements a rule, a metric, or a decision</text>
+<rect x="84" y="132" width="880" height="62" rx="12" class="y2"/>
+<circle cx="46" cy="163" r="5.5" class="y2" style="stroke-width:2;stroke:var(--engine-solid)"/>
+<text x="108" y="168" class="t1 ">adapter</text>
+<text x="262" y="167.6" class="t2 ">Git, files, tools, the fact cache, renderers</text>
+<g class="ico c-bad" transform="translate(612 154) scale(0.75)"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></g>
+<text x="636" y="167.6" class="t2 ">Decides a rule</text>
+<rect x="84" y="202" width="880" height="62" rx="12" class="y3"/>
+<circle cx="46" cy="233" r="5.5" class="y3" style="stroke-width:2;stroke:var(--engine-solid)"/>
+<text x="108" y="238" class="t1 ">application</text>
+<text x="262" y="237.6" class="t2 ">Use cases, stage order, ports, report projection</text>
+<g class="ico c-bad" transform="translate(612 224) scale(0.75)"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></g>
+<text x="636" y="237.6" class="t2 ">Imports a concrete adapter or cmd</text>
+<rect x="84" y="272" width="880" height="62" rx="12" class="y4"/>
+<circle cx="46" cy="303" r="5.5" class="y4" style="stroke-width:2;stroke:var(--engine-solid)"/>
+<text x="108" y="308" class="t1 ">core</text>
+<text x="262" y="307.6" class="t2 ">Policy meaning, relationships, rules, counts</text>
+<g class="ico c-bad" transform="translate(612 294) scale(0.75)"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></g>
+<text x="636" y="307.6" class="t2 ">Starts a process or imports an adapter</text>
+<rect x="84" y="342" width="880" height="62" rx="12" class="y5"/>
+<circle cx="46" cy="373" r="5.5" class="y5" style="stroke-width:2;stroke:var(--engine-solid)"/>
+<text x="108" y="378" class="t1 ">support</text>
+<text x="262" y="377.6" class="t2 ">The files and modules of one run</text>
+<g class="ico c-bad" transform="translate(612 364) scale(0.75)"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></g>
+<text x="636" y="377.6" class="t2 ">Decides a rule</text>
+<rect x="84" y="412" width="880" height="62" rx="12" class="y6"/>
+<circle cx="46" cy="443" r="5.5" class="f-engine" style="stroke-width:2;stroke:var(--engine-solid)"/>
+<text x="108" y="448" class="t1 wh">model</text>
+<text x="262" y="447.6" class="t2 wh">Shared contracts: facts, graph, result, report</text>
+<g class="ico c-wh" transform="translate(612 434) scale(0.75)"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></g>
+<text x="636" y="447.6" class="t2 wh">Imports a project package</text>
+<g class="ico c-ok" transform="translate(84 505) scale(0.75)"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16 9.6"/></g>
+<text x="108" y="520" class="t2 mu">A layer imports the layers below it.</text>
+<g class="ico c-bad" transform="translate(436 505) scale(0.75)"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></g>
+<text x="460" y="520" class="t2 mu">A layer never imports a layer above it.</text>
+<g class="an architecture-layers-a1" opacity="0" style="transform:translate(46px,163px)"><circle r="10" class="f-ok" opacity=".2"/><circle r="5" class="f-ok"/></g>
+<g class="an architecture-layers-a2" opacity="0" style="transform:translate(46px,303px)"><circle r="10" class="f-bad" opacity=".2"/><circle r="5" class="f-bad"/></g>
+<g class="an architecture-layers-a3" opacity="0"><g><circle cx="46" cy="303" r="12" class="f-ok"/><path class="glyph" transform="translate(38.5 295.5) scale(0.94)" d="M4.2 8.6l2.5 2.5 5-5.4"/></g></g>
+<g class="an architecture-layers-a4" opacity="0"><g><circle cx="46" cy="198" r="12" class="f-bad"/><path class="glyph" transform="translate(38.5 190.5) scale(0.94)" d="M4.6 4.6l6.8 6.8M11.4 4.6l-6.8 6.8"/></g></g>
+<g class="an architecture-layers-a5" opacity="0"><text x="964" y="520" class="t2 b k-ok" text-anchor="end">adapter imports core: allowed</text></g>
+<g class="an architecture-layers-a6" opacity="0"><text x="964" y="520" class="t2 b k-bad" text-anchor="end">core imports adapter: blocked</text></g>
+</svg>

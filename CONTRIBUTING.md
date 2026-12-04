@@ -102,20 +102,13 @@ Keep `docs/README.md` as the only index. Do not add other folder indexes.
 - Keep the README focused on the problem and first useful run.
 - Keep release history in [CHANGELOG.md](CHANGELOG.md).
 
-Use small Mermaid diagrams when they explain a flow or boundary faster than text.
-Use `flowchart LR` for short flows and `flowchart TD` for decisions.
-Use these fill, border, and text colors consistently:
-
-| Meaning | Fill | Border | Text |
-| --- | --- | --- | --- |
-| Neutral or unknown | `#f1f5f9` | `#64748b` | `#0f172a` |
-| Process | `#e0f2fe` | `#0284c7` | `#082f49` |
-| Healthy | `#dcfce7` | `#16a34a` | `#14532d` |
-| Needs attention | `#fef3c7` | `#d97706` | `#451a03` |
-| Blocked | `#fee2e2` | `#dc2626` | `#7f1d1d` |
-
-Name the outcome in the node text so color is not the only signal.
-Render each changed diagram and inspect its layout.
+Draw each diagram as a figure. A figure is a module in `scripts/eval/docs/figures/` that writes a light and a dark SVG to `docs/assets/`.
+After you change a module, run `npm --prefix scripts/eval/docs run figures` and commit the SVG files.
+Show a figure with a `<picture>` element: the dark file in a `<source>`, and the light file in the `<img>`.
+Use the description of the figure as the alt text. A test fails when the two differ.
+Name the outcome in text, so color is not the only signal.
+Keep each label short. The generator fails when a label does not fit its box.
+Open each changed figure in a browser, in both themes, and inspect its layout.
 Check relative links and anchors after moving files.
 Check examples against CLI help, source, tests, and the published schemas.
 
@@ -128,8 +121,9 @@ make docs
 
 `make docs` runs checker tests, Markdown lint, local link and anchor checks, and YAML/JSON example checks.
 It loads each documented policy that starts with `version: 1` with the policy reader, so it also needs Go.
-It also renders the active Mermaid diagrams under `.archfit-cache/docs/`.
-Inspect those diagrams after a layout change. A successful render does not prove that a diagram is clear.
+It fails when a committed figure differs from the generator output.
+It also renders any Mermaid diagram under `.archfit-cache/docs/`.
+A passing check does not prove that a figure or diagram is clear. Inspect each one after a layout change.
 The first tool install downloads Puppeteer's browser. Later checks use the installed browser with its normal sandbox.
 
 The documentation CI workflow runs the same command.
