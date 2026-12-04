@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" width="1000" height="300" role="img" aria-labelledby="t d"><title id="t">When the archfit hooks run in an agent session</title><desc id="d">Four hook events on a timeline. session-start records HEAD as the base and prints the agent lines. post-tool-use runs after each edit: it asks can about each added import, and a no goes back to the agent. stop runs check when the agent stops: a fail stops the agent once. pre-commit runs check on the staged files: a fail stops the commit.</desc><style>
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:#e6edf3}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.cmd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:600}
+.h{font-size:14px;font-weight:600}
+.b{font-size:12px;font-weight:600}
+.sub{font-size:12px;fill:#9198a1}
+.cap{font-size:11px;fill:#9198a1}
+.lane{font-size:11px;font-weight:600;fill:#9198a1;letter-spacing:.06em}
+.frame{fill:none;stroke:#30363d;stroke-width:1}
+.box{fill:#161b22;stroke:#30363d;stroke-width:1.5}
+.cli{fill:#121d2f;stroke:#4493f8;stroke-width:1.5}
+.you{fill:#161b22;stroke:#6e7681;stroke-width:1.5;stroke-dasharray:5 4}
+.ok{fill:#12261e;stroke:#3fb950;stroke-width:1.5}
+.warn{fill:#2e2410;stroke:#d29922;stroke-width:1.5}
+.bad{fill:#3c1618;stroke:#f85149;stroke-width:1.5}
+.chg{fill:#2e2410;stroke:#9e6a03;stroke-width:1}
+.edge{stroke:#6e7681;stroke-width:1.75;fill:none}
+.dash{stroke-dasharray:5 4}
+.sep{stroke:#30363d;stroke-width:1}
+.ah{fill:#6e7681}
+.dot{fill:#0d1117;stroke:#6e7681;stroke-width:2}
+.base{fill:#4493f8;stroke:#4493f8;stroke-width:2}
+.tok{fill:#3fb950;font-weight:600}
+.twarn{fill:#d29922;font-weight:600}
+.tbad{fill:#f85149;font-weight:600}
+.tblue{fill:#4493f8;font-weight:600}
+</style><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+<path class="edge" d="M20,78 H975" marker-end="url(#ah)"/>
+<text class="cap" x="130" y="30" text-anchor="middle">session starts</text>
+<text class="cmd" x="130" y="56" text-anchor="middle">session-start</text>
+<circle class="base" cx="130" cy="78" r="8"/>
+<path class="edge" d="M130,88 V104"/>
+<rect class="box" x="20" y="104" width="220" height="134" rx="8"/>
+<text class="sub" x="130" y="130" text-anchor="middle">Records HEAD as the</text>
+<text class="sub" x="130" y="148" text-anchor="middle">session base.</text>
+<text class="sub" x="130" y="166" text-anchor="middle">Prints the five</text>
+<text class="sub" x="130" y="184" text-anchor="middle">agent lines.</text>
+<line class="sep" x1="34" y1="208" x2="226" y2="208"/>
+<text class="b tok" x="130" y="228" text-anchor="middle">never stops</text>
+<text class="cap" x="375" y="30" text-anchor="middle">after each edit or Bash</text>
+<text class="cmd" x="375" y="56" text-anchor="middle">post-tool-use</text>
+<circle class="base" cx="375" cy="78" r="8"/>
+<path class="edge" d="M375,88 V104"/>
+<rect class="box" x="265" y="104" width="220" height="134" rx="8"/>
+<text class="sub" x="375" y="130" text-anchor="middle">Asks can about each</text>
+<text class="sub" x="375" y="148" text-anchor="middle">import added since</text>
+<text class="sub" x="375" y="166" text-anchor="middle">the base. Each no</text>
+<text class="sub" x="375" y="184" text-anchor="middle">shows once.</text>
+<line class="sep" x1="279" y1="208" x2="471" y2="208"/>
+<text class="b tbad" x="375" y="228" text-anchor="middle">a no: back to the agent</text>
+<text class="cap" x="620" y="30" text-anchor="middle">the agent stops</text>
+<text class="cmd" x="620" y="56" text-anchor="middle">stop</text>
+<circle class="base" cx="620" cy="78" r="8"/>
+<path class="edge" d="M620,88 V104"/>
+<rect class="box" x="510" y="104" width="220" height="134" rx="8"/>
+<text class="sub" x="620" y="130" text-anchor="middle">Runs check.</text>
+<text class="sub" x="620" y="148" text-anchor="middle">The same errors do</text>
+<text class="sub" x="620" y="166" text-anchor="middle">not stop it again.</text>
+<text class="sub" x="620" y="184" text-anchor="middle">unknown: shown only.</text>
+<line class="sep" x1="524" y1="208" x2="716" y2="208"/>
+<text class="b tbad" x="620" y="228" text-anchor="middle">a fail: stops it once</text>
+<text class="cap" x="865" y="30" text-anchor="middle">git commit</text>
+<text class="cmd" x="865" y="56" text-anchor="middle">pre-commit</text>
+<circle class="base" cx="865" cy="78" r="8"/>
+<path class="edge" d="M865,88 V104"/>
+<rect class="box" x="755" y="104" width="220" height="134" rx="8"/>
+<text class="sub" x="865" y="130" text-anchor="middle">Runs check on the</text>
+<text class="sub" x="865" y="148" text-anchor="middle">staged content</text>
+<text class="sub" x="865" y="166" text-anchor="middle">against HEAD.</text>
+<text class="sub" x="865" y="184" text-anchor="middle">unknown: shown only.</text>
+<line class="sep" x1="769" y1="208" x2="961" y2="208"/>
+<text class="b tbad" x="865" y="228" text-anchor="middle">a fail: stops the commit</text>
+<text class="sub" x="500" y="274" text-anchor="middle">The hooks read changes with git, so an edit made in a shell counts. To install or repair them: archfit doctor --fix.</text>
+</svg>

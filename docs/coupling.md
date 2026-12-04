@@ -152,8 +152,25 @@ A use past the surface is never approved as it is. The request asks one question
 
 `archfit report` scores every dependency of the tree, not only new ones. Its measurements never gate a change and keep no stored reference.
 
-- `coupling_balance` is the mean balance between modules, from 0 to 100. `unbalanced_edge` counts uses past the surface into `high` modules. See [`report`](commands.md#report).
+- `unbalanced_edge` counts uses past the surface into `high` modules. See [`report`](commands.md#report).
 - A seam is an ordered module pair. It counts as a distributed monolith when one of its imports goes past the surface into a module with declared `high` volatility. Undeclared or `medium` volatility never counts. A test or composition-root source does not excuse it, and owner or deploy labels alone do not make it count.
+
+### The `coupling_balance` measurement
+
+The report metric `coupling_balance` (`bc_score.v7`) is the mean balance of the scored cross-module coupling facts, changed from the scale 1–10 to 0–100. It does not decide a check.
+
+| Value | Band |
+| ---: | --- |
+| 0–20 | `critical` |
+| 21–40 | `poor` |
+| 41–60 | `mixed` |
+| 61–80 | `serviceable` |
+| 81–100 | `strong` |
+
+- Confidence comes from the scored share of module and declared-external facts: 80% or more is high, 50–79% is medium, and less is low. Low confidence limits the band to `mixed`.
+- Less than five scored facts, or less than three connected modules, cannot give high confidence. Zero scored facts give `n/a`.
+- Critical edges limit the value to 60. Distributed-monolith edges limit it to 40 if they are 5% or more of the scored and abstained facts.
+- The JSON fields `raw_value` and `cap_applied` show the value before the limit, and the limit.
 
 ## What Archfit leaves out
 
