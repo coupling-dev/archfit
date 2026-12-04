@@ -22,7 +22,7 @@ func TestDocumentedPoliciesResolve(t *testing.T) {
 	}
 	found := 0
 	for _, page := range pages {
-		data, err := os.ReadFile(page)
+		data, err := os.ReadFile(page) // #nosec G304 -- page comes from the fixed docsGlob of this repository
 		if err != nil {
 			t.Fatal(err)
 		}
