@@ -4,6 +4,12 @@ History before 0.9.0 is in [docs/archived/CHANGELOG-v0-v5.md](https://github.com
 
 ## Unreleased
 
+### Changed
+
+- The documentation has nine pages. The new user guide replaces the getting started, first pull request, CI, coding agent, and troubleshooting pages. Results, rules, metrics, and evidence moved into the commands, configuration, languages, and architecture pages.
+- The `--help` footer links to the user guide. The `--help` of v0.10.4 and earlier links to removed pages: use the [documentation index](docs/README.md) instead.
+- Example policies are in `docs/examples.md`, and the `examples/` directory is removed. `make docs` loads every documented policy that starts with `version: 1` with the policy reader.
+
 ## v0.10.4
 
 ### Summary

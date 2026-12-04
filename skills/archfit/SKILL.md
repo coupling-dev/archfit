@@ -12,13 +12,13 @@ metadata:
 
 # Archfit
 
-Choose the route by the requested outcome. A repository with a policy can still need GitHub setup. If the user only wants to try Archfit, start locally. For installation and tool requirements, see [Start here](https://github.com/coupling-dev/archfit/blob/main/docs/getting-started.md).
+Choose the route by the requested outcome. A repository with a policy can still need GitHub setup. If the user only wants to try Archfit, start locally. For installation and tool requirements, see [the user guide](https://github.com/coupling-dev/archfit/blob/main/docs/user-guide.md#install-the-cli).
 
 ## Onboard a repository
 
 1. Check `archfit --version`, the Git branch and origin, `.archfit.yaml`, existing workflows, and pending edits. If a tool is missing, report the installation step. Do not install tools, plugins, or hooks without authorization.
 2. **Local checks:** If the user authorizes local preparation and there is no policy, run `archfit init --no-hooks`. Show the owner the generated policy, especially owners, module boundaries, dependencies, and dated exceptions. Leave an incompatible policy intact and report the error. Run `archfit check` and report its verdict. Do not create a workflow or push for this route.
-3. **GitHub pull request checks:** Follow [the first pull request guide](https://github.com/coupling-dev/archfit/blob/main/docs/try-it-on-your-pull-request.md). No separate `init` is required. Check `archfit setup --help` for `--publish`. Keep `--no-hooks` on each run unless the user authorizes repository hooks.
+3. **GitHub pull request checks:** Follow [the first pull request guide](https://github.com/coupling-dev/archfit/blob/main/docs/user-guide.md#check-pull-requests-on-github). No separate `init` is required. Check `archfit setup --help` for `--publish`. Keep `--no-hooks` on each run unless the user authorizes repository hooks.
    - **With `--publish`:** Run bare `archfit setup` to prepare local files. Show the setup paths and review them with the user. Name the repository, branch, and intended pull request. Run `archfit setup --publish` only after the user authorizes the commit, push, and pull request. Run bare setup again after manual steps to read progress. If `next:` asks for an owner, ask the user for the GitHub login to put in `owners` in `.archfit.yaml`; do not choose one. Report the lines after `next:` that name unread files and their fix.
    - **Without `--publish` (v0.10.0):** Bare setup can commit and push an existing policy or draft. Get the same authorization before any run that can publish, or use a CLI with `--publish`.
 4. Read `stage:` (or `state:` in v0.10.0) and `next:` after each run. A zero setup exit code can mean that a person must act. If installation, admission, rerun, or merge is pending, report the actor, exact URL, and resume command. Do not change GitHub permissions, install the App, merge, or enable required checks on the user's behalf without authorization. Passkey confirmation stays with the human owner.
@@ -33,6 +33,6 @@ On GitHub, read the App's `archfit/gate` check for the **current pull request co
 
 Do not edit the policy to make a code change pass. Do not copy code to bypass a rule. If the user requests a policy review, show the proposed change to the owner. Policy approval is separate from code review.
 
-The Claude Code marketplace plugin installs hooks only. It does not install the CLI or this skill. See the [agent guide](https://github.com/coupling-dev/archfit/blob/main/docs/agents.md) for optional hook installation. Do not combine the plugin with the equivalent repository Claude hooks.
+The Claude Code marketplace plugin installs hooks only. It does not install the CLI or this skill. See the [agent guide](https://github.com/coupling-dev/archfit/blob/main/docs/user-guide.md#hooks) for optional hook installation. Do not combine the plugin with the equivalent repository Claude hooks.
 
 Done when the relevant checks pass on what you changed, or you name each check that did not run and why. Without write access, report proposed changes instead of applying them.

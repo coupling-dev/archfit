@@ -6,7 +6,7 @@ Tests can pass when a change adds a forbidden dependency or a cycle.
 Archfit checks your change against the repository policy in `.archfit.yaml`.
 It shows the affected code, the rule, and what to do next.
 
-**[Run a local check](docs/getting-started.md)** · [Try a GitHub pull request](docs/try-it-on-your-pull-request.md) · [All documentation](docs/README.md)
+**[Run a local check](docs/user-guide.md)** · [Try a GitHub pull request](docs/user-guide.md#check-pull-requests-on-github) · [All documentation](docs/README.md)
 
 ## From a planned import to the next step
 
@@ -27,7 +27,7 @@ archfit: fail, 2 errors
 ```
 
 A local check needs no GitHub workflow or App. The same CLI works for developers and coding agents.
-See [how to read a result](docs/results.md#the-record) for the rule, reason, and next step in a full record.
+See [how to read a result](docs/user-guide.md#the-record) for the rule, reason, and next step in a full record.
 
 ## Fix the code or ask the owner
 
