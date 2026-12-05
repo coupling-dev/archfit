@@ -334,3 +334,34 @@ func TestReplayErrors(t *testing.T) {
 		}
 	})
 }
+
+const lateModule = "  pkg_late:\n    paths: [pkg/late/**]\n    volatility: low\n"
+
+// TestReplayJudgesChangesBeforeAModuleExisted: the policy of the working tree
+// names pkg/late/**, which only the newest change has files for. The older
+// changes are judged by their content, not unknown.
+func TestReplayJudgesChangesBeforeAModuleExisted(t *testing.T) {
+	dir := replayRepo(t)
+	commitChange(t, dir, "add late", map[string]string{
+		defaultConfigPath:  strings.Replace(fixturePolicy, "rules:\n", lateModule+"rules:\n", 1),
+		"pkg/late/late.go": "package late\n\n// Do runs.\nfunc Do() {}\n",
+	})
+	gitRun(t, dir, "update-ref", "refs/remotes/origin/main", "main")
+	got := runCLI(t, fixtureDate, cmdReplay, "--last", "4", "-C", dir)
+	want := "replay: 4 merged pull requests read: 3 passed, 1 would have needed an owner, 0 to look at first\n"
+	if got.code != 0 || !strings.HasPrefix(got.stdout, want) {
+		t.Errorf("exit %d, stdout:\n%s\nwant it to start with %q\nstderr: %s", got.code, got.stdout, want, got.stderr)
+	}
+}
+
+// TestReplayStillStopsOnAnOverlap: only a glob with no file is relaxed.
+func TestReplayStillStopsOnAnOverlap(t *testing.T) {
+	dir := replayRepo(t)
+	overlap := strings.Replace(fixturePolicy, "paths: [pkg/util/**]", "paths: [pkg/util/**, pkg/tc/**]", 1)
+	commitChange(t, dir, "overlap", map[string]string{defaultConfigPath: overlap})
+	gitRun(t, dir, "update-ref", "refs/remotes/origin/main", "main")
+	got := runCLI(t, fixtureDate, cmdReplay, "--last", "2", "-C", dir)
+	if want := "to look at first, for example:\n"; !strings.Contains(got.stdout, want) || !strings.Contains(got.stdout, "own the same files") {
+		t.Errorf("stdout:\n%s\nwant a look-first change with the overlap", got.stdout)
+	}
+}
