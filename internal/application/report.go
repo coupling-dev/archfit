@@ -24,8 +24,7 @@ func projectReport(r result.Result, sc score.Scorecard) report.Document {
 		ToolCoverage: projectCoverage(r.ToolCoverage), CoverageGaps: projectCoverageGaps(r.CoverageGaps), OwnerSource: r.OwnerSource,
 		PrimaryExtractorTools: r.PrimaryExtractorTools, ConfigWarnings: r.ConfigWarnings,
 		ClassifiedEdges: projectClassifiedEdges(r.ClassifiedEdges), DistanceContext: projectDistanceContext(r.DistanceContext),
-		DistanceConfigCandidates: projectDistanceConfigCandidates(r.DistanceConfigCandidates),
-		LocalCoupling:            projectLocalCoupling(r.LocalCoupling), Summary: report.Summary(r.Summary),
+		LocalCoupling: projectLocalCoupling(r.LocalCoupling), Summary: report.Summary(r.Summary),
 	}
 	doc.Score = projectScorecard(sc)
 	doc.State = projectArchitectureState(r, doc)
@@ -284,18 +283,6 @@ func projectDistanceContext(in *evidence.DistanceContext) *report.DistanceContex
 		return nil
 	}
 	return &report.DistanceContext{OwnerModel: in.OwnerModel, DistanceBasis: in.DistanceBasis, DeployUnitDetectedModules: in.DeployUnitDetectedModules, RuntimeAsyncRelations: in.RuntimeAsyncRelations, RuntimeAsyncKinds: in.RuntimeAsyncKinds, Interpretation: in.Interpretation, RuntimeInterpretation: in.RuntimeInterpretation}
-}
-
-func projectDistanceConfigCandidates(in []evidence.DistanceConfigCandidate) []report.DistanceConfigCandidate {
-	out := make([]report.DistanceConfigCandidate, len(in))
-	for i, v := range in {
-		sites := make([]report.DistanceConfigEvidenceSite, len(v.EvidenceSites))
-		for j, s := range v.EvidenceSites {
-			sites[j] = report.DistanceConfigEvidenceSite{File: s.File, Line: s.Line, Kind: s.Kind, Language: s.Language, Target: s.Target}
-		}
-		out[i] = report.DistanceConfigCandidate{SourceBlock: v.SourceBlock, Module: v.Module, Target: v.Target, IntegrationKind: v.IntegrationKind, Count: v.Count, EvidenceSites: sites, SuggestedReviewAction: v.SuggestedReviewAction}
-	}
-	return out
 }
 
 func projectLocalCoupling(in []evidence.LocalCouplingModule) []report.LocalCouplingModule {

@@ -26,7 +26,6 @@ func attachRelationshipEvidence(diag *result.Result, in relationship.AnalysisEvi
 	diag.RuntimeAsync = in.RuntimeModules
 	diag.RuntimeAsyncEdges = in.RuntimeEdges
 	diag.DynamicConnascenceSignals = in.DynamicConnascenceSignals
-	diag.DistanceConfigCandidates = in.DistanceConfigCandidates
 	diag.LocalCoupling = in.LocalCoupling
 	if in.Connascence != nil {
 		diag.Connascence = in.Connascence

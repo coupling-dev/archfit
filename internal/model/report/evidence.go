@@ -182,28 +182,6 @@ type CoverageGap struct {
 	Gate            string   `json:"gate"`
 }
 
-// DistanceConfigCandidate is a report-only hint that static external, runtime,
-// or dynamic evidence may justify reviewing distance config.
-type DistanceConfigCandidate struct {
-	SourceBlock           string                       `json:"source_block"`
-	Module                string                       `json:"module"`
-	Target                string                       `json:"target"`
-	IntegrationKind       string                       `json:"integration_kind"`
-	Count                 int                          `json:"count"`
-	EvidenceSites         []DistanceConfigEvidenceSite `json:"evidence_sites,omitempty"`
-	SuggestedReviewAction string                       `json:"suggested_review_action"`
-}
-
-// DistanceConfigEvidenceSite is a capped source location behind a
-// DistanceConfigCandidate.
-type DistanceConfigEvidenceSite struct {
-	File     string `json:"file"`
-	Line     int    `json:"line"`
-	Kind     string `json:"kind"`
-	Language string `json:"language"`
-	Target   string `json:"target,omitempty"`
-}
-
 // ConnascenceRoadmapItem explains one Ch6 connascence category's measurement
 // posture. Report-only documentation.
 type ConnascenceRoadmapItem struct {

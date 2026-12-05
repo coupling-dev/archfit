@@ -120,7 +120,6 @@ type AnalysisEvidence struct {
 	DynamicImports            []evidence.DynamicImport
 	DynamicConnascenceSignals *evidence.DynamicConnascenceSignals
 	Connascence               *evidence.ConnascenceReport
-	DistanceConfigCandidates  []evidence.DistanceConfigCandidate
 	LocalCoupling             []evidence.LocalCouplingModule
 	VolatilityProvenance      *VolatilityProvenance
 }
