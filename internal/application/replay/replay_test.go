@@ -232,13 +232,20 @@ func TestText(t *testing.T) {
 				Ref: mainRef, Total: 30, Read: 30, Passed: 22, Asked: 5, Look: 3,
 				Incomplete: true, Rebase: true,
 				Examples: []replay.Example{{Label: "#12 Add billing", What: "billing uses reports"}},
+				LookAt: []replay.Look{
+					{Name: "#13", Label: "#13 Fix tax", Status: "unknown", Cause: "no merge base"},
+					{Name: "#9", Label: "#9 Add cache", Status: "waiting"},
+				},
 			},
 			want: "replay: 30 merged pull requests read: 22 passed, 5 would have needed an owner, 3 to look at first\n" +
 				"source: first-parent history of origin/main, read locally; each change against its first parent, under the current policy\n" +
 				"incomplete history: this clone is shallow and the oldest changes are not in it; run git fetch --unshallow\n" +
 				"a pull request merged by rebase shows as several changes, one for each commit\n" +
 				"would have needed an owner, for example:\n" +
-				"  #12 Add billing: billing uses reports\n",
+				"  #12 Add billing: billing uses reports\n" +
+				"to look at first, for example:\n" +
+				"  #13 Fix tax: unknown: no merge base\n" +
+				"  #9 Add cache: waiting\n",
 		},
 		{
 			name:     "stopped by the deadline",
@@ -296,7 +303,11 @@ func TestRunNamesUpToThreeChangesToLookAt(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []replay.Look{{Name: "#12", Status: "fail"}, {Name: "#11", Status: "unknown"}, {Name: "#9", Status: "waiting"}}
+	want := []replay.Look{
+		{Name: "#12", Label: "#12 ", Status: "fail", Cause: "x"},
+		{Name: "#11", Label: "c2 Add billing (#11)", Status: "unknown", Cause: "git worktree add failed"},
+		{Name: "#9", Label: "c3 Merge pull request #9 from a/b", Status: "waiting"},
+	}
 	if got.Look != 5 || !slices.Equal(got.LookAt, want) {
 		t.Errorf("got %d to look at, named %+v; want 5, named %+v", got.Look, got.LookAt, want)
 	}

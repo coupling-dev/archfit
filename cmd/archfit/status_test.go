@@ -60,3 +60,40 @@ func TestEveryCommandRunReturnsError(t *testing.T) {
 		t.Fatalf("walked %d commands; the walk missed the command tree", leaves)
 	}
 }
+
+// TestStatusGivesTheNextStepOfTheCheckRecord: after a failed or unknown local check,
+// status ends with the same next line as the record of the first error.
+func TestStatusGivesTheNextStepOfTheCheckRecord(t *testing.T) {
+	t.Parallel()
+	base := fixtureFiles()
+	for _, tc := range []struct {
+		name     string
+		head     map[string]string
+		wantCode int
+	}{
+		{name: "forbidden import", head: map[string]string{chaosFile: chaosImportsRuntime}, wantCode: 1},
+		{name: ruleGraph, head: map[string]string{tcNetem: tcImportsUtil}, wantCode: 1},
+		{name: "unknown", head: map[string]string{defaultConfigPath: fixturePolicy + "  - id: one-more\n    note: A note.\n    why: It is a note.\n"}, wantCode: 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			dir := fixtureRepo(t, base, tc.head)
+			check := runCLI(t, fixtureDate, cmdCheck, "-C", dir)
+			if check.code != tc.wantCode {
+				t.Fatalf("check exit %d, stdout %q, stderr %q", check.code, check.stdout, check.stderr)
+			}
+			var want string
+			for _, line := range strings.Split(check.stdout, "\n") {
+				if rest, ok := strings.CutPrefix(strings.TrimSpace(line), "next: "); ok {
+					want = "next: " + rest
+					break
+				}
+			}
+			status := runCLI(t, fixtureDate, "status", "-C", dir)
+			lines := strings.Split(strings.TrimSpace(status.stdout), "\n")
+			if got := lines[len(lines)-1]; status.code != 0 || got != want {
+				t.Errorf("status last line %q, want %q\ncheck:\n%s\nstatus:\n%s", got, want, check.stdout, status.stdout)
+			}
+		})
+	}
+}

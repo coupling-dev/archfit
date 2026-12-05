@@ -19,10 +19,10 @@ import (
 // Undeclared/unknown volatility is treated conservatively as V=10 (worst case).
 type BookScorer struct{}
 
-// Book ordinals — verbatim from Khononov Ch8–Ch10.
+// Book ordinals — verbatim from Khononov Ch7–Ch10.
 // Changing these values is a BREAKING metric change; bump ScoreVersion.
 
-// coupling.Strength ordinals (Ch10): lower = weaker/safer coupling.
+// coupling.Strength ordinals (Ch7): lower = weaker/safer coupling.
 const (
 	bookStrengthContract   = 1
 	bookStrengthModel      = 3
@@ -51,7 +51,7 @@ const (
 	bookVolatilityUnknown    = 10 // cannot confirm stability → worst case
 )
 
-// bookStrengthOrdinal maps coupling.Strength to its book Ch10 ordinal.
+// bookStrengthOrdinal maps coupling.Strength to its book Ch7 ordinal.
 // coupling.StrengthUnknown is absent — unknown strength causes abstention.
 var bookStrengthOrdinal = map[coupling.Strength]int{
 	coupling.StrengthContract:   bookStrengthContract,

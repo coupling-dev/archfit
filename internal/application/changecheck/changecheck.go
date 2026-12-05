@@ -25,7 +25,8 @@
 //  4. The policy against the tree: resolved.Policy.CheckTree on every file of
 //     the working tree, not only the files the extractors read, so a language
 //     that is off or a missing tool never makes a path look empty. A path glob
-//     that matches nothing is unknown.
+//     that matches nothing is unknown, except in a replay of an older tree
+//     (Options.OlderTree): there the module did not exist yet.
 //  5. The facts of the head and the base, read with the settings of the
 //     policy that judges, the lines the change adds, and count.Assess on the
 //     date the Clock gives.
@@ -164,6 +165,9 @@ type Options struct {
 	// Policy is --policy: a candidate policy file to judge with, without the
 	// comparison. Empty: PolicyPath.
 	Policy string
+	// OlderTree is set by replay: the tree is older than the policy, so a
+	// glob that matches no file in it is not a reason for unknown.
+	OlderTree bool
 }
 
 // explained is a policy error that carries its own why and next lines, such as
@@ -331,7 +335,11 @@ func (s Service) judge(ctx context.Context, o Options, now time.Time, tree strin
 	if err != nil {
 		return run{}, fmt.Errorf("list the files of the working tree: %w", err)
 	}
-	if err := local.Policy.CheckTree(files); err != nil {
+	fit := local.Policy.CheckTree
+	if o.OlderTree {
+		fit = local.Policy.CheckOlderTree
+	}
+	if err := fit(files); err != nil {
 		next := fmt.Sprintf(nextFix, r.policyPath)
 		if compared {
 			next = fmt.Sprintf(nextAskOwner, ref)
