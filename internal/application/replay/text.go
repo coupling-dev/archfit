@@ -40,7 +40,21 @@ func (r Result) Text(w io.Writer, deadline time.Duration) error {
 			line("  %s: %s", e.Label, e.What)
 		}
 	}
+	if len(r.LookAt) > 0 {
+		line("to look at first, for example:")
+		for _, l := range r.LookAt {
+			line("  %s: %s", l.Label, l.reason())
+		}
+	}
 	return err
+}
+
+// reason is the status and its cause: "unknown: no merge base".
+func (l Look) reason() string {
+	if l.Cause == "" {
+		return l.Status
+	}
+	return l.Status + ": " + l.Cause
 }
 
 // duration writes a deadline the way the texts do: "60 s".

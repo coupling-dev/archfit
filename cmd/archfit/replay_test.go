@@ -181,6 +181,8 @@ func TestReplayOfAShallowCloneSaysTheHistoryIsIncomplete(t *testing.T) {
 		// The newest change passes; the oldest one has no parent here.
 		"replay: 2 merged pull requests read: 1 passed, 0 would have needed an owner, 1 to look at first\n",
 		"incomplete history: this clone is shallow",
+		"to look at first, for example:\n  " + shortOf(t, clone, "HEAD~1") + " ",
+		": unknown: no parent commit in this clone\n",
 	} {
 		if !strings.Contains(got.stdout, want) {
 			t.Errorf("stdout lacks %q:\n%s", want, got.stdout)
