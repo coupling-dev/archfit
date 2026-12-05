@@ -117,7 +117,7 @@ docker run --rm \
   -v "$PWD:/src" -w /src \
   --user "$(id -u):$(id -g)" \
   -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/src \
-  ghcr.io/coupling-dev/archfit:v0.10.4 check
+  ghcr.io/coupling-dev/archfit:v0.10.5 check
 ```
 
 | Part | Why |
@@ -125,7 +125,7 @@ docker run --rm \
 | `-v "$PWD:/src" -w /src` | Mounts the repository and starts the check in it. Do not mount it read-only. The check writes `.archfit-cache/`, and a read-only mount gives exit code `2`. |
 | `--user "$(id -u):$(id -g)"` | Runs the container as your user. The default user (UID 65532) cannot write to a checkout that another user owns. |
 | `GIT_CONFIG_*` | Makes git trust `/src`. Without these variables, git can refuse the mount with `detected dubious ownership`, and the check gives exit code `2`. |
-| `v0.10.4` | An image release tag. Use a tag, not `latest`. Then a new image does not change your result. |
+| `v0.10.5` | An image release tag. Use a tag, not `latest`. Then a new image does not change your result. |
 
 The check needs `.archfit.yaml`. To write one with the image, replace `check` with `init --no-hooks`, then review `.archfit.yaml`. To keep `.archfit-cache/` out of git, add it to `.gitignore`. [`archfit init`](commands.md#init) does this for you.
 
@@ -475,7 +475,7 @@ The hooks do steps 2 and 4 of [the work loop](#work-on-a-change) for the agent. 
 ```yaml
 repos:
   - repo: https://github.com/coupling-dev/archfit
-    rev: v0.10.4
+    rev: v0.10.5
     hooks:
       - id: archfit
 ```
