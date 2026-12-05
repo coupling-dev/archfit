@@ -14,9 +14,9 @@ import (
 type StatusInput struct {
 	Verdict result.Status
 	Fresh   bool
-	// FailNext is the next step the check record prints for its first error.
-	// Empty means the check has no error to take it from.
-	FailNext  string
+	// CheckNext is the next step the check record prints first: that of its
+	// first error, else of its first unknown reason. Empty means it has none.
+	CheckNext string
 	StoryText string
 }
 
@@ -81,13 +81,16 @@ func Status(in StatusInput) []string {
 	}
 	switch in.Verdict {
 	case result.StatusFail:
-		if in.FailNext != "" {
-			return []string{row, "next: " + in.FailNext}
+		if in.CheckNext != "" {
+			return []string{row, "next: " + in.CheckNext}
 		}
 		return []string{row, `next: archfit request -m "<why you need it>"`}
 	case result.StatusPass:
 		return []string{row, "next: push and open a pull request"}
 	default:
+		if in.Verdict == result.StatusUnknown && in.CheckNext != "" {
+			return []string{row, "next: " + in.CheckNext}
+		}
 		return []string{row, "next: run archfit check"}
 	}
 }

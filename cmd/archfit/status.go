@@ -23,8 +23,11 @@ func (c *StatusCmd) Run(deps *appDeps) error {
 		if lastErr == nil && checkoutErr == nil && ok && last.Check != nil && last.Tree != "" && last.Tree == current.Tree {
 			in.Fresh = true
 			in.Verdict = last.Check.Status
-			if len(last.Check.Errors) > 0 {
-				in.FailNext = record.NextLine(last.Check.Errors[0].Next)
+			switch {
+			case len(last.Check.Errors) > 0:
+				in.CheckNext = record.NextLine(last.Check.Errors[0].Next)
+			case len(last.Check.Unknown) > 0:
+				in.CheckNext = record.NextLine(last.Check.Unknown[0].Next)
 			}
 		}
 		in.StoryText, _ = requestsend.StoryText(ctx, co.root, co.runner, setup.AppSlug())
