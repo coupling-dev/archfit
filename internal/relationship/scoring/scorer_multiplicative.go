@@ -76,7 +76,7 @@ func (MultiplicativeScorer) Score(c coupling.Classification) coupling.EdgeScore 
 	vd := volatilityDiscount[c.Volatility] // kept in Breakdown for consistency
 
 	sNorm := float64(sv) / maxStrengthOrdinal
-	dNorm := math.Min(float64(dv)/maxDistanceOrdinal, 1.0)
+	dNorm := float64(dv) / maxDistanceOrdinal
 	vNorm := volatilityNorm[c.Volatility]
 
 	rMod := 1.0 - math.Abs(sNorm-dNorm)
