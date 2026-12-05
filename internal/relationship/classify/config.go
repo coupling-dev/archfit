@@ -16,11 +16,6 @@ type Config struct {
 	// module inherits high effective volatility. The cascade runs to a deterministic
 	// fixpoint and only raises volatility; it never lowers configured values.
 	VolatilityCascadeEnabled bool
-	// ExternalSystems are the declared external integration seams
-	// (`external_systems:`). An edge whose target resolves to no module but
-	// matches an entry's target glob classifies at DistanceExternal (D=10)
-	// with the entry's volatility (default low) and enters scoring.
-	ExternalSystems map[string]policy.ExternalSystemDef
 }
 
 // ConfigFrom projects the static relationship policy into a classifier input.
@@ -31,6 +26,5 @@ func ConfigFrom(p policy.RelationshipPolicy) Config {
 		ModuleMap:                p.Topology.ModuleMap,
 		BCAdvisoryMinSeverity:    p.MinimumSeverity,
 		VolatilityCascadeEnabled: p.VolatilityCascadeEnabled,
-		ExternalSystems:          p.Topology.ExternalSystems,
 	}
 }

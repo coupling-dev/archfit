@@ -33,8 +33,8 @@ type DistanceOmittedRungReason struct {
 func DistanceCompression() DistanceCompressionEvidence {
 	return DistanceCompressionEvidence{
 		CompressedMiddleRungs: true,
-		ImplementedRungs:      []int{2, 9, 10},
-		OmittedRungs:          []int{1, 3, 4, 5, 6, 7, 8},
+		ImplementedRungs:      []int{2, 9},
+		OmittedRungs:          []int{1, 3, 4, 5, 6, 7, 8, 10},
 		OmittedRungReasons: []DistanceOmittedRungReason{
 			{Rung: 1, Reason: "object/member-level distance is not available from module dependency edges"},
 			{Rung: 3, Reason: "current facts distinguish same module vs cross-module, but not object/package micro-distance"},
@@ -42,12 +42,12 @@ func DistanceCompression() DistanceCompressionEvidence {
 			{Rung: 5, Reason: "package/library middle distance is not split without explicit stable package-boundary metadata"},
 			{Rung: 6, Reason: "owner and deploy unit name the boundary; they do not change the rung"},
 			{Rung: 7, Reason: "level-relative distance: owner changes relabel a seam, they never lower or raise D"},
-			{Rung: 8, Reason: "library-like seams remain compressed: undeclared libraries stay excluded, while declared external_systems score at D=10"},
+			{Rung: 8, Reason: "library-like seams remain compressed: library and vendor targets are excluded from scoring"},
+			{Rung: 10, Reason: "a vendor seam outside the repository has no module boundary to classify, so it is not scored"},
 		},
 		DeterministicSplits: []string{
 			"same module => D=2",
 			"any module boundary (cross_module, cross_module_different_owner, cross_deploy_unit) => D=9",
-			"declared external_systems target => D=10",
 		},
 		Rationale: "Distance is level-relative (Ch10, Ch12, Ch13): inside one codebase the module boundary is the far end. Owner and deploy unit name the boundary and never move the rung.",
 	}

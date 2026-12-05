@@ -44,10 +44,7 @@ func populatedResult() result.Result {
 		ByKind: map[string]int{"name": 3}, BySource: map[string]int{"go/types": 3}, Unmeasured: []string{"timing"},
 		Roadmap: []evidence.ConnascenceRoadmapItem{{Kind: "name", CurrentStatus: "deterministic_static", Sources: []string{"go/types"}, RelatedSignals: []string{"x"}, UpgradeTrigger: "y"}}}
 	r.DistanceContext = &evidence.DistanceContext{OwnerModel: "codeowners", DistanceBasis: map[string]int{"code_structure": 3}, DeployUnitDetectedModules: 1,
-		DeclaredExternalSystems: 1, RuntimeAsyncRelations: 1, RuntimeAsyncKinds: map[string]int{blockQueue: 1}, Interpretation: "i", RuntimeInterpretation: "ri"}
-	r.DistanceConfigCandidates = []evidence.DistanceConfigCandidate{{SourceBlock: "runtime_async", Module: "a", Target: blockNats, IntegrationKind: blockQueue, Count: 1,
-		EvidenceSites:         []evidence.DistanceConfigEvidenceSite{{File: blockFileA, Line: 7, Kind: "publish", Language: "go", Target: blockNats}},
-		SuggestedReviewAction: "declare external_systems.nats"}}
+		RuntimeAsyncRelations: 1, RuntimeAsyncKinds: map[string]int{blockQueue: 1}, Interpretation: "i", RuntimeInterpretation: "ri"}
 	r.LocalCoupling = []evidence.LocalCouplingModule{{Module: "a", ScoredEdges: 4, AbstainedEdges: 1, ComplexityEdges: 2, ComplexitySharePct: 50, MeanBalance: 3.5,
 		WorstOffenders: []evidence.LocalCouplingEdge{{From: blockFileA, To: "a/b.go", Strength: "contract", Balance: 2, Band: "critical", File: blockFileA, Line: 3}}}}
 
@@ -95,10 +92,6 @@ func reportBlockChecks(doc report.Document) []blockCheck {
 		{"distance context", func() bool {
 			return doc.DistanceContext != nil && doc.DistanceContext.RuntimeInterpretation == "ri" &&
 				doc.DistanceContext.DistanceBasis["code_structure"] == 3
-		}},
-		{"distance candidates", func() bool {
-			return len(doc.DistanceConfigCandidates) == 1 && len(doc.DistanceConfigCandidates[0].EvidenceSites) == 1 &&
-				doc.DistanceConfigCandidates[0].EvidenceSites[0].Target == blockNats
 		}},
 		{"local coupling", func() bool {
 			return len(doc.LocalCoupling) == 1 && len(doc.LocalCoupling[0].WorstOffenders) == 1 &&

@@ -45,11 +45,10 @@ type Result struct {
 	ModuleGraphComplexity *ModuleGraphComplexity `json:"-"`
 	// Seams is the logical coupling seam ledger, one record per ordered module
 	// pair. It reaches the wire only through the architecture-state contract.
-	Seams                    []Seam                             `json:"-"`
-	DistanceContext          *evidence.DistanceContext          `json:"distance_context,omitempty"`
-	DistanceConfigCandidates []evidence.DistanceConfigCandidate `json:"distance_config_candidates,omitempty"`
-	LocalCoupling            []evidence.LocalCouplingModule     `json:"local_coupling,omitempty"`
-	Summary                  Summary                            `json:"summary"`
+	Seams           []Seam                         `json:"-"`
+	DistanceContext *evidence.DistanceContext      `json:"distance_context,omitempty"`
+	LocalCoupling   []evidence.LocalCouplingModule `json:"local_coupling,omitempty"`
+	Summary         Summary                        `json:"summary"`
 	// State contains measurement envelopes for the canonical report projection.
 	State state.Architecture `json:"-"`
 }

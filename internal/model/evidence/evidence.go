@@ -242,29 +242,6 @@ type CoverageGap struct {
 	Gate string `json:"gate"`
 }
 
-// DistanceConfigCandidate is a report-only hint that static external, runtime,
-// or dynamic evidence may justify reviewing distance config. It never feeds
-// classification, scoring, findings, baselines, or gates.
-type DistanceConfigCandidate struct {
-	SourceBlock           string                       `json:"source_block"`
-	Module                string                       `json:"module"`
-	Target                string                       `json:"target"`
-	IntegrationKind       string                       `json:"integration_kind"`
-	Count                 int                          `json:"count"`
-	EvidenceSites         []DistanceConfigEvidenceSite `json:"evidence_sites,omitempty"`
-	SuggestedReviewAction string                       `json:"suggested_review_action"`
-}
-
-// DistanceConfigEvidenceSite is a capped source location behind a
-// DistanceConfigCandidate.
-type DistanceConfigEvidenceSite struct {
-	File     string `json:"file"`
-	Line     int    `json:"line"`
-	Kind     string `json:"kind"`
-	Language string `json:"language"`
-	Target   string `json:"target,omitempty"`
-}
-
 // ConnascenceRoadmapItem explains one Ch6 connascence category's measurement
 // posture. It is report-only documentation in the machine output: a stable
 // checklist of what archfit measures deterministically today, what remains
@@ -321,7 +298,6 @@ type DistanceContext struct {
 	OwnerModel                string         `json:"owner_model"`
 	DistanceBasis             map[string]int `json:"distance_basis,omitempty"`
 	DeployUnitDetectedModules int            `json:"deploy_unit_detected_modules,omitempty"`
-	DeclaredExternalSystems   int            `json:"declared_external_systems,omitempty"`
 	RuntimeAsyncRelations     int            `json:"runtime_async_relations,omitempty"`
 	RuntimeAsyncKinds         map[string]int `json:"runtime_async_kinds,omitempty"`
 	Interpretation            string         `json:"interpretation"`

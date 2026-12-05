@@ -13,8 +13,7 @@ import (
 
 // isModuleBoundary reports whether a distance token names a module boundary.
 // Under bc_score.v7 every boundary sits at the same rung (D=9), so owner and
-// deploy unit no longer separate "far" edges from "near" ones. Declared external
-// systems stay out of this metric, as before.
+// deploy unit no longer separate "far" edges from "near" ones.
 func isModuleBoundary(d relationship.Distance) bool {
 	switch d {
 	case relationship.DistanceCrossModule, relationship.DistanceCrossModuleDiffOwner, relationship.DistanceCrossDeployUnit:

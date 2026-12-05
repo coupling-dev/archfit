@@ -17,10 +17,9 @@ import (
 
 // TopologyView is the structural policy used to resolve module boundaries.
 type TopologyView struct {
-	Modules         map[string]ModuleDef
-	Layers          []string
-	ModuleMap       ModuleMap
-	ExternalSystems map[string]ExternalSystemDef
+	Modules   map[string]ModuleDef
+	Layers    []string
+	ModuleMap ModuleMap
 }
 
 // RelationshipPolicy contains only declarations needed to classify relationships.
@@ -145,12 +144,7 @@ func cloneTopology(in TopologyView) TopologyView {
 		def.VisibleTo = slices.Clone(def.VisibleTo)
 		modules[name] = def
 	}
-	external := make(map[string]ExternalSystemDef, len(in.ExternalSystems))
-	for name, def := range in.ExternalSystems {
-		def.Targets = slices.Clone(def.Targets)
-		external[name] = def
-	}
-	return TopologyView{Modules: modules, Layers: slices.Clone(in.Layers), ModuleMap: BuildModuleMap(modules), ExternalSystems: external}
+	return TopologyView{Modules: modules, Layers: slices.Clone(in.Layers), ModuleMap: BuildModuleMap(modules)}
 }
 
 func cloneMetricConfigs(in map[string]MetricConfig) map[string]MetricConfig {

@@ -456,7 +456,7 @@ func TestCompletedEmptyDependencyInventoryIsMeasured(t *testing.T) {
 }
 
 // TestStructureUsesTheDependencyOnlyDenominator pins STR-3: containment edges,
-// clone-only pairs, and declared external systems stay out of the structure
+// clone-only pairs, and external systems stay out of the structure
 // claim even though coupling's existing summary still carries them. Library
 // edges stay out of the denominator too — the bitwarden shape (19,749 internal
 // + 8 unmapped first-party + 11,653 library) read as 19,749/31,410, a ratio no

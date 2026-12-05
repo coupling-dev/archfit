@@ -45,7 +45,6 @@ var leafClasses = map[string]leafClass{
 	"modules.*.visible_to":           classGovernance,
 	"modules.*.reviewed_at":          classGovernance,
 	"modules.*.reviewed_by":          classGovernance,
-	"externalsystems":                classClassification,
 	"metrics.function_loc_threshold": classClassification,
 	"metrics.*.gate":                 classGovernance,
 	"metrics.*.min_delta":            classGovernance,

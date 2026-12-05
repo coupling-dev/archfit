@@ -52,9 +52,6 @@ func Analyze(in Input) relationship.AnalysisResult {
 	}
 	dynamicConnascence := buildDynamicConnascenceSignals(dynamicImports, runtimeAsyncEdges, unmeasuredConnascence)
 	classifiedEdges := buildClassifiedSummary(set, classify.BuildContainment(in.Policy.Topology.Modules), cfg.Modules)
-	distanceCandidates := append(buildStaticDistanceCandidates(in.Graph, idx, cfg.ModuleMap),
-		buildDistanceConfigCandidates(dynamicImports, runtimeAsyncEdges, dynamicConnascence)...)
-	sortDistanceConfigCandidates(distanceCandidates)
 	out := relationship.AnalysisResult{
 		Relationships: set,
 		Assessment: relationship.AssessmentSignals{
@@ -70,7 +67,6 @@ func Analyze(in Input) relationship.AnalysisResult {
 			DynamicImports:            dynamicImports,
 			DynamicConnascenceSignals: dynamicConnascence,
 			Connascence:               connascence,
-			DistanceConfigCandidates:  distanceCandidates,
 			LocalCoupling:             buildLocalCouplingSummary(set),
 			VolatilityProvenance:      classify.ComputeVolatilityProvenance(in.Graph, in.Policy.Topology.Modules, cfg),
 		},
@@ -91,7 +87,7 @@ func buildSet(g *graph.Graph, idx coupling.Index, mm policy.ModuleMap, modules m
 			// An empty result is still an explicit outside-map attribution. The
 			// separate BoundaryClassified bit prevents consumers from confusing
 			// that result with a node this projection never examined.
-			module, _ = moduleForNode(id, mm)
+			module = moduleForNode(id, mm)
 		}
 		set.Nodes = append(set.Nodes, relationship.Node{
 			ID: id, Path: n.Path, Kind: string(n.Kind), Language: n.Language,
@@ -105,8 +101,8 @@ func buildSet(g *graph.Graph, idx coupling.Index, mm policy.ModuleMap, modules m
 			continue
 		}
 		fp, tp := relationship.NodePath(e.From), relationship.NodePath(e.To)
-		fm, _ := moduleForNode(e.From, mm)
-		tm, _ := moduleForNode(e.To, mm)
+		fm := moduleForNode(e.From, mm)
+		tm := moduleForNode(e.To, mm)
 		fromDef, fromClassified := modules[fm]
 		toDef, toClassified := modules[tm]
 		set.Edges = append(set.Edges, relationship.Edge{FromID: e.From, ToID: e.To, FromPath: fp, ToPath: tp, FromModule: fm, ToModule: tm, FromLayer: fromDef.Layer, ToLayer: toDef.Layer, StructureClassified: fromClassified && toClassified, Kind: string(e.Kind), Language: e.Language, Strength: cl.Strength, Distance: cl.Distance, Volatility: cl.Volatility, Severity: cl.Severity, Locations: locations(e.Locations), Provenance: relationship.Provenance{ClassificationKey: key, DistanceBasis: string(cl.DistanceBasis), ConnascenceKinds: connascenceKinds(cl.Connascence)}, Classified: classification(cl)})

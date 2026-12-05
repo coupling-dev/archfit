@@ -6,23 +6,13 @@ import (
 	"github.com/coupling-dev/archfit/internal/policy"
 )
 
-const (
-	targetA   = "a/**"
-	targetB   = "b/**"
-	systemAWS = "aws"
-)
-
 func TestClassificationHash(t *testing.T) {
 	base := policy.PolicySnapshot{
 		Relationship: policy.RelationshipPolicy{VolatilityCascadeEnabled: false},
 		Assessment:   policy.AssessmentPolicy{FunctionLOCThreshold: policy.DefaultFunctionLOCThreshold},
-		Topology: policy.TopologyView{ExternalSystems: map[string]policy.ExternalSystemDef{
-			systemAWS: {Targets: []string{targetB, targetA}, Volatility: "low"},
-		}},
 	}
 	with := func(edit func(*policy.PolicySnapshot)) policy.PolicySnapshot {
 		p := base
-		p.Topology.ExternalSystems = map[string]policy.ExternalSystemDef{systemAWS: {Targets: []string{targetA, targetB}}}
 		edit(&p)
 		return p
 	}
@@ -31,7 +21,7 @@ func TestClassificationHash(t *testing.T) {
 		edit    func(*policy.PolicySnapshot)
 		changed bool
 	}{
-		{"same leaves, other target order and default volatility", func(*policy.PolicySnapshot) {}, false},
+		{"same policy", func(*policy.PolicySnapshot) {}, false},
 		{"minimum severity is governance", func(p *policy.PolicySnapshot) { p.Relationship.MinimumSeverity = "high" }, false},
 		{"volatility cascade", func(p *policy.PolicySnapshot) { p.Relationship.VolatilityCascadeEnabled = true }, true},
 		{"metric switched off", func(p *policy.PolicySnapshot) {
@@ -42,13 +32,6 @@ func TestClassificationHash(t *testing.T) {
 			p.Gates.Metrics = map[string]policy.MetricConfig{"cycle": {Gate: "warn"}}
 		}, false},
 		{"function loc threshold", func(p *policy.PolicySnapshot) { p.Assessment.FunctionLOCThreshold = 80 }, true},
-		{"external system volatility", func(p *policy.PolicySnapshot) {
-			p.Topology.ExternalSystems = map[string]policy.ExternalSystemDef{systemAWS: {Targets: []string{targetA, targetB}, Volatility: "high"}}
-		}, true},
-		{"external system target", func(p *policy.PolicySnapshot) {
-			p.Topology.ExternalSystems = map[string]policy.ExternalSystemDef{systemAWS: {Targets: []string{targetA}}}
-		}, true},
-		{"external system removed", func(p *policy.PolicySnapshot) { p.Topology.ExternalSystems = nil }, true},
 	}
 	want := ClassificationHash(base)
 	for _, tt := range tests {

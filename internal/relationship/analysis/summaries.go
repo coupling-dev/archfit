@@ -100,9 +100,6 @@ func addSummary(s *relationship.ClassifiedEdgeSummary, c relationship.Classifica
 	if c.DistanceBasis != "" {
 		s.ByDistanceBasis[c.DistanceBasis]++
 	}
-	if distance == relationship.DistanceExternal {
-		s.DeclaredExternal++
-	}
 	s.ByStrength[string(strength)]++
 	s.ByDistance[string(distance)]++
 	s.ByVolatility[string(volatility)]++
@@ -232,7 +229,7 @@ func (a *unratedAccumulator) names() []string {
 type spanAccumulator struct{ boundary, ancestor map[int]int }
 
 func (a *spanAccumulator) add(tree classify.Containment, from, to string, distance relationship.Distance) {
-	if distance == relationship.DistanceSameModule || distance == relationship.DistanceUnknown || distance == relationship.DistanceExternal || from == "" || to == "" {
+	if distance == relationship.DistanceSameModule || distance == relationship.DistanceUnknown || from == "" || to == "" {
 		return
 	}
 	span := classify.HierarchySpan(tree, from, to)
@@ -396,158 +393,20 @@ func toCoupling(e relationship.Edge) coupling.Classification {
 	return coupling.Classification{Strength: e.Strength, Distance: e.Distance, Volatility: e.Volatility, Severity: e.Severity, Score: coupling.EdgeScore{Scored: e.Classified.Score.Scored, Balance: e.Classified.Score.Balance, Value: e.Classified.Score.Value, Band: e.Classified.Score.Band, Breakdown: coupling.ScoreBreakdown{Modularity: e.Classified.Score.Breakdown.Modularity, VolatilityVal: e.Classified.Score.Breakdown.VolatilityValue}}}
 }
 
-func buildStaticDistanceCandidates(g *graph.Graph, idx coupling.Index, mm policy.ModuleMap) []evidence.DistanceConfigCandidate {
-	if g == nil {
-		return nil
-	}
-	groups := map[string]*evidence.DistanceConfigCandidate{}
-	seen := map[string]map[evidence.DistanceConfigEvidenceSite]struct{}{}
-	// Hoisted: GoModules copies its backing slice on every call.
-	goModules := g.GoModules()
-	for _, e := range g.Edges() {
-		c, ok := idx[e.From+"\x00"+e.To+"\x00"+string(e.Kind)]
-		if !ok || c.Distance != coupling.DistanceUnknown {
-			continue
-		}
-		from, ok := moduleForNode(e.From, mm)
-		if !ok || from == "" {
-			continue
-		}
-		if to, ok := moduleForNode(e.To, mm); ok && to != "" {
-			continue
-		}
-		target, rawTarget, ok := normalizeExternalTarget(e.To, e.Language, goModules)
-		if !ok || target == "" {
-			continue
-		}
-		k := from + "\x00" + target + "\x00" + string(e.Kind)
-		v := groups[k]
-		if v == nil {
-			v = &evidence.DistanceConfigCandidate{SourceBlock: "classified_external_edges", Module: from, Target: target, IntegrationKind: string(e.Kind), SuggestedReviewAction: "external_systems"}
-			groups[k] = v
-			seen[k] = map[evidence.DistanceConfigEvidenceSite]struct{}{}
-		}
-		v.Count++
-		for _, l := range e.Locations {
-			// Dedup per group. Several edges in one group can carry the same
-			// site whenever an extractor locates them at a file without a line
-			// (a Rust dependency the manifest scan cannot place keeps its
-			// member's Cargo.toml with line 0).
-			site := evidence.DistanceConfigEvidenceSite{File: l.File, Line: l.Line, Kind: string(e.Kind), Language: e.Language, Target: rawTarget}
-			if _, dup := seen[k][site]; dup {
-				continue
-			}
-			seen[k][site] = struct{}{}
-			v.EvidenceSites = append(v.EvidenceSites, site)
-		}
-	}
-	out := make([]evidence.DistanceConfigCandidate, 0, len(groups))
-	for _, v := range groups {
-		out = append(out, *v)
-	}
-	sort.Slice(out, func(i, j int) bool {
-		if out[i].Module != out[j].Module {
-			return out[i].Module < out[j].Module
-		}
-		if out[i].Target != out[j].Target {
-			return out[i].Target < out[j].Target
-		}
-		return out[i].IntegrationKind < out[j].IntegrationKind
-	})
-	return out
-}
-
-func moduleForNode(id string, mm policy.ModuleMap) (string, bool) {
+func moduleForNode(id string, mm policy.ModuleMap) string {
 	kind, path, ok := strings.Cut(id, ":")
 	if !ok || path == "" {
-		return "", false
+		return ""
 	}
 	if m, ok := mm.ModuleFor(path); ok {
-		return m, true
+		return m
 	}
 	if kind == string(graph.NodeKindFile) {
-		return mm.ModuleForFile(path)
+		m, _ := mm.ModuleForFile(path)
+		return m
 	}
 	if mm.Has(path) {
-		return path, true
+		return path
 	}
-	return "", false
-}
-func normalizeExternalTarget(id, lang string, goModules []graph.GoModule) (target, raw string, ok bool) {
-	kind, path, ok := strings.Cut(id, ":")
-	if !ok || path == "" {
-		return "", "", false
-	}
-	raw = path
-	switch kind {
-	case string(graph.NodeKindPackage):
-		if lang != graph.LangGo {
-			return "", raw, false
-		}
-		return normalizeGoTarget(path, goModules)
-	case string(graph.NodeKindExternal):
-		switch lang {
-		case graph.LangTypeScript:
-			return normalizeTSTarget(path)
-		case graph.LangPython:
-			return normalizePyTarget(path)
-		case graph.LangRust:
-			return path, raw, true
-		}
-	}
-	return "", raw, false
-}
-func normalizeGoTarget(path string, mods []graph.GoModule) (string, string, bool) {
-	parts := strings.Split(path, "/")
-	if len(parts) == 0 || !strings.Contains(parts[0], ".") {
-		return "", path, false
-	}
-	for _, m := range mods {
-		if m.Path != "" && (path == m.Path || strings.HasPrefix(path, m.Path+"/")) {
-			return "", path, false
-		}
-	}
-	n := 3
-	if len(parts) < n {
-		n = len(parts)
-	}
-	return strings.Join(parts[:n], "/") + "/**", path, true
-}
-func normalizeTSTarget(path string) (string, string, bool) {
-	if !strings.HasPrefix(path, "node_modules/") {
-		return "", path, false
-	}
-	p := strings.TrimPrefix(path, "node_modules/")
-	parts := strings.Split(p, "/")
-	if len(parts) == 0 || parts[0] == "" {
-		return "", path, false
-	}
-	root := parts[0]
-	if strings.HasPrefix(root, "@") {
-		// A scope needs a package after it. A bare "@" is not a scope, so
-		// node_modules/@/foo must not become an external_systems suggestion.
-		if len(parts) < 2 || root == "@" {
-			return "", path, false
-		}
-		root += "/" + parts[1]
-	}
-	return "node_modules/" + root + "/**", path, true
-}
-func normalizePyTarget(path string) (string, string, bool) {
-	if path == "" || strings.HasPrefix(path, ".") || strings.Contains(path, "..") {
-		return "", path, false
-	}
-	parts := strings.Split(path, ".")
-	for _, p := range parts {
-		if p == "" {
-			return "", path, false
-		}
-		for i, r := range p {
-			valid := r == '_' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || i > 0 && r >= '0' && r <= '9'
-			if !valid {
-				return "", path, false
-			}
-		}
-	}
-	return "{" + parts[0] + "," + parts[0] + ".*}", path, true
+	return ""
 }

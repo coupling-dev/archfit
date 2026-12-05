@@ -371,7 +371,7 @@ var (
 	distanceRanks = map[relationship.Distance]int{
 		relationship.DistanceUnknown: 0, relationship.DistanceSameModule: 1,
 		relationship.DistanceCrossModule: 2, relationship.DistanceCrossModuleDiffOwner: 3,
-		relationship.DistanceCrossDeployUnit: 4, relationship.DistanceExternal: 5,
+		relationship.DistanceCrossDeployUnit: 4,
 	}
 	severityRanks = map[relationship.Severity]int{
 		relationship.SeverityNone: 0, relationship.SeverityLow: 1, relationship.SeverityMedium: 2,

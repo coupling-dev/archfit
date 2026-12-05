@@ -40,7 +40,6 @@ const (
 	distanceOrdinalUnknown              = 2
 	distanceOrdinalCrossModuleDiffOwner = 3
 	distanceOrdinalCrossDeployUnit      = 5
-	distanceOrdinalExternal             = 6 // declared external system: farthest rung (legacy calibration scorers only)
 )
 
 const (
@@ -77,7 +76,6 @@ var distanceOrdinal = map[coupling.Distance]int{
 	coupling.DistanceUnknown:              distanceOrdinalUnknown,
 	coupling.DistanceCrossModuleDiffOwner: distanceOrdinalCrossModuleDiffOwner,
 	coupling.DistanceCrossDeployUnit:      distanceOrdinalCrossDeployUnit,
-	coupling.DistanceExternal:             distanceOrdinalExternal,
 }
 
 // volatilityDiscount maps coupling.Volatility to a discount subtracted from the raw score

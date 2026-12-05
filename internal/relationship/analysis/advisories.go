@@ -71,7 +71,7 @@ func bcAdvisoryWhy(edge relationship.Edge) string {
 func bcRiskClause(edge relationship.Edge) string {
 	strength := strengthClause(edge.Strength)
 	volatility := volatilityClause(edge.Volatility)
-	if edge.Distance != relationship.DistanceExternal && edge.Distance != relationship.DistanceUnknown &&
+	if edge.Distance != relationship.DistanceUnknown &&
 		(edge.Strength == relationship.StrengthFunctional || edge.Strength == relationship.StrengthSymmetric) {
 		volatility += " (higher of source and target)"
 	}

@@ -26,7 +26,6 @@ func attachRelationshipEvidence(diag *result.Result, in relationship.AnalysisEvi
 	diag.RuntimeAsync = in.RuntimeModules
 	diag.RuntimeAsyncEdges = in.RuntimeEdges
 	diag.DynamicConnascenceSignals = in.DynamicConnascenceSignals
-	diag.DistanceConfigCandidates = in.DistanceConfigCandidates
 	diag.LocalCoupling = in.LocalCoupling
 	if in.Connascence != nil {
 		diag.Connascence = in.Connascence
@@ -47,7 +46,6 @@ func buildDistanceContext(d result.Result, p policy.PolicySnapshot, deployUnitDe
 	ctx := &modevidence.DistanceContext{
 		OwnerModel:                ownerModel(p),
 		DeployUnitDetectedModules: deployUnitDetectedModules,
-		DeclaredExternalSystems:   len(p.Topology.ExternalSystems),
 	}
 	if d.ClassifiedEdges != nil && len(d.ClassifiedEdges.ByDistanceBasis) > 0 {
 		ctx.DistanceBasis = maps.Clone(d.ClassifiedEdges.ByDistanceBasis)
@@ -57,7 +55,7 @@ func buildDistanceContext(d result.Result, p policy.PolicySnapshot, deployUnitDe
 		ctx.RuntimeAsyncKinds = countRuntimeAsyncKinds(d.RuntimeAsyncEdges)
 		ctx.RuntimeInterpretation = runtimeDistanceInterpretation
 	}
-	ctx.Interpretation = distanceInterpretation(ctx.OwnerModel, deployUnitDetectedModules, len(p.Topology.ExternalSystems))
+	ctx.Interpretation = distanceInterpretation(ctx.OwnerModel, deployUnitDetectedModules)
 	return ctx
 }
 
@@ -93,10 +91,10 @@ func countRuntimeAsyncKinds(edges []modevidence.RuntimeAsyncEdge) map[string]int
 	return kinds
 }
 
-func distanceInterpretation(model string, deployUnitDetectedModules, declaredExternalSystems int) string {
+func distanceInterpretation(model string, deployUnitDetectedModules int) string {
 	suffix := ""
-	if deployUnitDetectedModules > 0 || declaredExternalSystems > 0 {
-		suffix = "; a differing deploy_unit names the boundary cross_deploy_unit and a declared external_systems target scores at D=10"
+	if deployUnitDetectedModules > 0 {
+		suffix = "; a differing deploy_unit names the boundary cross_deploy_unit"
 	}
 	const boundary = "every module boundary is D=9 (level-relative)"
 	switch model {

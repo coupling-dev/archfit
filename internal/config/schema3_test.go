@@ -214,9 +214,6 @@ func TestReportConfigRemovesGating(t *testing.T) {
 					t.Errorf("tool gate %s = %q, want the warn default", id, g)
 				}
 			}
-			if len(cfg.ExternalSystems) != 0 {
-				t.Errorf("external systems set: %+v", cfg.ExternalSystems)
-			}
 		})
 	}
 }

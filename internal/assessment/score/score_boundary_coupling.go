@@ -247,9 +247,6 @@ func appendCouplingEvidence(evidence []string, summary *result.ClassifiedEdgeSum
 		evidence = append(evidence, fmt.Sprintf("cap applied: %s (raw value %d)", capApplied, rawValue))
 	}
 	evidence = append(evidence, capReasons...)
-	if summary.DeclaredExternal > 0 {
-		evidence = append(evidence, fmt.Sprintf("%d declared external-system edges scored at D=10 (external_systems)", summary.DeclaredExternal))
-	}
 	if summary.External > 0 {
 		evidence = append(evidence, fmt.Sprintf("%d external/library edges excluded (external deps are not internal coupling seams)", summary.External))
 	}

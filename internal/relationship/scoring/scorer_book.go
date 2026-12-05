@@ -32,8 +32,6 @@ const (
 )
 
 // coupling.Distance ordinals (Ch8): lower = closer/safer.
-// bookDistanceExternal is the ladder's far end (book Ch10 Example 1,
-// cross-vendor integration) — reserved for config-declared external systems.
 //
 // Distance is level-relative: any module boundary is the far end of the
 // in-house ladder (Ch10 puts in-house services at 9 and vendors at 10), so
@@ -41,7 +39,6 @@ const (
 const (
 	bookDistanceSameModule = 2
 	bookDistanceBoundary   = 9
-	bookDistanceExternal   = 10
 )
 
 // coupling.Volatility ordinals (Ch9): lower = more stable = safer.
@@ -71,7 +68,6 @@ var bookDistanceOrdinal = map[coupling.Distance]int{
 	coupling.DistanceCrossModule:          bookDistanceBoundary,
 	coupling.DistanceCrossModuleDiffOwner: bookDistanceBoundary,
 	coupling.DistanceCrossDeployUnit:      bookDistanceBoundary,
-	coupling.DistanceExternal:             bookDistanceExternal,
 }
 
 // bookVolatilityFrozen is V=1 for frozen/legacy systems (most stable).

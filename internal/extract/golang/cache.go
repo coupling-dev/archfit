@@ -404,9 +404,8 @@ func deriveFileFacts(pkg *packages.Package, root string) []fileFacts {
 // Go cross-package references are always to exported symbols, so "intrusive"
 // (private-symbol access) never occurs. Each (fromFile, toPkg) pair keeps the
 // STRONGEST (highest-rank) hint seen. Every resolved target gets a hint —
-// first-party members AND external (stdlib/third-party) packages — so a
-// config-declared `external_systems:` seam scores at DistanceExternal instead
-// of abstaining; on undeclared external edges the hint is inert.
+// first-party members AND external (stdlib/third-party) packages. External
+// edges are excluded from scoring by distance, so their hints are report-only.
 //
 // Imported package paths stay RAW and no exclusion filter runs here — module
 // stripping needs the full member set and exclusions are config, so both are
