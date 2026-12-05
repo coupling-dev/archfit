@@ -387,7 +387,6 @@ func couplingDimension(diag *result.Result) state.Dimension {
 			Denominator: &state.MetricDenominator{Observed: ce.Scored, Total: denominator},
 			Provenance:  []string{provRelationship}},
 		count("abstained_edges", ce.Abstained, provRelationship),
-		count("declared_external_edges", ce.DeclaredExternal, provRelationship),
 	}
 	if tail := ce.TailRisk; tail != nil {
 		dim.Metrics = append(dim.Metrics,
@@ -976,7 +975,6 @@ func operationsDimension(diag *result.Result, p policy.PolicySnapshot, f Observa
 			Provenance: []string{provPolicy, provAcquisition}},
 		{Name: "mismatched_declared_deploy_units", Value: float64(mismatchedUnits), Unit: unitCount,
 			Provenance: []string{provPolicy, provAcquisition}},
-		count("declared_external_systems", len(p.Topology.ExternalSystems), provPolicy),
 		{Name: "analyzers_reporting_coverage", Value: float64(reporting), Unit: unitCount,
 			Denominator: &state.MetricDenominator{Observed: reporting, Total: applicable},
 			Provenance:  []string{provAcquisition}},

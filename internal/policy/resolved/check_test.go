@@ -280,6 +280,13 @@ func TestCheckTreeMessages(t *testing.T) {
 			if words := testutil.NotUsedIn(err.Error()); len(words) > 0 {
 				t.Errorf("message uses %v, words design section 5 does not use", words)
 			}
+			older := p.CheckOlderTree(tree)
+			if noFile := strings.Contains(tt.want, "matches no file"); noFile != (older == nil) {
+				t.Errorf("CheckOlderTree = %v; only a glob with no file may pass (want %q)", older, tt.want)
+			}
+			if older != nil && older.Error() != tt.want {
+				t.Errorf("CheckOlderTree:\n got %q\nwant %q", older, tt.want)
+			}
 		})
 	}
 }

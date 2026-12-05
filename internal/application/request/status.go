@@ -12,8 +12,11 @@ import (
 
 // StatusInput holds the local result and optional pull request story.
 type StatusInput struct {
-	Verdict   result.Status
-	Fresh     bool
+	Verdict result.Status
+	Fresh   bool
+	// CheckNext is the next step the check record prints first: that of its
+	// first error, else of its first unknown reason. Empty means it has none.
+	CheckNext string
 	StoryText string
 }
 
@@ -78,10 +81,16 @@ func Status(in StatusInput) []string {
 	}
 	switch in.Verdict {
 	case result.StatusFail:
+		if in.CheckNext != "" {
+			return []string{row, "next: " + in.CheckNext}
+		}
 		return []string{row, `next: archfit request -m "<why you need it>"`}
 	case result.StatusPass:
 		return []string{row, "next: push and open a pull request"}
 	default:
+		if in.Verdict == result.StatusUnknown && in.CheckNext != "" {
+			return []string{row, "next: " + in.CheckNext}
+		}
 		return []string{row, "next: run archfit check"}
 	}
 }

@@ -11,17 +11,16 @@ import (
 // Config is an internal report projection, not a policy file format.
 // ReportConfig constructs it from the schema 1 policy decoder.
 type Config struct {
-	Exclude         []string
-	Languages       LanguagesConfig
-	Analyzers       AnalyzersConfig
-	Coverage        CoverageConfig
-	Coupling        CouplingConfig
-	Layers          []string
-	Modules         map[string]policy.ModuleDef
-	ExternalSystems map[string]policy.ExternalSystemDef
-	Metrics         MetricsConfig
-	ModuleReview    ModuleReviewConfig
-	FileClass       FileClassDef
+	Exclude      []string
+	Languages    LanguagesConfig
+	Analyzers    AnalyzersConfig
+	Coverage     CoverageConfig
+	Coupling     CouplingConfig
+	Layers       []string
+	Modules      map[string]policy.ModuleDef
+	Metrics      MetricsConfig
+	ModuleReview ModuleReviewConfig
+	FileClass    FileClassDef
 }
 
 const levelMedium = "medium"

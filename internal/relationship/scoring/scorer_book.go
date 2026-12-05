@@ -19,10 +19,10 @@ import (
 // Undeclared/unknown volatility is treated conservatively as V=10 (worst case).
 type BookScorer struct{}
 
-// Book ordinals — verbatim from Khononov Ch8–Ch10.
+// Book ordinals — verbatim from Khononov Ch7–Ch10.
 // Changing these values is a BREAKING metric change; bump ScoreVersion.
 
-// coupling.Strength ordinals (Ch10): lower = weaker/safer coupling.
+// coupling.Strength ordinals (Ch7): lower = weaker/safer coupling.
 const (
 	bookStrengthContract   = 1
 	bookStrengthModel      = 3
@@ -32,8 +32,6 @@ const (
 )
 
 // coupling.Distance ordinals (Ch8): lower = closer/safer.
-// bookDistanceExternal is the ladder's far end (book Ch10 Example 1,
-// cross-vendor integration) — reserved for config-declared external systems.
 //
 // Distance is level-relative: any module boundary is the far end of the
 // in-house ladder (Ch10 puts in-house services at 9 and vendors at 10), so
@@ -41,7 +39,6 @@ const (
 const (
 	bookDistanceSameModule = 2
 	bookDistanceBoundary   = 9
-	bookDistanceExternal   = 10
 )
 
 // coupling.Volatility ordinals (Ch9): lower = more stable = safer.
@@ -54,7 +51,7 @@ const (
 	bookVolatilityUnknown    = 10 // cannot confirm stability → worst case
 )
 
-// bookStrengthOrdinal maps coupling.Strength to its book Ch10 ordinal.
+// bookStrengthOrdinal maps coupling.Strength to its book Ch7 ordinal.
 // coupling.StrengthUnknown is absent — unknown strength causes abstention.
 var bookStrengthOrdinal = map[coupling.Strength]int{
 	coupling.StrengthContract:   bookStrengthContract,
@@ -71,7 +68,6 @@ var bookDistanceOrdinal = map[coupling.Distance]int{
 	coupling.DistanceCrossModule:          bookDistanceBoundary,
 	coupling.DistanceCrossModuleDiffOwner: bookDistanceBoundary,
 	coupling.DistanceCrossDeployUnit:      bookDistanceBoundary,
-	coupling.DistanceExternal:             bookDistanceExternal,
 }
 
 // bookVolatilityFrozen is V=1 for frozen/legacy systems (most stable).

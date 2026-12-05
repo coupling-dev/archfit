@@ -116,8 +116,6 @@ func lowerStrength(s coupling.Strength) (coupling.Strength, bool) {
 // lowerDistance returns the next-lower coupling.Distance ordinal.
 func lowerDistance(d coupling.Distance) (coupling.Distance, bool) {
 	switch d {
-	case coupling.DistanceExternal:
-		return coupling.DistanceCrossDeployUnit, true // bring the seam in-house
 	case coupling.DistanceCrossDeployUnit:
 		return coupling.DistanceCrossModuleDiffOwner, true
 	case coupling.DistanceCrossModuleDiffOwner:

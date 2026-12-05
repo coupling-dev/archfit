@@ -26,12 +26,12 @@ const (
 
 func TestDistanceCompression(t *testing.T) {
 	got := DistanceCompression()
-	for _, rung := range []int{2, 9, 10} {
+	for _, rung := range []int{2, 9} {
 		if !hasInt(got.ImplementedRungs, rung) {
 			t.Errorf("ImplementedRungs = %v, missing %d", got.ImplementedRungs, rung)
 		}
 	}
-	for _, rung := range []int{4, 6, 7} {
+	for _, rung := range []int{4, 6, 7, 10} {
 		if !hasInt(got.OmittedRungs, rung) {
 			t.Errorf("OmittedRungs = %v, missing %d", got.OmittedRungs, rung)
 		}

@@ -93,7 +93,7 @@ func (c replayChecker) Check(ctx context.Context, ch replay.Change) (result.Resu
 	}
 	svc := co.changeCheck()
 	svc.Store = noStore{}
-	out, err := svc.Check(ctx, changecheck.Options{Base: ch.Parent, Policy: c.policy})
+	out, err := svc.Check(ctx, changecheck.Options{Base: ch.Parent, Policy: c.policy, OlderTree: true})
 	if err != nil {
 		return result.Result{}, err
 	}

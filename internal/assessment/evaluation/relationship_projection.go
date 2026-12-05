@@ -20,7 +20,7 @@ func projectRelationshipSummary(in *relationship.ClassifiedEdgeSummary) *result.
 		MeanBalance: in.MeanBalance, ByStrength: in.ByStrength, ByDistance: in.ByDistance,
 		ByDistanceBasis: in.ByDistanceBasis, ByVolatility: in.ByVolatility, BySeverity: in.BySeverity,
 		ByBalanceDriver: in.ByBalanceDriver, ByCriticalDriver: in.ByCriticalDriver, ByModulePair: in.ByModulePair,
-		DistributedMonolith: in.DistributedMonolith, External: in.External, DeclaredExternal: in.DeclaredExternal,
+		DistributedMonolith: in.DistributedMonolith, External: in.External,
 		ConnectedModules: in.ConnectedModules,
 	}
 	if in.VolatilityProvenance != nil {

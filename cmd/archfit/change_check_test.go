@@ -405,7 +405,7 @@ func TestVersion3UsageAndToolErrorsExit2(t *testing.T) {
 		{name: "a version 2 flag", args: []string{cmdCheck, "-C", dir, "--json"}, want: "unknown flag --json"},
 		{name: "-c names a version 1 file", args: []string{cmdCheck, "-c", filepath.Join(dir, defaultConfigPath)}, want: "unknown flag -c"},
 		{name: "not a git repository", args: []string{cmdCheck, "-C", plain}, want: notARepo},
-		{name: "can with one argument", args: []string{cmdCan, pkgTC, "-C", dir}, want: "usage: name a file"},
+		{name: "can with one argument", args: []string{cmdCan, pkgTC, "-C", dir}, want: `expected "<to>"`},
 		{name: "rules mixing forms", args: []string{cmdRules, "--graph", pkgTC, "-C", dir}, want: "usage: --graph takes no path"},
 		{name: "can outside a repository", args: []string{cmdCan, "a", "b", "-C", plain}, want: notARepo},
 		{name: "rules outside a repository", args: []string{cmdRules, "-C", plain}, want: notARepo},

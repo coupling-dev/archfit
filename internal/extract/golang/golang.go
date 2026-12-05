@@ -114,11 +114,8 @@ func (e *GoExtractor) CoverageTool() string {
 //
 // Strength coverage: buildStrengthHints derives a hint for EVERY resolved
 // cross-package reference — first-party members, stdlib, and third-party alike.
-// Cross-member hints keep workspace-mode coupling_balance measurable; external
-// hints let a config-declared `external_systems:` seam (DistanceExternal, D=10)
-// score with real compiler-grade strength instead of abstaining. Undeclared
-// external edges are excluded from scoring by distance, so their hints are
-// report-only.
+// Cross-member hints keep workspace-mode coupling_balance measurable. External
+// edges are excluded from scoring by distance, so their hints are report-only.
 func (e *GoExtractor) Extract(ctx context.Context, s scope.Scope) (graph.Facts, evidence.Coverage, error) {
 	if e.cfg.Mode == evidenceports.ModeOff {
 		return graph.Facts{}, evidence.Coverage{Tool: toolGoPackages, Status: statusAbsent}, nil

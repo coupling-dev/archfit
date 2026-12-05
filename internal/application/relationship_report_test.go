@@ -18,8 +18,8 @@ const (
 	wantOwnerModelMultiOwner            = "multi_owner"
 )
 
-func distancePolicy(modules map[string]policy.ModuleDef, external map[string]policy.ExternalSystemDef) policy.PolicySnapshot {
-	topology := policy.TopologyView{Modules: modules, ModuleMap: policy.BuildModuleMap(modules), ExternalSystems: external}
+func distancePolicy(modules map[string]policy.ModuleDef) policy.PolicySnapshot {
+	topology := policy.TopologyView{Modules: modules, ModuleMap: policy.BuildModuleMap(modules)}
 	return policy.New(topology, policy.RelationshipPolicy{}, policy.AssessmentPolicy{}, policy.GatePolicy{}, nil, nil)
 }
 
@@ -31,7 +31,7 @@ func TestBuildDistanceContextSingleOwnerDegenerate(t *testing.T) {
 	snapshot := distancePolicy(map[string]policy.ModuleDef{
 		"a": {Paths: []string{distanceGlobA}, Owner: "team"},
 		"b": {Paths: []string{distanceGlobB}, Owner: "team"},
-	}, nil)
+	})
 
 	got := buildDistanceContext(d, snapshot, 1)
 	if got.OwnerModel != wantOwnerModelSingleOwnerDegenerate {
@@ -52,7 +52,7 @@ func TestBuildDistanceContextNoOwnerSignal(t *testing.T) {
 	snapshot := distancePolicy(map[string]policy.ModuleDef{
 		"a": {Paths: []string{distanceGlobA}},
 		"b": {Paths: []string{distanceGlobB}},
-	}, nil)
+	})
 
 	got := buildDistanceContext(result.New(), snapshot, 0)
 	if got.OwnerModel != wantOwnerModelNoOwner {
@@ -66,21 +66,15 @@ func TestBuildDistanceContextNoOwnerSignal(t *testing.T) {
 	}
 }
 
-func TestBuildDistanceContextNoOwnerWithExternalEvidence(t *testing.T) {
-	snapshot := distancePolicy(
-		map[string]policy.ModuleDef{"a": {Paths: []string{distanceGlobA}}},
-		map[string]policy.ExternalSystemDef{"stripe": {Targets: []string{"stripe.**"}}},
-	)
+func TestBuildDistanceContextNoOwnerWithDeployUnitEvidence(t *testing.T) {
+	snapshot := distancePolicy(map[string]policy.ModuleDef{"a": {Paths: []string{distanceGlobA}}})
 
-	got := buildDistanceContext(result.New(), snapshot, 0)
+	got := buildDistanceContext(result.New(), snapshot, 1)
 	if got.OwnerModel != wantOwnerModelNoOwner {
 		t.Fatalf("owner_model = %q, want %q", got.OwnerModel, wantOwnerModelNoOwner)
 	}
-	if got.DeclaredExternalSystems != 1 {
-		t.Fatalf("declared_external_systems = %d, want 1", got.DeclaredExternalSystems)
-	}
-	if !strings.Contains(got.Interpretation, "scores at D=10") {
-		t.Fatalf("interpretation should include the evidence suffix: %q", got.Interpretation)
+	if !strings.Contains(got.Interpretation, "a differing deploy_unit names the boundary cross_deploy_unit") {
+		t.Fatalf("interpretation should include the deploy-unit suffix: %q", got.Interpretation)
 	}
 }
 
@@ -95,7 +89,7 @@ func TestBuildDistanceContextRuntimeAsyncEvidence(t *testing.T) {
 	snapshot := distancePolicy(map[string]policy.ModuleDef{
 		"a": {Paths: []string{distanceGlobA}},
 		"b": {Paths: []string{distanceGlobB}},
-	}, nil)
+	})
 
 	got := buildDistanceContext(d, snapshot, 0)
 	if got.RuntimeAsyncRelations != 4 {
@@ -117,7 +111,7 @@ func TestBuildDistanceContextMultiOwner(t *testing.T) {
 	snapshot := distancePolicy(map[string]policy.ModuleDef{
 		"a": {Paths: []string{distanceGlobA}, Owner: ownerTeamA},
 		"b": {Paths: []string{distanceGlobB}, Owner: ownerTeamB},
-	}, nil)
+	})
 
 	got := buildDistanceContext(result.New(), snapshot, 0)
 	if got.OwnerModel != wantOwnerModelMultiOwner {

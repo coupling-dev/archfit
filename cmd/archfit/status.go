@@ -6,6 +6,7 @@ import (
 	"github.com/coupling-dev/archfit/internal/application/request"
 	"github.com/coupling-dev/archfit/internal/application/setup"
 	requestsend "github.com/coupling-dev/archfit/internal/history/github"
+	"github.com/coupling-dev/archfit/internal/output/record"
 )
 
 type StatusCmd struct {
@@ -22,6 +23,12 @@ func (c *StatusCmd) Run(deps *appDeps) error {
 		if lastErr == nil && checkoutErr == nil && ok && last.Check != nil && last.Tree != "" && last.Tree == current.Tree {
 			in.Fresh = true
 			in.Verdict = last.Check.Status
+			switch {
+			case len(last.Check.Errors) > 0:
+				in.CheckNext = record.NextLine(last.Check.Errors[0].Next)
+			case len(last.Check.Unknown) > 0:
+				in.CheckNext = record.NextLine(last.Check.Unknown[0].Next)
+			}
 		}
 		in.StoryText, _ = requestsend.StoryText(ctx, co.root, co.runner, setup.AppSlug())
 	}

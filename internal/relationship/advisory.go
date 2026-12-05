@@ -46,7 +46,6 @@ type ClassifiedEdgeSummary struct {
 	ByModulePair                   map[string]int
 	DistributedMonolith            int
 	External                       int
-	DeclaredExternal               int
 	ConnectedModules               int
 	VolatilityProvenance           *VolatilityProvenance
 	DistanceCompression            *DistanceCompressionSummary
@@ -121,7 +120,6 @@ type AnalysisEvidence struct {
 	DynamicImports            []evidence.DynamicImport
 	DynamicConnascenceSignals *evidence.DynamicConnascenceSignals
 	Connascence               *evidence.ConnascenceReport
-	DistanceConfigCandidates  []evidence.DistanceConfigCandidate
 	LocalCoupling             []evidence.LocalCouplingModule
 	VolatilityProvenance      *VolatilityProvenance
 }

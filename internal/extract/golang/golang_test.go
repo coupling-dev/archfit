@@ -421,8 +421,7 @@ func TestExtract_StrengthHint(t *testing.T) {
 		// model, not dto, for every instantiation.
 		{"generic type-param field → model", "pkg/a/generic_cons.go", pkgB, graph.EdgeKindImports, hintModel},
 		// external_cons.go calls strings.Repeat — an EXTERNAL (stdlib) target must
-		// carry a real type-info hint so a declared external_systems seam can score
-		// at D=10 instead of abstaining (no manual hint injection anywhere here).
+		// carry a real type-info hint (no manual hint injection anywhere here).
 		// iface_method_cons.go calls g.Greet() on a b.Greeter — an interface-method call is contract (S1), not functional.
 		{"interface method call → contract", "pkg/a/iface_method_cons.go", pkgB, graph.EdgeKindImports, hintContract},
 		// concrete_method_cons.go calls b.MakeEntity().Rename(...) — function and concrete-receiver method stay functional.

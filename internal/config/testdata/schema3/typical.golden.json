@@ -165,7 +165,6 @@
       "VisibleTo": null
     }
   },
-  "ExternalSystems": null,
   "Metrics": {
     "FunctionLOCThreshold": null,
     "Entries": null
