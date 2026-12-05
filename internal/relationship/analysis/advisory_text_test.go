@@ -4,8 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/coupling-dev/archfit/internal/model/graph"
-	"github.com/coupling-dev/archfit/internal/policy"
 	"github.com/coupling-dev/archfit/internal/relationship"
 	"github.com/coupling-dev/archfit/internal/relationship/analysis"
 )
@@ -46,37 +44,5 @@ func TestCouplingAdvisoryExplainsEffectiveVolatility(t *testing.T) {
 	}
 	if strings.Contains(why, "volatile target") || strings.Contains(why, "forces a change") {
 		t.Errorf("why overclaims target volatility or certain propagation: %s", why)
-	}
-}
-
-func TestCouplingAdvisoryExternalEdgeAbstains(t *testing.T) {
-	g := graph.Build([]graph.Facts{{
-		Nodes: []graph.Node{
-			{Kind: graph.NodeKindFile, Path: fileA, Language: graph.LangGo},
-			{Kind: graph.NodeKindPackage, Path: "vendor.example/sdk", Language: graph.LangGo},
-		},
-		Edges: []graph.Edge{{From: nodeA, To: "package:vendor.example/sdk", Kind: graph.EdgeKindImports,
-			Language: graph.LangGo, StrengthHint: string(relationship.StrengthFunctional)}},
-	}})
-	modules := twoModules()
-	source := modules[moduleA]
-	source.Volatility = volLow
-	modules[moduleA] = source
-	p := relationshipPolicy(modules)
-	p.Topology.ExternalSystems = map[string]policy.ExternalSystemDef{
-		"vendor": {Targets: []string{"vendor.example/**"}, Volatility: volHigh},
-	}
-	got := analysis.Analyze(analysis.Input{Graph: g, Policy: p})
-	edge := onlyEdge(t, got)
-	if edge.Distance != relationship.DistanceExternal || edge.Volatility != relationship.VolatilityHigh {
-		t.Fatalf("external distance/volatility = %s/%s, want declared_external/high", edge.Distance, edge.Volatility)
-	}
-	// A declared external target has no declared surface, so it has no
-	// strength: the edge abstains and raises no advisory (not a clean score).
-	if edge.Strength != relationship.StrengthUnknown || edge.Classified.Score.Scored {
-		t.Fatalf("external strength %q, scored %v: want unknown and abstained", edge.Strength, edge.Classified.Score.Scored)
-	}
-	if len(got.Assessment.AdvisoryCandidates) != 0 {
-		t.Fatalf("advisories = %d, want 0 for an abstained edge", len(got.Assessment.AdvisoryCandidates))
 	}
 }

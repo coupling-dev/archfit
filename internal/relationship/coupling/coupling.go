@@ -27,18 +27,11 @@ const (
 type Distance = relationship.Distance
 
 // Distance constants (spec §18).
-// DistanceExternal is a config-declared external integration seam
-// (`external_systems:`) — book Ch10 Example 1, cross-vendor integration, the
-// far end of the distance ladder (D=10). Only DECLARED external targets get
-// it; undeclared external edges stay DistanceUnknown and are excluded from
-// coupling_balance (scoring every library import at D=10 would flood the
-// metric with vendor noise).
 const (
 	DistanceSameModule           = relationship.DistanceSameModule
 	DistanceCrossModule          = relationship.DistanceCrossModule
 	DistanceCrossModuleDiffOwner = relationship.DistanceCrossModuleDiffOwner
 	DistanceCrossDeployUnit      = relationship.DistanceCrossDeployUnit
-	DistanceExternal             = relationship.DistanceExternal
 	DistanceUnknown              = relationship.DistanceUnknown
 )
 
@@ -116,11 +109,10 @@ type DistanceBasis string
 // DistanceBasis signal constants. DistanceBasisUnknown (empty string) is used for
 // same_module and unknown-distance edges and omits from JSON output via omitempty.
 const (
-	DistanceBasisUnknown    DistanceBasis = ""                  // same_module or unknown distance
-	DistanceBasisModule     DistanceBasis = "module_boundary"   // a module boundary with no owner or deploy-unit change
-	DistanceBasisOwnership  DistanceBasis = "ownership"         // the owner changes across the boundary
-	DistanceBasisDeployUnit DistanceBasis = "deploy_unit"       // the deploy unit changes across the boundary
-	DistanceBasisExternal   DistanceBasis = "declared_external" // target matched an external_systems entry
+	DistanceBasisUnknown    DistanceBasis = ""                // same_module or unknown distance
+	DistanceBasisModule     DistanceBasis = "module_boundary" // a module boundary with no owner or deploy-unit change
+	DistanceBasisOwnership  DistanceBasis = "ownership"       // the owner changes across the boundary
+	DistanceBasisDeployUnit DistanceBasis = "deploy_unit"     // the deploy unit changes across the boundary
 )
 
 // EdgeScore is the pure score result carried by a classified relationship.

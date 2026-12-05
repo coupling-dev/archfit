@@ -240,42 +240,6 @@ func TestEncapsulation_UnknownExcludedFromDenominator(t *testing.T) {
 	}
 }
 
-func TestEncapsulation_DeclaredExternalExcludedFromDenominator(t *testing.T) {
-	// 1 contract + 1 intrusive cross-boundary edge, plus 1 declared-external edge
-	// (DistanceExternal). A vendor seam has no public/internal glob boundary to
-	// honor, so it must not count toward the cross-boundary denominator: value
-	// must stay 1/2 = 0.5, not 2/3 (which would count the external edge as
-	// contract-classified boundary evidence).
-	nodeA := metricstest.Node{Kind: metricstest.NodeKindFile, Path: pathA}
-	nodeB := metricstest.Node{Kind: metricstest.NodeKindFile, Path: pathB}
-	nodeC := metricstest.Node{Kind: metricstest.NodeKindFile, Path: pathC}
-	nodeD := metricstest.Node{Kind: metricstest.NodeKindFile, Path: pathD}
-
-	edges := []metricstest.Edge{
-		{From: nodeA.ID(), To: nodeB.ID(), Kind: metricstest.EdgeKindImports},
-		{From: nodeA.ID(), To: nodeC.ID(), Kind: metricstest.EdgeKindImports},
-		{From: nodeA.ID(), To: nodeD.ID(), Kind: metricstest.EdgeKindImports},
-	}
-	g := metricstest.NewFixture([]metricstest.Node{nodeA, nodeB, nodeC, nodeD}, edges)
-
-	cross := relationship.DistanceCrossModuleDiffOwner
-	idx := metricstest.Index{
-		metricstest.ImportKey(nodeA.ID(), nodeB.ID()): {Strength: relationship.StrengthContract, Distance: cross},
-		metricstest.ImportKey(nodeA.ID(), nodeC.ID()): {Strength: relationship.StrengthIntrusive, Distance: cross},
-		metricstest.ImportKey(nodeA.ID(), nodeD.ID()): {Strength: relationship.StrengthContract, Distance: relationship.DistanceExternal},
-	}
-
-	m := boundary.EncapsulationMetric{}
-	result := m.Calculate(signal.CommonInput{Relationships: metricstest.Classify(g, idx)})
-
-	if !metricstest.ApproxEqual(result.Value, 0.5) {
-		t.Errorf("expected value 0.5 (declared-external excluded) got %v", result.Value)
-	}
-	if result.Confidence != "high" {
-		t.Errorf("expected confidence high (2 of 2 real cross edges classified) got %q", result.Confidence)
-	}
-}
-
 func TestEncapsulation_FunctionalAndModelExcluded(t *testing.T) {
 	// 1 contract + 1 intrusive + 2 functional + 1 model cross-boundary edges.
 	// Functional and model are normal public coupling, not boundary verdicts, so

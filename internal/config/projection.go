@@ -30,7 +30,7 @@ func (c Config) PolicySnapshot() policy.PolicySnapshot {
 			deployUnits[name] = def.DeployUnit
 		}
 	}
-	topology := policy.TopologyView{Modules: c.Modules, Layers: c.Layers, ModuleMap: policy.BuildModuleMap(c.Modules), ExternalSystems: c.ExternalSystems}
+	topology := policy.TopologyView{Modules: c.Modules, Layers: c.Layers, ModuleMap: policy.BuildModuleMap(c.Modules)}
 	relationship := policy.RelationshipPolicy{MinimumSeverity: c.Coupling.MinSeverity, VolatilityCascadeEnabled: c.Coupling.VolatilityCascade}
 	stale := c.ForStaleness()
 	assessment := policy.AssessmentPolicy{

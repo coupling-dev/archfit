@@ -67,7 +67,6 @@ type ClassifiedEdgeSummary struct {
 	ByModulePair                   map[string]int              `json:"by_module_pair,omitempty"`
 	DistributedMonolith            int                         `json:"distributed_monolith,omitempty"`
 	External                       int                         `json:"external,omitempty"`
-	DeclaredExternal               int                         `json:"declared_external,omitempty"`
 	ConnectedModules               int                         `json:"connected_modules,omitempty"`
 	VolatilityProvenance           *VolatilityProvenance       `json:"volatility_provenance,omitempty"`
 	DistanceCompression            *DistanceCompressionSummary `json:"distance_compression,omitempty"`

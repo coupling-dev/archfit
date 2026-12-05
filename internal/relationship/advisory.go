@@ -46,7 +46,6 @@ type ClassifiedEdgeSummary struct {
 	ByModulePair                   map[string]int
 	DistributedMonolith            int
 	External                       int
-	DeclaredExternal               int
 	ConnectedModules               int
 	VolatilityProvenance           *VolatilityProvenance
 	DistanceCompression            *DistanceCompressionSummary

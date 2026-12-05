@@ -41,7 +41,6 @@ const (
 	DistanceCrossModule          Distance = "cross_module"
 	DistanceCrossModuleDiffOwner Distance = "cross_module_different_owner"
 	DistanceCrossDeployUnit      Distance = "cross_deploy_unit"
-	DistanceExternal             Distance = "declared_external"
 	DistanceUnknown              Distance = "unknown"
 )
 
@@ -140,7 +139,7 @@ type Classification struct {
 // identity used by assessment metrics; it is empty when the node is explicitly
 // outside the module map. BoundaryClassified distinguishes that explicit
 // outside-map result from a node a projection failed to classify. FirstParty is
-// false for declared external graph nodes.
+// false for external graph nodes.
 type Node struct {
 	ID                 string
 	Path               string
@@ -220,7 +219,7 @@ func (e Edge) BoundaryClassified() bool {
 // CrossBoundary reports whether the relationship crosses a measured first-party
 // module boundary and is therefore relevant to encapsulation.
 func (e Edge) CrossBoundary() bool {
-	return e.Distance != DistanceSameModule && e.Distance != DistanceUnknown && e.Distance != DistanceExternal
+	return e.Distance != DistanceSameModule && e.Distance != DistanceUnknown
 }
 
 // VolatilityResolved reports whether v is a concrete level assessment can act on.

@@ -63,10 +63,9 @@ func (m EncapsulationMetric) Calculate(in signal.CommonInput) assessmentresult.M
 	var depEdges, allCross, classifiedCross, contractCross, intrusiveCross int
 	for _, e := range in.Relationships.DependencyEdges() {
 		depEdges++
-		// Cross-boundary: any distance that is not same_module. Declared external
-		// systems are skipped too — encapsulation measures whether access to YOUR
-		// modules goes through their public surface; a vendor seam has no
-		// public/internal glob boundary to honor.
+		// Cross-boundary: any distance that is not same_module or unknown.
+		// Encapsulation measures whether access to YOUR modules goes through their
+		// public surface.
 		if !e.CrossBoundary() {
 			continue
 		}

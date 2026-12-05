@@ -159,7 +159,6 @@ func (c Config) ForClassify() classify.Config {
 		ModuleMap:                policy.BuildModuleMap(c.Modules),
 		BCAdvisoryMinSeverity:    c.Coupling.MinSeverity,
 		VolatilityCascadeEnabled: c.Coupling.VolatilityCascade,
-		ExternalSystems:          c.ExternalSystems,
 	}
 }
 

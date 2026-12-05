@@ -23,8 +23,11 @@ const (
 	publicB             = "services/b/api/**"
 	publicA             = "services/a/api/**"
 	modelB              = "services/b/model/**"
+	fileServicesAImpl   = "file:services/a/impl.go"
 	fileServicesBClient = "file:services/b/api/client.go"
 	sourceGoTypes       = "go/types"
+	extVolMedium        = "medium"
+	extVolHigh          = "high"
 	subdomainCore       = "core"
 	subdomainSupporting = "supporting"
 	subdomainGeneric    = "generic"
@@ -261,7 +264,7 @@ func TestRun(t *testing.T) {
 
 func TestRun_AttachesDeterministicConnascenceEvidence(t *testing.T) {
 	edge := graph.Edge{
-		From:     extFromGo,
+		From:     fileServicesAImpl,
 		To:       fileServicesBClient,
 		Kind:     graph.EdgeKindImports,
 		Language: graph.LangGo,
@@ -288,7 +291,7 @@ func TestRun_AttachesDeterministicConnascenceEvidence(t *testing.T) {
 
 func TestRun_ConnascenceAbstainsWithoutExtractorEvidence(t *testing.T) {
 	edge := graph.Edge{
-		From:     extFromGo,
+		From:     fileServicesAImpl,
 		To:       fileServicesBClient,
 		Kind:     graph.EdgeKindImports,
 		Language: graph.LangGo,

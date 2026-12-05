@@ -321,7 +321,6 @@ type DistanceContext struct {
 	OwnerModel                string         `json:"owner_model"`
 	DistanceBasis             map[string]int `json:"distance_basis,omitempty"`
 	DeployUnitDetectedModules int            `json:"deploy_unit_detected_modules,omitempty"`
-	DeclaredExternalSystems   int            `json:"declared_external_systems,omitempty"`
 	RuntimeAsyncRelations     int            `json:"runtime_async_relations,omitempty"`
 	RuntimeAsyncKinds         map[string]int `json:"runtime_async_kinds,omitempty"`
 	Interpretation            string         `json:"interpretation"`

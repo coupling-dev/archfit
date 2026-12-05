@@ -44,7 +44,7 @@ func populatedResult() result.Result {
 		ByKind: map[string]int{"name": 3}, BySource: map[string]int{"go/types": 3}, Unmeasured: []string{"timing"},
 		Roadmap: []evidence.ConnascenceRoadmapItem{{Kind: "name", CurrentStatus: "deterministic_static", Sources: []string{"go/types"}, RelatedSignals: []string{"x"}, UpgradeTrigger: "y"}}}
 	r.DistanceContext = &evidence.DistanceContext{OwnerModel: "codeowners", DistanceBasis: map[string]int{"code_structure": 3}, DeployUnitDetectedModules: 1,
-		DeclaredExternalSystems: 1, RuntimeAsyncRelations: 1, RuntimeAsyncKinds: map[string]int{blockQueue: 1}, Interpretation: "i", RuntimeInterpretation: "ri"}
+		RuntimeAsyncRelations: 1, RuntimeAsyncKinds: map[string]int{blockQueue: 1}, Interpretation: "i", RuntimeInterpretation: "ri"}
 	r.DistanceConfigCandidates = []evidence.DistanceConfigCandidate{{SourceBlock: "runtime_async", Module: "a", Target: blockNats, IntegrationKind: blockQueue, Count: 1,
 		EvidenceSites:         []evidence.DistanceConfigEvidenceSite{{File: blockFileA, Line: 7, Kind: "publish", Language: "go", Target: blockNats}},
 		SuggestedReviewAction: "declare external_systems.nats"}}

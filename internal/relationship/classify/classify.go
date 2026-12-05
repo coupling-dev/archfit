@@ -26,8 +26,8 @@ const (
 	subdomainGeneric    = "generic"
 )
 
-// volatility level literals accepted in config (`volatility:` on modules and
-// external_systems entries; "legacy" is a module-only alias for frozen).
+// volatility level literals accepted in config (`volatility:` on modules;
+// "legacy" is a module-only alias for frozen).
 const (
 	volatilityHigh   = "high"
 	volatilityMedium = "medium"
@@ -61,10 +61,9 @@ func Run(g *graph.Graph, c Config) coupling.Index {
 	scorer := scoring.DefaultScorer()
 
 	effectiveVol := computeEffectiveVolatility(g, mm, c)
-	extSystems := buildExternalSystemIndex(c.ExternalSystems)
 
 	for _, e := range g.Edges() {
-		cl := classify(e, mm, c, effectiveVol, extSystems)
+		cl := classify(e, mm, c, effectiveVol)
 		// Score every edge whose distance is known; unknown-distance edges are
 		// not scored (zero EdgeScore). A same-module edge has no strength
 		// (resolveStrength), so the scorer abstains on it and the local_coupling
@@ -362,22 +361,12 @@ func inheritAncestorAttrs(ancestor policy.ModuleDef, paths []string) policy.Modu
 	}
 }
 
-// matchesAnyGlob reports whether path matches any of the given glob patterns.
-func matchesAnyGlob(path string, globs []string) bool {
-	for _, pattern := range globs {
-		if matched, _ := doublestar.Match(pattern, path); matched {
-			return true
-		}
-	}
-	return false
-}
-
 // classify computes a Classification for a single edge.
 //
 // ExplicitnessHint on the edge overrides the config-glob-derived explicitness
 // when non-empty ("explicit" or "implicit"). Severity is set in Run after the
 // book score is computed (cl.Score.Band → cl.Severity).
-func classify(e graph.Edge, mi moduleIndex, c Config, effectiveVol map[string]coupling.Volatility, extSystems externalSystemIndex) coupling.Classification {
+func classify(e graph.Edge, mi moduleIndex, c Config, effectiveVol map[string]coupling.Volatility) coupling.Classification {
 	modules := c.Modules
 	fromPath := pathFromID(e.From)
 	toPath := pathFromID(e.To)
@@ -386,9 +375,8 @@ func classify(e graph.Edge, mi moduleIndex, c Config, effectiveVol map[string]co
 
 	// --- Distance & volatility ---
 	// Every strength balance.StrengthOf gives takes the target's volatility: the
-	// upstream module's volatility decides (the surfaces design 6.1). A
-	// declared external target keeps its own declared volatility.
-	dist, distBasis, vol := resolveDistanceVolatility(fromPath, toPath, mi, c, effectiveVol, extSystems)
+	// upstream module's volatility decides (the surfaces design 6.1).
+	dist, distBasis, vol := resolveDistanceVolatility(fromPath, toPath, mi, c, effectiveVol)
 
 	// --- Explicitness ---
 	// ExplicitnessHint from the extractor (AST signal) takes precedence over the
@@ -473,27 +461,9 @@ func connascenceKind(kind string) (coupling.ConnascenceKind, bool) {
 
 // resolveDistanceVolatility computes the distance token and the effective
 // volatility for an edge.
-//
-// Declared external system (`external_systems:`), book Ch10 Example 1: a
-// declared cross-vendor integration seam sits at the distance ladder's far end
-// and ENTERS scoring, carrying the declared volatility (default low). Only a
-// DECLARED external target gets D=10; an undeclared external edge keeps the
-// disclosed exclusion (DistanceUnknown → classified_edges.external) — scoring
-// every library import at D=10 would flood the metric with vendor noise. The
-// match is gated on the TARGET's own resolution, not the composite distance:
-// classifyDistance also returns DistanceUnknown when only the SOURCE is
-// unresolved, and an edge into a real declared module must never be re-labelled
-// external just because an external glob overlaps that module's path space.
-func resolveDistanceVolatility(fromPath, toPath string, mi moduleIndex, c Config, effectiveVol map[string]coupling.Volatility, extSystems externalSystemIndex) (coupling.Distance, coupling.DistanceBasis, coupling.Volatility) {
+func resolveDistanceVolatility(fromPath, toPath string, mi moduleIndex, c Config, effectiveVol map[string]coupling.Volatility) (coupling.Distance, coupling.DistanceBasis, coupling.Volatility) {
 	modules := c.Modules
 	dist, distBasis := classifyDistance(fromPath, toPath, mi, modules)
-	if dist == coupling.DistanceUnknown {
-		if _, toOK := mi.moduleFor(toPath); !toOK {
-			if v, ok := extSystems.match(toPath); ok {
-				return coupling.DistanceExternal, coupling.DistanceBasisExternal, v
-			}
-		}
-	}
 	return dist, distBasis, classifyVolatilityEffective(toPath, mi, modules, effectiveVol)
 }
 

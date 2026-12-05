@@ -100,9 +100,6 @@ func addSummary(s *relationship.ClassifiedEdgeSummary, c relationship.Classifica
 	if c.DistanceBasis != "" {
 		s.ByDistanceBasis[c.DistanceBasis]++
 	}
-	if distance == relationship.DistanceExternal {
-		s.DeclaredExternal++
-	}
 	s.ByStrength[string(strength)]++
 	s.ByDistance[string(distance)]++
 	s.ByVolatility[string(volatility)]++
@@ -232,7 +229,7 @@ func (a *unratedAccumulator) names() []string {
 type spanAccumulator struct{ boundary, ancestor map[int]int }
 
 func (a *spanAccumulator) add(tree classify.Containment, from, to string, distance relationship.Distance) {
-	if distance == relationship.DistanceSameModule || distance == relationship.DistanceUnknown || distance == relationship.DistanceExternal || from == "" || to == "" {
+	if distance == relationship.DistanceSameModule || distance == relationship.DistanceUnknown || from == "" || to == "" {
 		return
 	}
 	span := classify.HierarchySpan(tree, from, to)

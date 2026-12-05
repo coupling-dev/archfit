@@ -66,31 +66,6 @@ func TestUnbalancedEdge_ZeroCount(t *testing.T) {
 	}
 }
 
-func TestUnbalancedEdge_DeclaredExternalNotCounted(t *testing.T) {
-	// intrusive + high volatility, but distance=declared_external. distanceRank
-	// routes DistanceExternal to the default (excluded) case by design (frozen v2
-	// metric — declared external seams stay out of it), so this must NOT count as
-	// an unbalanced edge even though strength and volatility both qualify.
-	nodeA := metricstest.Node{Kind: metricstest.NodeKindFile, Path: pathA}
-	nodeB := metricstest.Node{Kind: metricstest.NodeKindFile, Path: pathB}
-	e := metricstest.Edge{From: nodeA.ID(), To: nodeB.ID(), Kind: metricstest.EdgeKindImports}
-
-	idx := metricstest.Index{
-		metricstest.ImportKey(nodeA.ID(), nodeB.ID()): metricstest.Classification{
-			Strength:   relationship.StrengthIntrusive,
-			Distance:   relationship.DistanceExternal,
-			Volatility: relationship.VolatilityHigh,
-		},
-	}
-
-	m := boundary.UnbalancedEdgeMetric{}
-	result := m.Calculate(signal.CommonInput{Relationships: metricstest.BuildRelationships([]metricstest.Node{nodeA, nodeB}, []metricstest.Edge{e}, idx)})
-
-	if result.Value != 0 {
-		t.Errorf("expected value 0 (declared_external excluded, not counted as unbalanced) got %v", result.Value)
-	}
-}
-
 func TestUnbalancedEdge_UnknownVolatilityIsNA(t *testing.T) {
 	// An intrusive cross-module edge IS a candidate, but its volatility is unknown
 	// (no churn data, no subdomain config). The high-volatility test cannot be

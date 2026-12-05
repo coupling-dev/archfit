@@ -43,8 +43,6 @@ const (
 const maxStrengthOrdinal = 8.0
 
 // maxDistanceOrdinal is the normalisation denominator for distance (cross_deploy=5).
-// external (ordinal 6, added post-freeze) saturates at the 1.0 ceiling instead of
-// bumping this denominator — changing it would shift D_norm for every frozen rung.
 const maxDistanceOrdinal = 5.0
 
 // intrusiveFloor is the minimum score for any intrusive-strength edge (band low).

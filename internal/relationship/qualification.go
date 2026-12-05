@@ -2,8 +2,7 @@ package relationship
 
 // IsModuleBoundary reports whether a distance token names a module boundary.
 // Under bc_score.v7 every boundary sits at the same rung (D=9); owner and deploy
-// unit only name it. Same module, unknown and declared-external are not seam
-// boundaries.
+// unit only name it. Same module and unknown are not seam boundaries.
 func IsModuleBoundary(d Distance) bool {
 	return d == DistanceCrossModule || d == DistanceCrossModuleDiffOwner || d == DistanceCrossDeployUnit
 }

@@ -4,7 +4,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"io"
-	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -13,9 +12,8 @@ import (
 )
 
 // ClassificationHash fingerprints the policy leaves that change the compared
-// facts without being modules: the volatility cascade, the declared external
-// systems, the function-size threshold, and the
-// metrics switched off with `enabled: false`.
+// facts without being modules: the volatility cascade, the function-size
+// threshold, and the metrics switched off with `enabled: false`.
 //
 // Comparability reads this hash, never the raw config bytes. Comments, waivers,
 // rules, gates and `reviewed_at` decide findings and what blocks, not what is
@@ -37,24 +35,5 @@ func ClassificationHash(p policy.PolicySnapshot) string {
 	}
 	sort.Strings(disabled)
 	write("disabled_metrics", strconv.Quote(strings.Join(disabled, ",")))
-	names := make([]string, 0, len(p.Topology.ExternalSystems))
-	for name := range p.Topology.ExternalSystems {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	for _, name := range names {
-		def := p.Topology.ExternalSystems[name]
-		volatility := def.Volatility
-		if volatility == "" {
-			volatility = "low" // the documented default
-		}
-		targets := slices.Clone(def.Targets)
-		sort.Strings(targets)
-		quoted := make([]string, len(targets))
-		for i, target := range targets {
-			quoted[i] = strconv.Quote(target) // quoting keeps ["a","b"] distinct from ["a\x02b"]
-		}
-		write("external", strconv.Quote(name), volatility, strings.Join(quoted, ","))
-	}
 	return hex.EncodeToString(h.Sum(nil))
 }
