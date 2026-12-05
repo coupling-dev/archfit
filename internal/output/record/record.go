@@ -51,6 +51,15 @@ type Options struct {
 // noteGap separates a next step from its note, as in design 8.1.
 const noteGap = "     "
 
+// NextLine is the step as the record prints it after "next: ": the text, then
+// the note in parentheses.
+func NextLine(n result.Next) string {
+	if n.Note == "" {
+		return n.Text
+	}
+	return n.Text + noteGap + "(" + n.Note + ")"
+}
+
 // Result writes the record of a check result: its errors in the order
 // given, its unknown reasons, then its status line.
 func Result(w io.Writer, r result.Result, opts Options) error {
@@ -197,11 +206,7 @@ func writeDetails(b *strings.Builder, why, instead string, balance *result.Balan
 		b.WriteString("  " + surfaceLine(*surface) + "\n")
 	}
 	if next != nil {
-		b.WriteString("  next: " + next.Text)
-		if next.Note != "" {
-			b.WriteString(noteGap + "(" + next.Note + ")")
-		}
-		b.WriteString("\n")
+		b.WriteString("  next: " + NextLine(*next) + "\n")
 	}
 }
 

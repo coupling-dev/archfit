@@ -19,6 +19,8 @@ func TestStatusLines(t *testing.T) {
 		want []string
 	}{
 		{"fail", request.StatusInput{Verdict: result.StatusFail, Fresh: true}, []string{failedRow, `next: archfit request -m "<why you need it>"`}},
+		{"fail with a fix next step", request.StatusInput{Verdict: result.StatusFail, Fresh: true, FailNext: "fix the code"}, []string{failedRow, "next: fix the code"}},
+		{"fail with a request next step and a note", request.StatusInput{Verdict: result.StatusFail, Fresh: true, FailNext: `archfit request -m "<why you need it>"     (do not copy the code)`}, []string{failedRow, `next: archfit request -m "<why you need it>"     (do not copy the code)`}},
 		{"pass", request.StatusInput{Verdict: result.StatusPass, Fresh: true}, []string{"✓ change   ✓ check", "next: push and open a pull request"}},
 		{"story", request.StatusInput{Verdict: result.StatusFail, Fresh: true, StoryText: story}, []string{"✓ change   ✗ check   ● ask #40   ○ answer   ○ policy   ○ re-check", "request #40 waits for @alexei-led since 09:12 (about 1 minute of their time).", "next: wait, or work on something else. The check runs again by itself when #40 is answered."}},
 		{"terminal escapes", request.StatusInput{Verdict: result.StatusFail, Fresh: true, StoryText: `<!-- archfit-story v1 {"steps":{"change":"done","check":"failed"},"request":40,"waiting_for":"a\u001b[31mb\u0007","since":"2026-11-22T09:12:00Z","next":"safe \u001b[31mred\u001b[0m\ntext"} -->`}, []string{failedRow, "request #40 waits for @ab since 09:12 (about 1 minute of their time).", "next: safe redtext"}},
