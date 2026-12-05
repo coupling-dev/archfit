@@ -509,7 +509,7 @@ Hooks (install them: archfit doctor --fix):
 | Optional, for the report | `go`, `cargo-modules`, `archfit-roslyn` | `report` measures less. The check never runs these tools. |
 
 - **The tool rows.** A tool is `ok`, `missing`, or `invalid`. The text lists the tools for the languages in the checkout, and the JSON lists all of them. See [Install analyzers](languages.md#install-analyzers). For .NET, `doctor` fails if the SDK pin of `global.json` cannot be met.
-- **The workflow pin.** `doctor` compares the engine with the version comment after the Action step, such as `# v0.10.4`. If the comment is missing or does not agree, `doctor` says that it cannot tell.
+- **The workflow pin.** `doctor` compares the engine with the version comment after the Action step, such as `# v0.10.5`. If the comment is missing or does not agree, `doctor` says that it cannot tell.
 - **The owners.** If no person is in `owners`, the text check fails with `next: put a person's GitHub login in owners in .archfit.yaml`. The JSON does not have this check.
 
 ### Hooks
