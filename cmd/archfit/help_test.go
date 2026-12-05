@@ -32,3 +32,14 @@ func TestUsageErrorsAreOnStderrAndExit2(t *testing.T) {
 		}
 	}
 }
+
+func TestCanHelpShowsBothArgumentsAsRequired(t *testing.T) {
+	t.Parallel()
+	code, stdout, stderr := runArchfit(t, cmdCan, flagHelp)
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	if want := "Usage: archfit can <from> <to> [flags]"; !strings.Contains(stdout, want) {
+		t.Errorf("help lacks %q:\n%s", want, stdout)
+	}
+}

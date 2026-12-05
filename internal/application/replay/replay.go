@@ -36,6 +36,7 @@ import (
 	"fmt"
 	"regexp"
 	"strconv"
+	"strings"
 
 	"github.com/coupling-dev/archfit/internal/model/result"
 )
@@ -137,9 +138,14 @@ type Example struct {
 type Look struct {
 	// Name is Change.Name.
 	Name string
+	// Label is Change.Label.
+	Label string
 	// Status is what an owner would see on it: fail, waiting or unknown.
 	// A change with no parent, or a check that could not run, is unknown.
 	Status string
+	// Cause is the short reason: the first unknown reason or error of the
+	// check, or why no check ran.
+	Cause string
 }
 
 // Result is what a replay found.
@@ -182,7 +188,7 @@ func (s Service) Run(ctx context.Context, n int) (Result, error) {
 			res.Stopped = true
 			break
 		}
-		class, what, err := s.judge(ctx, c)
+		class, what, cause, err := s.judge(ctx, c)
 		if err != nil && ctx.Err() != nil {
 			res.Stopped = true
 			break
@@ -199,7 +205,7 @@ func (s Service) Run(ctx context.Context, n int) (Result, error) {
 		default:
 			res.Look++
 			if len(res.LookAt) < maxExamples {
-				res.LookAt = append(res.LookAt, Look{Name: c.Name(), Status: what})
+				res.LookAt = append(res.LookAt, Look{Name: c.Name(), Label: c.Label(), Status: what, Cause: cause})
 			}
 		}
 	}
@@ -215,30 +221,47 @@ const (
 )
 
 // judge classifies one change. what is the first error that asks an owner,
-// or the status of a change to look at.
-func (s Service) judge(ctx context.Context, c Change) (cl class, what string, err error) {
+// or the status of a change to look at; cause is the reason for that status.
+func (s Service) judge(ctx context.Context, c Change) (cl class, what, cause string, err error) {
 	unknown := string(result.StatusUnknown)
 	if c.Parent == "" {
-		return classLook, unknown, nil
+		return classLook, unknown, "no parent commit in this clone", nil
 	}
 	r, err := s.Checker.Check(ctx, c)
 	if err != nil {
-		return classLook, unknown, err
+		return classLook, unknown, firstLine(err.Error()), err
 	}
 	switch r.Status {
 	case result.StatusPass:
-		return classPassed, "", nil
+		return classPassed, "", "", nil
 	case result.StatusFail:
 		for _, e := range r.Errors {
 			if e.Next.Kind == result.NextCommand {
-				return classAsked, e.What, nil
+				return classAsked, e.What, "", nil
 			}
 		}
 	}
 	if r.Status == "" {
-		return classLook, unknown, nil
+		return classLook, unknown, "the check gave no status", nil
 	}
-	return classLook, string(r.Status), nil
+	return classLook, string(r.Status), lookCause(r), nil
+}
+
+// lookCause is the first reason a check did not pass a change: an unknown
+// reason, else an error, else the summary line of the record.
+func lookCause(r result.Result) string {
+	switch {
+	case len(r.Unknown) > 0:
+		return r.Unknown[0].What
+	case len(r.Errors) > 0:
+		return r.Errors[0].What
+	}
+	return r.Summary
+}
+
+func firstLine(s string) string {
+	line, _, _ := strings.Cut(s, "\n")
+	return line
 }
 
 // linear reports whether the changes hold no merge commit.

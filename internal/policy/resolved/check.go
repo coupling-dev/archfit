@@ -170,10 +170,21 @@ func editDistance(a, b string) int {
 // against files, as ModuleOf matches them. files are repository-relative and
 // slash-separated. The error lists every message, one per line.
 func (p Policy) CheckTree(files []string) error {
+	return p.checkTree(files, true)
+}
+
+// CheckOlderTree is CheckTree for a tree older than the policy: a glob that
+// matches no file there names code that did not exist yet, so it is not an
+// error. Every other message of CheckTree stays.
+func (p Policy) CheckOlderTree(files []string) error {
+	return p.checkTree(files, false)
+}
+
+func (p Policy) checkTree(files []string, needMatch bool) error {
 	var m messages
 	dirs := directories(files)
 	for _, g := range p.pathGlobs() {
-		if !matchesAny(g.glob, files) && (!g.dirs || !matchesAny(g.glob, dirs)) {
+		if needMatch && !matchesAny(g.glob, files) && (!g.dirs || !matchesAny(g.glob, dirs)) {
 			m.add(g.key, "%q matches no file", g.glob)
 		}
 	}
@@ -189,7 +200,7 @@ func (p Policy) CheckTree(files []string) error {
 		})
 		ownDirs := directories(own)
 		for _, g := range p.Modules[name].Model {
-			if !matchesAny(g, own) && !matchesAny(g, ownDirs) {
+			if needMatch && !matchesAny(g, own) && !matchesAny(g, ownDirs) {
 				m.add("modules."+name+".model", "%q matches no file of the module", g)
 			}
 		}

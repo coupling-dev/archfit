@@ -9,8 +9,8 @@ import (
 // CanCmd is `archfit can <from> <to>` (internal/application/canquery): may
 // this dependency or library be used. It reads a version 1 policy.
 type CanCmd struct {
-	From    string `arg:"" optional:"" help:"The code that would depend: a file, a directory or a module."`
-	To      string `arg:"" optional:"" help:"What it would use: a file, a directory, a module, a Go package or a library."`
+	From    string `arg:"" help:"The code that would depend: a file, a directory or a module."`
+	To      string `arg:"" help:"What it would use: a file, a directory, a module, a Go package or a library."`
 	Format  string `help:"Output: text or json." enum:"text,json" default:"text"`
 	Verbose bool   `help:"Add the policy digest and the engine version."`
 	Dir     string `short:"C" name:"directory" help:"Run in DIR instead of the current directory." placeholder:"DIR"`
