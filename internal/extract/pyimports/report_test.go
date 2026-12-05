@@ -40,7 +40,7 @@ func TestReportQueryUsesTheResolverInventory(t *testing.T) {
 			if !errors.Is(err, tc.want) {
 				t.Fatalf("err=%v, want %v", err, tc.want)
 			}
-			if err == nil && (len(facts.Edges) != 1 || facts.Edges[0].From != "module:app.a" || facts.Edges[0].To != "module:app.plugins.b" || facts.Edges[0].Kind != graph.EdgeKindUsesInternal || facts.Edges[0].Locations[0].File != srcA) {
+			if err == nil && (len(facts.Edges) != 1 || facts.Edges[0].From != "file:src/app/a.py" || facts.Edges[0].To != "file:src/app/plugins/b.py" || facts.Edges[0].Kind != graph.EdgeKindUsesInternal || facts.Edges[0].Locations[0].File != srcA) {
 				t.Errorf("query edge = %+v", facts.Edges)
 			}
 		})

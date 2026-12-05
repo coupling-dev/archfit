@@ -100,13 +100,15 @@ func (e *Extractor) Extract(ctx context.Context, s scope.Scope) (graph.Facts, ev
 	cov.FilesSeen = len(parsed.Sources)
 	facts := graph.Facts{Language: graph.LangPython}
 	for _, file := range parsed.Sources {
-		facts.Nodes = append(facts.Nodes, graph.Node{Kind: graph.NodeKindModule, Path: parsed.Modules[file], Language: graph.LangPython})
+		facts.Nodes = append(facts.Nodes, graph.Node{Kind: graph.NodeKindFile, Path: file, Language: graph.LangPython})
 	}
 	var gaps []string
 	for _, imp := range parsed.Imports {
 		target, confidence := "module:"+imp.Module, "high"
 		kind := importEdgeKind(e.cfg.Internal, imp.Module)
 		switch imp.Kind {
+		case KindFile:
+			target = graph.Node{Kind: graph.NodeKindFile, Path: imp.Target}.ID()
 		case KindExternal:
 			target, confidence, kind = "external:"+imp.Module, "low", graph.EdgeKindImports
 		case KindUnknown:
@@ -114,7 +116,7 @@ func (e *Extractor) Extract(ctx context.Context, s scope.Scope) (graph.Facts, ev
 			gaps = append(gaps, fmt.Sprintf("%s:%d: %s", imp.File, imp.Line, imp.Module))
 		}
 		facts.Edges = append(facts.Edges, graph.Edge{
-			From: "module:" + parsed.Modules[imp.File], To: target,
+			From: graph.Node{Kind: graph.NodeKindFile, Path: imp.File}.ID(), To: target,
 			Kind: kind, Language: graph.LangPython, Confidence: confidence,
 			Locations:        []graph.Location{{File: imp.File, Line: imp.Line}},
 			ConnascenceHints: []graph.ConnascenceHint{{Kind: graph.ConnascenceName, Source: ToolName, Detail: "dotted import"}},
@@ -162,11 +164,11 @@ func QueryEdge(root string, cfg evidenceports.ExtractConfig, from, target string
 	return graph.Facts{
 		Language: graph.LangPython,
 		Nodes: []graph.Node{
-			{Kind: graph.NodeKindModule, Path: importer, Language: graph.LangPython},
-			{Kind: graph.NodeKindModule, Path: imported, Language: graph.LangPython},
+			{Kind: graph.NodeKindFile, Path: from, Language: graph.LangPython},
+			{Kind: graph.NodeKindFile, Path: modules[imported], Language: graph.LangPython},
 		},
 		Edges: []graph.Edge{{
-			From: "module:" + importer, To: "module:" + imported,
+			From: graph.Node{Kind: graph.NodeKindFile, Path: from}.ID(), To: graph.Node{Kind: graph.NodeKindFile, Path: modules[imported]}.ID(),
 			Kind: importEdgeKind(cfg.Internal, imported), Language: graph.LangPython, Confidence: "high",
 			Locations: []graph.Location{{File: from}},
 		}},

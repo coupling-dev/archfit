@@ -70,12 +70,12 @@ func TestPythonReportUsesParser(t *testing.T) {
 		line       int
 		confidence string
 	}{
-		{"module:app.plugins.adapter", 1, "high"},
+		{"file:src/app/plugins/adapter.py", 1, "high"},
 		{"external:os", 2, "low"},
 		{"module:app.missing", 3, "low"},
 	} {
 		edge, ok := found[tc.target]
-		if !ok || edge.From != "module:app.core" || edge.Confidence != tc.confidence || len(edge.Locations) != 1 || edge.Locations[0].File != "src/app/core.py" || edge.Locations[0].Line != tc.line {
+		if !ok || edge.From != "file:src/app/core.py" || edge.Confidence != tc.confidence || len(edge.Locations) != 1 || edge.Locations[0].File != "src/app/core.py" || edge.Locations[0].Line != tc.line {
 			t.Errorf("edge to %s = %+v, want located Python import", tc.target, edge)
 		}
 	}
