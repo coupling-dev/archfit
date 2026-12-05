@@ -27,18 +27,13 @@ Eight goals decide the structure. Each section below shows the mechanism behind 
 
 ## Terms
 
-This page uses one name for each concept.
+This page uses the terms of the [glossary](glossary.md), such as policy, module, error, exception, status, and record. It adds five engine terms:
 
 | Term | Meaning |
 | --- | --- |
-| Policy | `.archfit.yaml`: owners, layers, modules, rules, and exceptions. |
-| Module | A named set of path globs. A module has a layer, a volatility, and can have a public surface. |
 | Fact | One observation from a tree: an import, a source file, or a string literal. |
 | Unknown item | A fact that the engine needs and cannot read. It has a cause: `import`, `tool`, or `base`. |
-| Error | One break of a rule. Its key is the rule and the dependency (`rule`, `from`, `to`). An `unowned` error has its file as the key. An error has one or more sites, each a file and a line. |
-| Exception | A dated policy entry. Until its date, it removes the errors of its key. |
-| Status | The answer for a change: `pass`, `fail`, or `unknown`. Only the App sets `waiting`. |
-| Record | The text output of `check` or `can`. Each error has a `why` line and a `next` line. |
+| Site | A file and a line of an error. An error has one or more sites. |
 | Evidence | The facts of a report run, with the completeness of each. |
 | Dimension | One of the nine areas that `archfit report` measures, for example `coupling`. |
 
@@ -72,15 +67,7 @@ A `fail` comes before such an `unknown`, because the author must fix the added e
 
 ### Added or existing
 
-The count compares keys. The key of an error is its rule and its dependency.
-
-| On the base | On the head | The error is |
-| --- | --- | --- |
-| The key is absent. | The key is present. | Added. |
-| The key has 2 sites. | The key has 3 sites. | Added. |
-| The key has 2 sites. | The key has 2 sites, in moved code or a renamed file. | Existing. |
-
-`duplication` and `unowned` also need an added line. A valid exception removes the errors of its key from both trees before the count. After its date, the exception is an error of every change while the head still breaks its rule. See [added or existing](configuration.md#added-or-existing) for examples.
+`internal/assessment/count` counts the errors of each tree by key, then compares the head with the base. A valid exception removes the errors of its key from both trees before the count. [Added or existing](configuration.md#added-or-existing) owns the key and the cases.
 
 ### Facts of a tree
 

@@ -1,82 +1,101 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 316" width="1000" height="316" role="img" aria-labelledby="t d"><title id="t">Which base archfit check compares the working tree with</title><desc id="d">Three cases. On a feature branch, the base is the merge base of HEAD and the target branch, and the change is the branch commits and the working tree. On the tip of the target branch, the base is the first parent of HEAD, and the change is the last commit and the working tree. On the first commit of a repository, the base is the empty tree, and every file is in the change.</desc><style>
-text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f2328}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.cmd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:600}
-.h{font-size:14px;font-weight:600}
-.b{font-size:12px;font-weight:600}
-.sub{font-size:12px;fill:#59636e}
-.cap{font-size:11px;fill:#59636e}
-.lane{font-size:11px;font-weight:600;fill:#59636e;letter-spacing:.06em}
-.frame{fill:none;stroke:#d0d7de;stroke-width:1}
-.box{fill:#f6f8fa;stroke:#d0d7de;stroke-width:1.5}
-.cli{fill:#ddf4ff;stroke:#0969da;stroke-width:1.5}
-.you{fill:#f6f8fa;stroke:#8c959f;stroke-width:1.5;stroke-dasharray:5 4}
-.ok{fill:#dafbe1;stroke:#1a7f37;stroke-width:1.5}
-.warn{fill:#fff8c5;stroke:#9a6700;stroke-width:1.5}
-.bad{fill:#ffebe9;stroke:#cf222e;stroke-width:1.5}
-.chg{fill:#fff8c5;stroke:#d4a72c;stroke-width:1}
-.edge{stroke:#8c959f;stroke-width:1.75;fill:none}
-.dash{stroke-dasharray:5 4}
-.sep{stroke:#d0d7de;stroke-width:1}
-.ah{fill:#8c959f}
-.dot{fill:#ffffff;stroke:#8c959f;stroke-width:2}
-.base{fill:#0969da;stroke:#0969da;stroke-width:2}
-.tok{fill:#1a7f37;font-weight:600}
-.twarn{fill:#9a6700;font-weight:600}
-.tbad{fill:#cf222e;font-weight:600}
-.tblue{fill:#0969da;font-weight:600}
-</style><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="frame" x="10" y="10" width="320" height="262" rx="10"/>
-<text class="h" x="170" y="40" text-anchor="middle">On a feature branch</text>
-<text class="sub" x="170" y="236" text-anchor="middle">base: the merge base of HEAD</text>
-<text class="sub" x="170" y="253" text-anchor="middle">and the target branch</text>
-<rect class="frame" x="340" y="10" width="320" height="262" rx="10"/>
-<text class="h" x="500" y="40" text-anchor="middle">On the tip of the target branch</text>
-<text class="sub" x="500" y="236" text-anchor="middle">base: the first parent of HEAD</text>
-<text class="sub" x="500" y="253" text-anchor="middle">change: the last commit</text>
-<rect class="frame" x="670" y="10" width="320" height="262" rx="10"/>
-<text class="h" x="830" y="40" text-anchor="middle">On the first commit</text>
-<text class="sub" x="830" y="236" text-anchor="middle">base: the empty tree</text>
-<text class="sub" x="830" y="253" text-anchor="middle">change: every file</text>
-<line class="edge" x1="40" y1="190" x2="300" y2="190"/>
-<circle class="dot" cx="60" cy="190" r="7"/>
-<circle class="dot" cx="170" cy="190" r="7"/>
-<circle class="dot" cx="280" cy="190" r="7"/>
-<circle class="base" cx="115" cy="190" r="7"/>
-<text class="cap tblue" x="115" y="213" text-anchor="middle">base</text>
-<text class="cap mono" x="280" y="213" text-anchor="middle">origin/main</text>
-<rect class="chg" x="142" y="108" width="168" height="40" rx="20"/>
-<text class="cap twarn" x="226" y="100" text-anchor="middle">the change</text>
-<path class="edge" d="M115,183 C125,150 140,128 155,128"/>
-<line class="edge" x1="162" y1="128" x2="222" y2="128"/>
-<line class="edge dash" x1="229" y1="128" x2="281" y2="128"/>
-<circle class="dot" cx="162" cy="128" r="7"/>
-<circle class="dot" cx="222" cy="128" r="7"/>
-<circle class="dot" cx="288" cy="128" r="7" stroke-dasharray="3 3"/>
-<text class="cap mono" x="222" y="166" text-anchor="middle">HEAD</text>
-<line class="edge" x1="370" y1="160" x2="578" y2="160"/>
-<line class="edge dash" x1="578" y1="160" x2="611" y2="160"/>
-<circle class="dot" cx="390" cy="160" r="7"/>
-<circle class="dot" cx="450" cy="160" r="7"/>
-<circle class="base" cx="510" cy="160" r="7"/>
-<text class="cap tblue" x="510" y="186" text-anchor="middle">base</text>
-<rect class="chg" x="552" y="140" width="92" height="40" rx="20"/>
-<text class="cap twarn" x="598" y="132" text-anchor="middle">the change</text>
-<circle class="dot" cx="572" cy="160" r="7"/>
-<circle class="dot" cx="620" cy="160" r="7" stroke-dasharray="3 3"/>
-<text class="cap mono" x="572" y="198" text-anchor="middle">HEAD =</text>
-<text class="cap mono" x="572" y="212" text-anchor="middle">origin/main</text>
-<rect class="base" x="748" y="148" width="24" height="24" rx="3"/>
-<text class="cap tblue" x="760" y="192" text-anchor="middle">empty tree</text>
-<line class="edge dash" x1="772" y1="160" x2="852" y2="160"/>
-<rect class="chg" x="832" y="140" width="132" height="40" rx="20"/>
-<text class="cap twarn" x="898" y="132" text-anchor="middle">the change</text>
-<circle class="dot" cx="860" cy="160" r="7"/>
-<line class="edge dash" x1="867" y1="160" x2="933" y2="160"/>
-<circle class="dot" cx="940" cy="160" r="7" stroke-dasharray="3 3"/>
-<text class="cap mono" x="860" y="192" text-anchor="middle">HEAD</text>
-<circle class="dot" cx="30" cy="296" r="6"/>
-<text class="cap" x="42" y="300" text-anchor="start">commit</text>
-<circle class="dot" cx="110" cy="296" r="6" stroke-dasharray="3 3"/>
-<text class="cap" x="122" y="300" text-anchor="start">working tree: uncommitted edits are part of the change</text>
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 470" width="1000" height="470" role="img" aria-labelledby="t d">
+<title id="t">The base of the change</title><desc id="d">The check compares HEAD with a base. On a feature branch, the base is the merge base of HEAD and the target branch. On the tip of the target branch, the base is the first parent of HEAD, so the change is the last commit. On the first commit, the base is the empty tree, so the change is every file. Uncommitted edits are part of the change in all three cases.</desc>
+<style>
+.fig{--stage:#f6f8fa;--card:#ffffff;--well:#eaeef2;--ink:#1f2328;--muted:#59636e;--faint:#66707b;--line:#d1d9e0;--strong:#8c959f;--engine-soft:#ddf4ff;--engine-line:#54aeff;--engine-solid:#0969da;--engine-ink:#0550ae;--app-soft:#fbefff;--app-line:#c297ff;--app-solid:#8250df;--app-ink:#6639ba;--ok-soft:#dafbe1;--ok-line:#4ac26b;--ok-solid:#1a7f37;--ok-ink:#116329;--bad-soft:#ffebe9;--bad-line:#ff8182;--bad-solid:#cf222e;--bad-ink:#a40e26;--warn-soft:#fff8c5;--warn-line:#d4a72c;--warn-solid:#9a6700;--warn-ink:#7d4e00;--mute-soft:#eaeef2;--mute-line:#d1d9e0;--mute-solid:#59636e;--mute-ink:#59636e;--y1:#f8fbfe;--y1e:#c9def7;--y2:#eef4fc;--y2e:#b0cff3;--y3:#e1edfb;--y3e:#93bdef;--y4:#d0e3f8;--y4e:#70a8ea;--y5:#bad5f5;--y5e:#4e93e4;--y6:#0969da;--y6e:#0969da}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+@keyframes commands-check-base-a1{0%{opacity:1}33.33%{opacity:1}35.83%{opacity:0.45}100%{opacity:0.45}}
+.fig .commands-check-base-a1{animation:commands-check-base-a1 12s linear infinite}
+@keyframes commands-check-base-a2{0%{opacity:0.45}30.83%{opacity:0.45}33.33%{opacity:1}66.67%{opacity:1}69.17%{opacity:0.45}100%{opacity:0.45}}
+.fig .commands-check-base-a2{animation:commands-check-base-a2 12s linear infinite}
+@keyframes commands-check-base-a3{0%{opacity:0.45}64.17%{opacity:0.45}66.67%{opacity:1}100%{opacity:1}}
+.fig .commands-check-base-a3{animation:commands-check-base-a3 12s linear infinite}
+@keyframes commands-check-base-a4{0%{transform:translate(500px,62px);opacity:0}4.99%{transform:translate(500px,62px);opacity:0}6.17%{transform:translate(500px,62px);opacity:1}12.28%{transform:translate(592.9px,110.31px);opacity:1}12.51%{transform:translate(596.51px,111.92px);opacity:1}12.74%{transform:translate(600.23px,113.08px);opacity:1}12.97%{transform:translate(604.06px,113.77px);opacity:1}13.2%{transform:translate(608px,114px);opacity:1}18.11%{transform:translate(692px,114px);opacity:1}18.34%{transform:translate(696px,114px);opacity:1}18.58%{transform:translate(700px,114px);opacity:1}18.81%{transform:translate(704px,114px);opacity:1}19.04%{transform:translate(708px,114px);opacity:1}23.83%{transform:translate(790px,114px);opacity:1}25.01%{transform:translate(790px,114px);opacity:0}38.32%{transform:translate(580px,226px);opacity:0}39.5%{transform:translate(580px,226px);opacity:1}46.4%{transform:translate(662px,226px);opacity:1}46.73%{transform:translate(666px,226px);opacity:1}47.07%{transform:translate(670px,226px);opacity:1}47.41%{transform:translate(674px,226px);opacity:1}47.74%{transform:translate(678px,226px);opacity:1}57.17%{transform:translate(790px,226px);opacity:1}58.34%{transform:translate(790px,226px);opacity:0}71.66%{transform:translate(520px,362px);opacity:0}72.83%{transform:translate(520px,362px);opacity:1}78.85%{transform:translate(612px,362px);opacity:1}79.11%{transform:translate(616px,362px);opacity:1}79.38%{transform:translate(620px,362px);opacity:1}79.64%{transform:translate(624px,362px);opacity:1}79.9%{transform:translate(628px,362px);opacity:1}90.5%{transform:translate(790px,362px);opacity:1}91.67%{transform:translate(790px,362px);opacity:0}100%{transform:translate(790px,362px);opacity:0}}
+.fig .commands-check-base-a4{animation:commands-check-base-a4 12s linear infinite}
+</style>
+<defs><pattern id="commands-check-base-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern></defs>
+<rect x=".5" y=".5" width="999" height="469" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="468" rx="15.5" fill="url(#commands-check-base-dots)"/>
+<g class="an commands-check-base-a1"><rect x="36" y="28" width="928" height="122" rx="12" class="card"/><g><circle cx="62" cy="58" r="11" class="f-engine"/><text x="62" y="62.4" class="t3 b wh" text-anchor="middle">1</text></g><text x="84" y="63" class="t1">On a feature branch</text><text x="62" y="96" class="t2 mu">base: the merge base of HEAD</text><text x="62" y="114" class="t2 mu">and the target branch</text><rect x="556" y="82" width="392" height="64" rx="14" class="s-engine"/>,<text x="622" y="98" class="t3 b k-engine">the change</text><path d="M400 62L660 62" class="l-n"/><path d="M500 62L600 114" class="l-n"/><path d="M600 114L700 114" class="l-n"/><path d="M710 114L790 114" class="l-n dash"/><circle cx="420" cy="62" r="7" class="f-n"/>,<circle cx="500" cy="62" r="10" class="f-engine"/>,<circle cx="580" cy="62" r="7" class="f-n"/>,<circle cx="660" cy="62" r="7" class="f-n"/><circle cx="600" cy="114" r="8" class="card" style="stroke:var(--engine-solid);stroke-width:2"/><circle cx="700" cy="114" r="10" class="card" style="stroke:var(--engine-solid);stroke-width:2.5"/><text x="500" y="45" class="t3 b k-engine" text-anchor="middle">base</text><text x="660" y="45" class="t3 m mu" text-anchor="middle">origin/main</text><text x="700" y="142" class="t3 m mu" text-anchor="middle">HEAD</text><rect x="790" y="92" width="142" height="44" rx="10" class="card dash"/>,<text x="861" y="111" class="t3 b" text-anchor="middle">working tree</text>,<text x="861" y="127" class="t3 mu" text-anchor="middle">uncommitted edits</text></g>
+<g class="an commands-check-base-a2"><rect x="36" y="164" width="928" height="122" rx="12" class="card"/><g><circle cx="62" cy="194" r="11" class="f-engine"/><text x="62" y="198.4" class="t3 b wh" text-anchor="middle">2</text></g><text x="84" y="199" class="t1">On the tip of the target branch</text><text x="62" y="232" class="t2 mu">base: the first parent of HEAD</text><text x="62" y="250" class="t2 mu">change: the last commit</text><rect x="606" y="192" width="342" height="68" rx="14" class="s-engine"/>,<text x="700" y="208" class="t3 b k-engine">the change</text><path d="M400 226L670 226" class="l-n"/><path d="M680 226L790 226" class="l-n dash"/><circle cx="420" cy="226" r="7" class="f-n"/><circle cx="500" cy="226" r="7" class="f-n"/><circle cx="580" cy="226" r="10" class="f-engine"/><circle cx="670" cy="226" r="10" class="card" style="stroke:var(--engine-solid);stroke-width:2.5"/><text x="580" y="208" class="t3 b k-engine" text-anchor="middle">base</text><text x="670" y="256" class="t3 m mu" text-anchor="middle">HEAD, origin/main</text><rect x="790" y="204" width="142" height="44" rx="10" class="card dash"/>,<text x="861" y="223" class="t3 b" text-anchor="middle">working tree</text>,<text x="861" y="239" class="t3 mu" text-anchor="middle">uncommitted edits</text></g>
+<g class="an commands-check-base-a3"><rect x="36" y="300" width="928" height="122" rx="12" class="card"/><g><circle cx="62" cy="330" r="11" class="f-engine"/><text x="62" y="334.4" class="t3 b wh" text-anchor="middle">3</text></g><text x="84" y="335" class="t1">On the first commit</text><text x="62" y="368" class="t2 mu">base: the empty tree</text><text x="62" y="386" class="t2 mu">change: every file</text><rect x="596" y="328" width="352" height="68" rx="14" class="s-engine"/>,<text x="656" y="344" class="t3 b k-engine">the change</text><path d="M530 362L610 362" class="l-n dash"/><path d="M630 362L790 362" class="l-n dash"/><circle cx="520" cy="362" r="10" class="card dash" style="stroke:var(--engine-solid);stroke-width:2"/><circle cx="620" cy="362" r="10" class="card" style="stroke:var(--engine-solid);stroke-width:2.5"/><text x="520" y="344" class="t3 b k-engine" text-anchor="middle">base</text><text x="520" y="392" class="t3 m mu" text-anchor="middle">empty tree</text><text x="620" y="392" class="t3 m mu" text-anchor="middle">HEAD</text><rect x="790" y="340" width="142" height="44" rx="10" class="card dash"/>,<text x="861" y="359" class="t3 b" text-anchor="middle">working tree</text>,<text x="861" y="375" class="t3 mu" text-anchor="middle">uncommitted edits</text></g>
+<g class="an commands-check-base-a4" opacity="0" style="transform:translate(500px,62px)"><circle r="9.2" class="f-engine" opacity=".2"/><circle r="4.6" class="f-engine"/></g>
 </svg>

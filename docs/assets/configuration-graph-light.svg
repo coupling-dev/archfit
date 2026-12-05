@@ -1,40 +1,160 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" width="1000" height="420" role="img" aria-labelledby="t d"><title id="t">What the graph rules check</title><desc id="d">Two layers: cmd is the outer layer with module app, core is the inner layer with pkg_runtime, pkg_chaos, pkg_container and pkg_util. Grey edges are listed in depends_on and pass. pkg_chaos to pkg_runtime is not listed: graph, ask. pkg_runtime to app goes from the inner layer to the outer one: layers, deny. pkg_util to pkg_container closes a cycle with pkg_container to pkg_util: cycle, deny.</desc><style>
-text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f2328}
-.lbl{font-size:12px;fill:#59636e;letter-spacing:.02em}
-.box{fill:#f6f8fa;stroke:#d0d7de;stroke-width:1.5}
-.card{fill:#ffffff;stroke:#d0d7de;stroke-width:1.5}
-.well{fill:#eaeef2;stroke:#8c959f;stroke-width:1.25;stroke-dasharray:5 4}
-.mod{font-size:15px;font-weight:600}
-.t13{font-size:13px}
-.sub{font-size:12px;fill:#59636e}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
-.monob{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:600}
-.mono11{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;fill:#59636e}
-.cap{font-size:11px;fill:#59636e}
-.edge{stroke:#8c959f;stroke-width:2;fill:none}
-.outer{fill:#f6f8fa;stroke:#afb8c1;stroke-width:1.5}
-.inner{fill:#dafbe1;stroke:#4ac26b;stroke-width:1.5}
-.s-blue{fill:#ddf4ff;stroke:#54aeff;stroke-width:1.5}
-.k-blue{fill:#0550ae}
-.f-blue{fill:#0969da}
-.e-blue{stroke:#0969da;stroke-width:2;fill:none}
-.s-purple{fill:#fbefff;stroke:#c297ff;stroke-width:1.5}
-.k-purple{fill:#6639ba}
-.f-purple{fill:#8250df}
-.e-purple{stroke:#8250df;stroke-width:2;fill:none}
-.s-green{fill:#dafbe1;stroke:#4ac26b;stroke-width:1.5}
-.k-green{fill:#116329}
-.f-green{fill:#1a7f37}
-.e-green{stroke:#1a7f37;stroke-width:2;fill:none}
-.s-red{fill:#ffebe9;stroke:#ff8182;stroke-width:1.5}
-.k-red{fill:#a40e26}
-.f-red{fill:#cf222e}
-.e-red{stroke:#cf222e;stroke-width:2;fill:none}
-.s-amber{fill:#fff8c5;stroke:#d4a72c;stroke-width:1.5}
-.k-amber{fill:#7d4e00}
-.f-amber{fill:#9a6700}
-.e-amber{stroke:#9a6700;stroke-width:2;fill:none}
-.dash{stroke-dasharray:6 5}
-.pillt{font-size:12px;font-weight:600;fill:#ffffff}
-.b{font-weight:600}
-</style><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8c959f"/></marker><marker id="ah-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#cf222e"/></marker><marker id="ah-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9a6700"/></marker><marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0969da"/></marker><marker id="ah-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8250df"/></marker></defs><text x="20" y="26" class="lbl">LAYERS: [core, cmd] · INNER FIRST</text><rect x="20" y="40" width="640" height="104" rx="12" class="outer"/><text x="644" y="62" class="lbl" text-anchor="end">cmd · outer layer</text><rect x="20" y="184" width="640" height="214" rx="12" class="inner"/><text x="644" y="206" class="lbl" text-anchor="end">core · inner layer</text><rect x="200" y="78" width="120" height="50" rx="8" class="card"/><text x="260" y="100" class="b t13" text-anchor="middle">app</text><text x="260" y="117" class="mono11" text-anchor="middle">cmd/**</text><rect x="40" y="250" width="120" height="50" rx="8" class="card"/><text x="100" y="272" class="b t13" text-anchor="middle">pkg_runtime</text><text x="100" y="289" class="mono11" text-anchor="middle">pkg/runtime/**</text><rect x="200" y="250" width="120" height="50" rx="8" class="card"/><text x="260" y="272" class="b t13" text-anchor="middle">pkg_chaos</text><text x="260" y="289" class="mono11" text-anchor="middle">pkg/chaos/**</text><rect x="360" y="250" width="120" height="50" rx="8" class="card"/><text x="420" y="272" class="b t13" text-anchor="middle">pkg_container</text><text x="420" y="289" class="mono11" text-anchor="middle">pkg/container/**</text><rect x="520" y="250" width="120" height="50" rx="8" class="card"/><text x="580" y="272" class="b t13" text-anchor="middle">pkg_util</text><text x="580" y="289" class="mono11" text-anchor="middle">pkg/util/**</text><path d="M260 128L260 248" class="edge" marker-end="url(#ah)"/><path d="M320 275L358 275" class="edge" marker-end="url(#ah)"/><path d="M480 275L518 275" class="edge" marker-end="url(#ah)"/><path d="M245 300C245 352 115 352 115 302" class="e-amber dash" marker-end="url(#ah-amber)"/><text x="180" y="372" class="monob k-amber" text-anchor="middle">graph · ask</text><path d="M565 300C565 352 435 352 435 302" class="e-red" marker-end="url(#ah-red)"/><text x="500" y="372" class="monob k-red" text-anchor="middle">cycle · deny</text><path d="M100 250C100 160 140 103 198 103" class="e-red" marker-end="url(#ah-red)"/><text x="108" y="172" class="monob k-red">layers · deny</text><text x="700" y="26" class="lbl">WHAT EACH EDGE GIVES</text><path d="M700 64L748 64" class="edge" marker-end="url(#ah)"/><text x="764" y="60" class="b t13">allowed</text><text x="764" y="78" class="sub">the source lists the target in depends_on</text><path d="M700 124L748 124" class="e-amber dash" marker-end="url(#ah-amber)"/><text x="764" y="120" class="monob k-amber">graph</text><text x="764" y="138" class="sub">depends_on does not list the target</text><path d="M700 184L748 184" class="e-red" marker-end="url(#ah-red)"/><text x="764" y="180" class="monob k-red">layers</text><text x="764" y="198" class="sub">an inner layer depends on an outer one</text><path d="M700 244L748 244" class="e-red" marker-end="url(#ah-red)"/><text x="764" y="240" class="monob k-red">cycle</text><text x="764" y="258" class="sub">the edge closes a cycle of modules</text><text x="700" y="306" class="sub">The mode after the dot is the default.</text><text x="700" y="324" class="sub">An edge can break more than one rule.</text><text x="700" y="342" class="sub">Here the layers and cycle edges are</text><text x="700" y="360" class="sub">graph errors too.</text><text x="20" y="414" class="cap">Illustration: the policy example on this page.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 446" width="1000" height="446" role="img" aria-labelledby="t d">
+<title id="t">The example policy as a graph of modules and layers</title><desc id="d">The example policy as a graph. The cmd layer is outer and holds app. The core layer is inner and holds pkg_runtime, pkg_chaos, pkg_container, and pkg_util. An edge that depends_on lists is allowed. The edge from pkg_chaos to pkg_runtime is not listed, so it is a graph error in ask mode. The edge from pkg_runtime to app goes from the inner layer to the outer layer, so it is a layers error in deny mode. The edge from pkg_util to pkg_container closes a cycle, so it is a cycle error in deny mode.</desc>
+<style>
+.fig{--stage:#f6f8fa;--card:#ffffff;--well:#eaeef2;--ink:#1f2328;--muted:#59636e;--faint:#66707b;--line:#d1d9e0;--strong:#8c959f;--engine-soft:#ddf4ff;--engine-line:#54aeff;--engine-solid:#0969da;--engine-ink:#0550ae;--app-soft:#fbefff;--app-line:#c297ff;--app-solid:#8250df;--app-ink:#6639ba;--ok-soft:#dafbe1;--ok-line:#4ac26b;--ok-solid:#1a7f37;--ok-ink:#116329;--bad-soft:#ffebe9;--bad-line:#ff8182;--bad-solid:#cf222e;--bad-ink:#a40e26;--warn-soft:#fff8c5;--warn-line:#d4a72c;--warn-solid:#9a6700;--warn-ink:#7d4e00;--mute-soft:#eaeef2;--mute-line:#d1d9e0;--mute-solid:#59636e;--mute-ink:#59636e;--y1:#f8fbfe;--y1e:#c9def7;--y2:#eef4fc;--y2e:#b0cff3;--y3:#e1edfb;--y3e:#93bdef;--y4:#d0e3f8;--y4e:#70a8ea;--y5:#bad5f5;--y5e:#4e93e4;--y6:#0969da;--y6e:#0969da}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+@keyframes configuration-graph-a1{0%{opacity:0}0.83%{opacity:0}3.33%{opacity:1}23.33%{opacity:1}25.83%{opacity:0}100%{opacity:0}}
+.fig .configuration-graph-a1{animation:configuration-graph-a1 12s linear infinite}
+@keyframes configuration-graph-a2{0%{opacity:0}24.17%{opacity:0}26.67%{opacity:1}43.33%{opacity:1}45.83%{opacity:0}100%{opacity:0}}
+.fig .configuration-graph-a2{animation:configuration-graph-a2 12s linear infinite}
+@keyframes configuration-graph-a3{0%{opacity:0}44.17%{opacity:0}46.67%{opacity:1}68.33%{opacity:1}70.83%{opacity:0}100%{opacity:0}}
+.fig .configuration-graph-a3{animation:configuration-graph-a3 12s linear infinite}
+@keyframes configuration-graph-a4{0%{opacity:0}69.17%{opacity:0}71.67%{opacity:1}90%{opacity:1}92.5%{opacity:0}100%{opacity:0}}
+.fig .configuration-graph-a4{animation:configuration-graph-a4 12s linear infinite}
+@keyframes configuration-graph-a5{0%{transform:translate(265px,156px);opacity:0}3.33%{transform:translate(265px,156px);opacity:0}4.5%{transform:translate(265px,156px);opacity:1}7.17%{transform:translate(265px,298px);opacity:1}8.34%{transform:translate(265px,298px);opacity:0}9.16%{transform:translate(329px,328px);opacity:0}10.33%{transform:translate(329px,328px);opacity:1}12.17%{transform:translate(356px,328px);opacity:1}13.34%{transform:translate(356px,328px);opacity:0}14.16%{transform:translate(486px,328px);opacity:0}15.33%{transform:translate(486px,328px);opacity:1}18%{transform:translate(513px,328px);opacity:1}19.17%{transform:translate(513px,328px);opacity:0}100%{transform:translate(513px,328px);opacity:0}}
+.fig .configuration-graph-a5{animation:configuration-graph-a5 12s linear infinite}
+@keyframes configuration-graph-a6{0%{transform:translate(265px,356px);opacity:0}26.66%{transform:translate(265px,356px);opacity:0}27.83%{transform:translate(265px,356px);opacity:1}29.23%{transform:translate(265px,384px);opacity:1}29.4%{transform:translate(264.5px,387.5px);opacity:1}29.55%{transform:translate(263px,390px);opacity:1}29.69%{transform:translate(260.5px,391.5px);opacity:1}29.87%{transform:translate(257px,392px);opacity:1}36.9%{transform:translate(116px,392px);opacity:1}37.07%{transform:translate(112.5px,391.5px);opacity:1}37.22%{transform:translate(110px,390px);opacity:1}37.36%{transform:translate(108.5px,387.5px);opacity:1}37.54%{transform:translate(108px,384px);opacity:1}38.83%{transform:translate(108px,358px);opacity:1}40.01%{transform:translate(108px,358px);opacity:0}100%{transform:translate(108px,358px);opacity:0}}
+.fig .configuration-graph-a6{animation:configuration-graph-a6 12s linear infinite}
+@keyframes configuration-graph-a7{0%{transform:translate(108px,300px);opacity:0}46.66%{transform:translate(108px,300px);opacity:0}47.83%{transform:translate(108px,300px);opacity:1}58.17%{transform:translate(108px,136px);opacity:1}58.39%{transform:translate(108.5px,132.5px);opacity:1}58.57%{transform:translate(110px,130px);opacity:1}58.76%{transform:translate(112.5px,128.5px);opacity:1}58.98%{transform:translate(116px,128px);opacity:1}63.83%{transform:translate(193px,128px);opacity:1}65.01%{transform:translate(193px,128px);opacity:0}100%{transform:translate(193px,128px);opacity:0}}
+.fig .configuration-graph-a7{animation:configuration-graph-a7 12s linear infinite}
+@keyframes configuration-graph-a8{0%{transform:translate(579px,356px);opacity:0}71.66%{transform:translate(579px,356px);opacity:0}72.83%{transform:translate(579px,356px);opacity:1}74.44%{transform:translate(579px,384px);opacity:1}74.64%{transform:translate(578.5px,387.5px);opacity:1}74.81%{transform:translate(577px,390px);opacity:1}74.98%{transform:translate(574.5px,391.5px);opacity:1}75.18%{transform:translate(571px,392px);opacity:1}83.27%{transform:translate(430px,392px);opacity:1}83.47%{transform:translate(426.5px,391.5px);opacity:1}83.64%{transform:translate(424px,390px);opacity:1}83.81%{transform:translate(422.5px,387.5px);opacity:1}84.01%{transform:translate(422px,384px);opacity:1}85.5%{transform:translate(422px,358px);opacity:1}86.67%{transform:translate(422px,358px);opacity:0}100%{transform:translate(422px,358px);opacity:0}}
+.fig .configuration-graph-a8{animation:configuration-graph-a8 12s linear infinite}
+</style>
+<defs><pattern id="configuration-graph-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="configuration-graph-mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-n" d="M2 1.8L8 5L2 8.2"/></marker><marker id="configuration-graph-mk-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-warn" d="M2 1.8L8 5L2 8.2"/></marker><marker id="configuration-graph-mk-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-bad" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="445" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="444" rx="15.5" fill="url(#configuration-graph-dots)"/>
+<text x="40" y="42" class="cap">LAYERS: core, cmd · INNER LAYER FIRST</text>
+<text x="688" y="42" class="cap">WHAT EACH EDGE GIVES</text>
+<rect x="24" y="62" width="640" height="118" rx="14" class="y1"/>
+<rect x="24" y="232" width="640" height="190" rx="14" class="y3"/>
+<g transform="translate(530 72)"><g><rect x="0" y="0" width="120" height="22" rx="11" class="y1"/><text x="60" y="15.2" class="t3 b" text-anchor="middle">cmd · outer layer</text></g></g>
+<g transform="translate(531 242)"><g><rect x="0" y="0" width="119" height="22" rx="11" class="y4"/><text x="59.5" y="15.2" class="t3 b" text-anchor="middle">core · inner layer</text></g></g>
+<path d="M265 156L265 298" class="l-n" marker-end="url(#configuration-graph-mk-n)"/>
+<path d="M329 328L356 328" class="l-n" marker-end="url(#configuration-graph-mk-n)"/>
+<path d="M486 328L513 328" class="l-n" marker-end="url(#configuration-graph-mk-n)"/>
+<path d="M265 356L265 383Q265 392 256 392L117 392Q108 392 108 383L108 358" class="l-warn dash" marker-end="url(#configuration-graph-mk-warn)"/>
+<path d="M108 300L108 137Q108 128 117 128L193 128" class="l-bad" marker-end="url(#configuration-graph-mk-bad)"/>
+<path d="M579 356L579 383Q579 392 570 392L431 392Q422 392 422 383L422 358" class="l-bad" marker-end="url(#configuration-graph-mk-bad)"/>
+<rect x="195" y="100" width="140" height="56" rx="12" class="card"/>
+<text x="265" y="124" class="t2 b m" text-anchor="middle">app</text>
+<text x="265" y="142" class="t3 mu m" text-anchor="middle">cmd/**</text>
+<rect x="44" y="300" width="128" height="56" rx="12" class="card"/>
+<text x="108" y="324" class="t2 b m" text-anchor="middle">pkg_runtime</text>
+<text x="108" y="342" class="t3 mu m" text-anchor="middle">pkg/runtime/**</text>
+<rect x="201" y="300" width="128" height="56" rx="12" class="card"/>
+<text x="265" y="324" class="t2 b m" text-anchor="middle">pkg_chaos</text>
+<text x="265" y="342" class="t3 mu m" text-anchor="middle">pkg/chaos/**</text>
+<rect x="358" y="300" width="128" height="56" rx="12" class="card"/>
+<text x="422" y="324" class="t2 b m" text-anchor="middle">pkg_container</text>
+<text x="422" y="342" class="t3 mu m" text-anchor="middle">pkg/container/**</text>
+<rect x="515" y="300" width="128" height="56" rx="12" class="card"/>
+<text x="579" y="324" class="t2 b m" text-anchor="middle">pkg_util</text>
+<text x="579" y="342" class="t3 mu m" text-anchor="middle">pkg/util/**</text>
+<g><rect x="49.5" y="200" width="117" height="24" rx="12" class="s-bad"/><text x="108" y="216.2" class="t3 m k-bad" text-anchor="middle">layers · deny</text></g>
+<g><rect x="135.5" y="380" width="102" height="24" rx="12" class="s-warn"/><text x="186.5" y="396.2" class="t3 m k-warn" text-anchor="middle">graph · ask</text></g>
+<g><rect x="445.5" y="380" width="110" height="24" rx="12" class="s-bad"/><text x="500.5" y="396.2" class="t3 m k-bad" text-anchor="middle">cycle · deny</text></g>
+<rect x="688" y="58" width="288" height="58" rx="10" class="card"/>
+<g class="an configuration-graph-a1" opacity="0"><rect x="688" y="58" width="288" height="58" rx="10" class="s-engine"/></g>
+<path d="M704 87L740 87" class="l-n" marker-end="url(#configuration-graph-mk-n)"/>
+<text x="756" y="84" class="t2"><tspan class="b">allowed</tspan></text>
+<text x="756" y="101" class="t3 mu">depends_on lists the target</text>
+<rect x="688" y="130" width="288" height="58" rx="10" class="card"/>
+<g class="an configuration-graph-a2" opacity="0"><rect x="688" y="130" width="288" height="58" rx="10" class="s-warn"/></g>
+<path d="M704 159L740 159" class="l-warn dash" marker-end="url(#configuration-graph-mk-warn)"/>
+<text x="756" y="156" class="t2"><tspan class="m b k-warn">graph</tspan><tspan class="mu"> · ask</tspan></text>
+<text x="756" y="173" class="t3 mu">depends_on omits the target</text>
+<rect x="688" y="202" width="288" height="58" rx="10" class="card"/>
+<g class="an configuration-graph-a3" opacity="0"><rect x="688" y="202" width="288" height="58" rx="10" class="s-bad"/></g>
+<path d="M704 231L740 231" class="l-bad" marker-end="url(#configuration-graph-mk-bad)"/>
+<text x="756" y="228" class="t2"><tspan class="m b k-bad">layers</tspan><tspan class="mu"> · deny</tspan></text>
+<text x="756" y="245" class="t3 mu">inner layer uses outer layer</text>
+<rect x="688" y="274" width="288" height="58" rx="10" class="card"/>
+<g class="an configuration-graph-a4" opacity="0"><rect x="688" y="274" width="288" height="58" rx="10" class="s-bad"/></g>
+<path d="M704 303L740 303" class="l-bad" marker-end="url(#configuration-graph-mk-bad)"/>
+<text x="756" y="300" class="t2"><tspan class="m b k-bad">cycle</tspan><tspan class="mu"> · deny</tspan></text>
+<text x="756" y="317" class="t3 mu">the edge closes a cycle</text>
+<text x="688" y="360" class="t3 mu"><tspan x="688" dy="0">One edge can break more than one rule.</tspan><tspan x="688" dy="17">The layers and cycle edges are graph</tspan><tspan x="688" dy="17">errors too, because depends_on omits them.</tspan></text>
+<g class="an configuration-graph-a5" opacity="0" style="transform:translate(265px,156px)"><circle r="9.2" class="f-engine" opacity=".2"/><circle r="4.6" class="f-engine"/></g>
+<g class="an configuration-graph-a6" opacity="0" style="transform:translate(265px,356px)"><circle r="9.2" class="f-warn" opacity=".2"/><circle r="4.6" class="f-warn"/></g>
+<g class="an configuration-graph-a7" opacity="0" style="transform:translate(108px,300px)"><circle r="9.2" class="f-bad" opacity=".2"/><circle r="4.6" class="f-bad"/></g>
+<g class="an configuration-graph-a8" opacity="0" style="transform:translate(579px,356px)"><circle r="9.2" class="f-bad" opacity=".2"/><circle r="4.6" class="f-bad"/></g>
+</svg>

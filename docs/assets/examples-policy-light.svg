@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 574" width="1000" height="574" role="img" aria-labelledby="t d">
+<title id="t">A policy file, and the module map it declares</title><desc id="d">A short .archfit.yaml on the left and the module map it declares on the right. The policy has version 1, one owner, gate advisory, and three modules: httpapi, orders, and billing. The map shows httpapi using orders, and orders using billing/api, which billing lists as public. billing/ledger is inside billing, so other modules may not use it. Six numbered keys explain the effect of owners, gate, paths, depends_on, public, and volatility.</desc>
+<style>
+.fig{--stage:#f6f8fa;--card:#ffffff;--well:#eaeef2;--ink:#1f2328;--muted:#59636e;--faint:#66707b;--line:#d1d9e0;--strong:#8c959f;--engine-soft:#ddf4ff;--engine-line:#54aeff;--engine-solid:#0969da;--engine-ink:#0550ae;--app-soft:#fbefff;--app-line:#c297ff;--app-solid:#8250df;--app-ink:#6639ba;--ok-soft:#dafbe1;--ok-line:#4ac26b;--ok-solid:#1a7f37;--ok-ink:#116329;--bad-soft:#ffebe9;--bad-line:#ff8182;--bad-solid:#cf222e;--bad-ink:#a40e26;--warn-soft:#fff8c5;--warn-line:#d4a72c;--warn-solid:#9a6700;--warn-ink:#7d4e00;--mute-soft:#eaeef2;--mute-line:#d1d9e0;--mute-solid:#59636e;--mute-ink:#59636e;--y1:#f8fbfe;--y1e:#c9def7;--y2:#eef4fc;--y2e:#b0cff3;--y3:#e1edfb;--y3e:#93bdef;--y4:#d0e3f8;--y4e:#70a8ea;--y5:#bad5f5;--y5e:#4e93e4;--y6:#0969da;--y6e:#0969da}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+
+</style>
+<defs><pattern id="examples-policy-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="examples-policy-mk-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-ok" d="M2 1.8L8 5L2 8.2"/></marker><marker id="examples-policy-mk-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-bad" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="573" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="572" rx="15.5" fill="url(#examples-policy-dots)"/>
+<text x="40" y="40" class="cap">THE POLICY: .archfit.yaml</text>
+<text x="488" y="40" class="cap">THE MODULE MAP IT DECLARES</text>
+<rect x="24" y="56" width="424" height="336" rx="14" class="card"/>
+<text xml:space="preserve" x="44" y="86" class="t2 m"><tspan class="k-engine b">version:</tspan> 1</text>
+<text xml:space="preserve" x="44" y="108" class="t2 m"><tspan class="k-engine b">owners:</tspan> [your-login]</text>
+<g><circle cx="420" cy="103.5" r="11" class="f-engine"/><text x="420" y="107.9" class="t3 b wh" text-anchor="middle">1</text></g>
+<text xml:space="preserve" x="44" y="130" class="t2 m"><tspan class="k-engine b">gate:</tspan> advisory</text>
+<g><circle cx="420" cy="125.5" r="11" class="f-engine"/><text x="420" y="129.9" class="t3 b wh" text-anchor="middle">2</text></g>
+<text xml:space="preserve" x="44" y="152" class="t2 m"><tspan class="k-engine b">modules:</tspan></text>
+<text xml:space="preserve" x="44" y="174" class="t2 m"><tspan class="k-engine b">  httpapi:</tspan></text>
+<text xml:space="preserve" x="44" y="196" class="t2 m"><tspan class="k-engine b">    paths:</tspan> [httpapi/**]</text>
+<g><circle cx="420" cy="191.5" r="11" class="f-engine"/><text x="420" y="195.9" class="t3 b wh" text-anchor="middle">3</text></g>
+<text xml:space="preserve" x="44" y="218" class="t2 m"><tspan class="k-engine b">    depends_on:</tspan> [orders]</text>
+<g><circle cx="420" cy="213.5" r="11" class="f-engine"/><text x="420" y="217.9" class="t3 b wh" text-anchor="middle">4</text></g>
+<text xml:space="preserve" x="44" y="240" class="t2 m"><tspan class="k-engine b">  orders:</tspan></text>
+<text xml:space="preserve" x="44" y="262" class="t2 m"><tspan class="k-engine b">    paths:</tspan> [orders/**]</text>
+<text xml:space="preserve" x="44" y="284" class="t2 m"><tspan class="k-engine b">    depends_on:</tspan> [billing]</text>
+<text xml:space="preserve" x="44" y="306" class="t2 m"><tspan class="k-engine b">  billing:</tspan></text>
+<text xml:space="preserve" x="44" y="328" class="t2 m"><tspan class="k-engine b">    paths:</tspan> [billing/**]</text>
+<text xml:space="preserve" x="44" y="350" class="t2 m"><tspan class="k-engine b">    public:</tspan> [billing/api]</text>
+<g><circle cx="420" cy="345.5" r="11" class="f-engine"/><text x="420" y="349.9" class="t3 b wh" text-anchor="middle">5</text></g>
+<text xml:space="preserve" x="44" y="372" class="t2 m"><tspan class="k-engine b">    volatility:</tspan> high</text>
+<g><circle cx="420" cy="367.5" r="11" class="f-engine"/><text x="420" y="371.9" class="t3 b wh" text-anchor="middle">6</text></g>
+<rect x="24" y="408" width="424" height="56" rx="12" class="s-engine"/><rect x="36" y="418" width="36" height="36" rx="9" class="card"/><g class="ico c-engine" transform="translate(44 426) scale(0.83)"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M7.5 10l3 2.4-3 2.4M13 15h4"/></g><text x="82" y="434" class="t2 b m">archfit rules orders/orders.go</text><text x="82" y="451" class="t3 mu">shows what the policy means for one file</text>
+<rect x="464" y="56" width="512" height="232" rx="14" class="card"/>
+<rect x="480" y="143" width="104" height="64" rx="12" class="card"/>
+<text x="494" y="171" class="t1 m">httpapi</text>
+<text x="494" y="192" class="t2 m mu">httpapi/**</text>
+<g><circle cx="582" cy="145" r="11" class="f-engine"/><text x="582" y="149.4" class="t3 b wh" text-anchor="middle">3</text></g>
+<rect x="624" y="143" width="104" height="64" rx="12" class="card"/>
+<text x="638" y="171" class="t1 m">orders</text>
+<text x="638" y="192" class="t2 m mu">orders/**</text>
+<rect x="768" y="72" width="192" height="200" rx="14" class="card"/>
+<text x="784" y="102" class="t1 m">billing</text>
+<text x="944" y="102" class="t2 m mu" text-anchor="end">billing/**</text>
+<g transform="translate(784 114)"><g><rect x="0" y="0" width="140" height="24" rx="12" class="s-warn"/><text x="70" y="16.2" class="t3 m k-warn" text-anchor="middle">volatility: high</text></g></g>
+<g><circle cx="942" cy="126" r="11" class="f-engine"/><text x="942" y="130.4" class="t3 b wh" text-anchor="middle">6</text></g>
+<rect x="780" y="148" width="168" height="54" rx="10" class="s-engine"/>
+<text x="794" y="170" class="t2 b m">billing/api</text>
+<text x="794" y="190" class="t2 k-engine">public: others may use</text>
+<g><circle cx="946" cy="150" r="11" class="f-engine"/><text x="946" y="154.4" class="t3 b wh" text-anchor="middle">5</text></g>
+<rect x="780" y="210" width="168" height="54" rx="10" class="card dash"/>
+<text x="794" y="232" class="t2 b m">billing/ledger</text>
+<text x="794" y="252" class="t2 mu">inside: not public</text>
+<path d="M584 175L622 175" class="l-ok" marker-end="url(#examples-policy-mk-ok)"/>
+<g><circle cx="604" cy="193" r="11" class="f-engine"/><text x="604" y="197.4" class="t3 b wh" text-anchor="middle">4</text></g>
+<path d="M728 175L778 175" class="l-ok" marker-end="url(#examples-policy-mk-ok)"/>
+<path d="M728 195L739 195Q748 195 748 204L748 228Q748 237 757 237L778 237" class="l-bad dash" marker-end="url(#examples-policy-mk-bad)"/>
+<rect x="464" y="304" width="512" height="246" rx="14" class="card"/>
+<g><circle cx="492" cy="329.5" r="11" class="f-engine"/><text x="492" y="333.9" class="t3 b wh" text-anchor="middle">1</text></g>
+<text x="514" y="334" class="t2 b m k-engine">owners</text>
+<text x="628" y="334" class="t2">who decides a change to the policy</text>
+<g><circle cx="492" cy="362.5" r="11" class="f-engine"/><text x="492" y="366.9" class="t3 b wh" text-anchor="middle">2</text></g>
+<text x="514" y="367" class="t2 b m k-engine">gate</text>
+<text x="628" y="367" class="t2">advisory reports; required blocks a merge</text>
+<g><circle cx="492" cy="395.5" r="11" class="f-engine"/><text x="492" y="399.9" class="t3 b wh" text-anchor="middle">3</text></g>
+<text x="514" y="400" class="t2 b m k-engine">paths</text>
+<text x="628" y="400" class="t2">which files belong to the module</text>
+<g><circle cx="492" cy="428.5" r="11" class="f-engine"/><text x="492" y="432.9" class="t3 b wh" text-anchor="middle">4</text></g>
+<text x="514" y="433" class="t2 b m k-engine">depends_on</text>
+<text x="628" y="433" class="t2">which modules this one may use</text>
+<g><circle cx="492" cy="461.5" r="11" class="f-engine"/><text x="492" y="465.9" class="t3 b wh" text-anchor="middle">5</text></g>
+<text x="514" y="466" class="t2 b m k-engine">public</text>
+<text x="628" y="466" class="t2">what other modules may use</text>
+<g><circle cx="492" cy="494.5" r="11" class="f-engine"/><text x="492" y="498.9" class="t3 b wh" text-anchor="middle">6</text></g>
+<text x="514" y="499" class="t2 b m k-engine">volatility</text>
+<text x="628" y="499" class="t2">how often the module changes</text>
+<text x="492" y="538" class="t3 fa">Green arrow: allowed. Dashed red arrow: past the surface.</text>
+</svg>

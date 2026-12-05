@@ -1,75 +1,118 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" width="1000" height="300" role="img" aria-labelledby="t d"><title id="t">When the archfit hooks run in an agent session</title><desc id="d">Four hook events on a timeline. session-start records HEAD as the base and prints the agent lines. post-tool-use runs after each edit: it asks can about each added import, and a no goes back to the agent. stop runs check when the agent stops: a fail stops the agent once. pre-commit runs check on the staged files: a fail stops the commit.</desc><style>
-text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f2328}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.cmd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:600}
-.h{font-size:14px;font-weight:600}
-.b{font-size:12px;font-weight:600}
-.sub{font-size:12px;fill:#59636e}
-.cap{font-size:11px;fill:#59636e}
-.lane{font-size:11px;font-weight:600;fill:#59636e;letter-spacing:.06em}
-.frame{fill:none;stroke:#d0d7de;stroke-width:1}
-.box{fill:#f6f8fa;stroke:#d0d7de;stroke-width:1.5}
-.cli{fill:#ddf4ff;stroke:#0969da;stroke-width:1.5}
-.you{fill:#f6f8fa;stroke:#8c959f;stroke-width:1.5;stroke-dasharray:5 4}
-.ok{fill:#dafbe1;stroke:#1a7f37;stroke-width:1.5}
-.warn{fill:#fff8c5;stroke:#9a6700;stroke-width:1.5}
-.bad{fill:#ffebe9;stroke:#cf222e;stroke-width:1.5}
-.chg{fill:#fff8c5;stroke:#d4a72c;stroke-width:1}
-.edge{stroke:#8c959f;stroke-width:1.75;fill:none}
-.dash{stroke-dasharray:5 4}
-.sep{stroke:#d0d7de;stroke-width:1}
-.ah{fill:#8c959f}
-.dot{fill:#ffffff;stroke:#8c959f;stroke-width:2}
-.base{fill:#0969da;stroke:#0969da;stroke-width:2}
-.tok{fill:#1a7f37;font-weight:600}
-.twarn{fill:#9a6700;font-weight:600}
-.tbad{fill:#cf222e;font-weight:600}
-.tblue{fill:#0969da;font-weight:600}
-</style><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<path class="edge" d="M20,78 H975" marker-end="url(#ah)"/>
-<text class="cap" x="130" y="30" text-anchor="middle">session starts</text>
-<text class="cmd" x="130" y="56" text-anchor="middle">session-start</text>
-<circle class="base" cx="130" cy="78" r="8"/>
-<path class="edge" d="M130,88 V104"/>
-<rect class="box" x="20" y="104" width="220" height="134" rx="8"/>
-<text class="sub" x="130" y="130" text-anchor="middle">Records HEAD as the</text>
-<text class="sub" x="130" y="148" text-anchor="middle">session base.</text>
-<text class="sub" x="130" y="166" text-anchor="middle">Prints the five</text>
-<text class="sub" x="130" y="184" text-anchor="middle">agent lines.</text>
-<line class="sep" x1="34" y1="208" x2="226" y2="208"/>
-<text class="b tok" x="130" y="228" text-anchor="middle">never stops</text>
-<text class="cap" x="375" y="30" text-anchor="middle">after each edit or Bash</text>
-<text class="cmd" x="375" y="56" text-anchor="middle">post-tool-use</text>
-<circle class="base" cx="375" cy="78" r="8"/>
-<path class="edge" d="M375,88 V104"/>
-<rect class="box" x="265" y="104" width="220" height="134" rx="8"/>
-<text class="sub" x="375" y="130" text-anchor="middle">Asks can about each</text>
-<text class="sub" x="375" y="148" text-anchor="middle">import added since</text>
-<text class="sub" x="375" y="166" text-anchor="middle">the base. Each no</text>
-<text class="sub" x="375" y="184" text-anchor="middle">shows once.</text>
-<line class="sep" x1="279" y1="208" x2="471" y2="208"/>
-<text class="b tbad" x="375" y="228" text-anchor="middle">a no: back to the agent</text>
-<text class="cap" x="620" y="30" text-anchor="middle">the agent stops</text>
-<text class="cmd" x="620" y="56" text-anchor="middle">stop</text>
-<circle class="base" cx="620" cy="78" r="8"/>
-<path class="edge" d="M620,88 V104"/>
-<rect class="box" x="510" y="104" width="220" height="134" rx="8"/>
-<text class="sub" x="620" y="130" text-anchor="middle">Runs check.</text>
-<text class="sub" x="620" y="148" text-anchor="middle">The same errors do</text>
-<text class="sub" x="620" y="166" text-anchor="middle">not stop it again.</text>
-<text class="sub" x="620" y="184" text-anchor="middle">unknown: shown only.</text>
-<line class="sep" x1="524" y1="208" x2="716" y2="208"/>
-<text class="b tbad" x="620" y="228" text-anchor="middle">a fail: stops it once</text>
-<text class="cap" x="865" y="30" text-anchor="middle">git commit</text>
-<text class="cmd" x="865" y="56" text-anchor="middle">pre-commit</text>
-<circle class="base" cx="865" cy="78" r="8"/>
-<path class="edge" d="M865,88 V104"/>
-<rect class="box" x="755" y="104" width="220" height="134" rx="8"/>
-<text class="sub" x="865" y="130" text-anchor="middle">Runs check on the</text>
-<text class="sub" x="865" y="148" text-anchor="middle">staged content</text>
-<text class="sub" x="865" y="166" text-anchor="middle">against HEAD.</text>
-<text class="sub" x="865" y="184" text-anchor="middle">unknown: shown only.</text>
-<line class="sep" x1="769" y1="208" x2="961" y2="208"/>
-<text class="b tbad" x="865" y="228" text-anchor="middle">a fail: stops the commit</text>
-<text class="sub" x="500" y="274" text-anchor="middle">The hooks read changes with git, so an edit made in a shell counts. To install or repair them: archfit doctor --fix.</text>
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 476" width="1000" height="476" role="img" aria-labelledby="t d">
+<title id="t">The four hook events</title><desc id="d">Four hook events call archfit hook run. At session start, session-start records HEAD as the session base and prints the agent lines. It never stops anything. After each edit, post-tool-use asks can about each import added since the base. A no goes back to the agent. When the agent stops, stop runs check. A fail stops the agent one time. On git commit, pre-commit runs check on the staged content. A fail stops the commit. An unknown is shown and stops nothing.</desc>
+<style>
+.fig{--stage:#f6f8fa;--card:#ffffff;--well:#eaeef2;--ink:#1f2328;--muted:#59636e;--faint:#66707b;--line:#d1d9e0;--strong:#8c959f;--engine-soft:#ddf4ff;--engine-line:#54aeff;--engine-solid:#0969da;--engine-ink:#0550ae;--app-soft:#fbefff;--app-line:#c297ff;--app-solid:#8250df;--app-ink:#6639ba;--ok-soft:#dafbe1;--ok-line:#4ac26b;--ok-solid:#1a7f37;--ok-ink:#116329;--bad-soft:#ffebe9;--bad-line:#ff8182;--bad-solid:#cf222e;--bad-ink:#a40e26;--warn-soft:#fff8c5;--warn-line:#d4a72c;--warn-solid:#9a6700;--warn-ink:#7d4e00;--mute-soft:#eaeef2;--mute-line:#d1d9e0;--mute-solid:#59636e;--mute-ink:#59636e;--y1:#f8fbfe;--y1e:#c9def7;--y2:#eef4fc;--y2e:#b0cff3;--y3:#e1edfb;--y3e:#93bdef;--y4:#d0e3f8;--y4e:#70a8ea;--y5:#bad5f5;--y5e:#4e93e4;--y6:#0969da;--y6e:#0969da}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+@keyframes commands-hooks-a1{0%{opacity:1}25%{opacity:1}26.88%{opacity:0.5}100%{opacity:0.5}}
+.fig .commands-hooks-a1{animation:commands-hooks-a1 16s linear infinite}
+@keyframes commands-hooks-a2{0%{opacity:0.5}23.13%{opacity:0.5}25%{opacity:1}50%{opacity:1}51.88%{opacity:0.5}100%{opacity:0.5}}
+.fig .commands-hooks-a2{animation:commands-hooks-a2 16s linear infinite}
+@keyframes commands-hooks-a3{0%{opacity:0.5}48.13%{opacity:0.5}50%{opacity:1}75%{opacity:1}76.88%{opacity:0.5}100%{opacity:0.5}}
+.fig .commands-hooks-a3{animation:commands-hooks-a3 16s linear infinite}
+@keyframes commands-hooks-a4{0%{opacity:0.5}73.13%{opacity:0.5}75%{opacity:1}100%{opacity:1}}
+.fig .commands-hooks-a4{animation:commands-hooks-a4 16s linear infinite}
+@keyframes commands-hooks-a5{0%{transform:translate(143px,72px);opacity:0}19.99%{transform:translate(143px,72px);opacity:0}20.88%{transform:translate(143px,72px);opacity:1}26.63%{transform:translate(381px,72px);opacity:1}27.51%{transform:translate(381px,72px);opacity:0}44.99%{transform:translate(381px,72px);opacity:0}45.88%{transform:translate(381px,72px);opacity:1}51.63%{transform:translate(619px,72px);opacity:1}52.51%{transform:translate(619px,72px);opacity:0}69.99%{transform:translate(619px,72px);opacity:0}70.88%{transform:translate(619px,72px);opacity:1}76.63%{transform:translate(857px,72px);opacity:1}77.51%{transform:translate(857px,72px);opacity:0}100%{transform:translate(857px,72px);opacity:0}}
+.fig .commands-hooks-a5{animation:commands-hooks-a5 16s linear infinite}
+</style>
+<defs><pattern id="commands-hooks-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="commands-hooks-mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-n" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="475" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="474" rx="15.5" fill="url(#commands-hooks-dots)"/>
+<path d="M143 72L857 72" class="l-n" marker-end="url(#commands-hooks-mk-n)"/>
+<text x="143" y="44" class="cap" text-anchor="middle">THE SESSION STARTS</text>
+<path d="M143 83V98" class="hair"/>
+<g><circle cx="143" cy="72" r="11" class="f-engine"/><text x="143" y="76.4" class="t3 b wh" text-anchor="middle">1</text></g>
+<g class="an commands-hooks-a1"><rect x="36" y="98" width="214" height="314" rx="12" class="card"/><text x="52" y="128" class="t1 m">session-start</text><g><rect x="52" y="142" width="90" height="24" rx="12" class="card"/><text x="97" y="158.2" class="t3" text-anchor="middle">Claude Code</text></g><g><rect x="148" y="142" width="55" height="24" rx="12" class="card"/><text x="175.5" y="158.2" class="t3" text-anchor="middle">Codex</text></g><text x="52" y="194" class="cap">RUNS</text><text x="52" y="212" class="t2"><tspan x="52" dy="0">Records HEAD as the session</tspan><tspan x="52" dy="17">base. Prints the five agent</tspan><tspan x="52" dy="17">lines.</tspan></text><text x="52" y="274" class="cap">RESULT</text><g><rect x="52" y="288" width="65" height="24" rx="12" class="s-mute"/><text x="84.5" y="304.2" class="t3 m k-mute" text-anchor="middle">always</text></g><text x="125" y="304.4" class="t3 mu"><tspan x="125" dy="0">never stops</tspan></text></g>
+<text x="381" y="44" class="cap" text-anchor="middle">AFTER EACH EDIT</text>
+<path d="M381 83V98" class="hair"/>
+<g><circle cx="381" cy="72" r="11" class="f-engine"/><text x="381" y="76.4" class="t3 b wh" text-anchor="middle">2</text></g>
+<g class="an commands-hooks-a2"><rect x="274" y="98" width="214" height="314" rx="12" class="card"/><text x="290" y="128" class="t1 m">post-tool-use</text><g><rect x="290" y="142" width="90" height="24" rx="12" class="card"/><text x="335" y="158.2" class="t3" text-anchor="middle">Claude Code</text></g><g><rect x="386" y="142" width="55" height="24" rx="12" class="card"/><text x="413.5" y="158.2" class="t3" text-anchor="middle">Codex</text></g><text x="290" y="194" class="cap">RUNS</text><text x="290" y="212" class="t2"><tspan x="290" dy="0">Asks can about each import</tspan><tspan x="290" dy="17">that a line added since the</tspan><tspan x="290" dy="17">base.</tspan></text><text x="290" y="274" class="cap">RESULT</text><g><rect x="290" y="288" width="43" height="24" rx="12" class="s-ok"/><text x="311.5" y="304.2" class="t3 m k-ok" text-anchor="middle">yes</text></g><text x="341" y="304.4" class="t3 mu"><tspan x="341" dy="0">silent</tspan></text><g><rect x="290" y="320" width="73" height="24" rx="12" class="s-warn"/><text x="326.5" y="336.2" class="t3 m k-warn" text-anchor="middle">unknown</text></g><text x="371" y="336.4" class="t3 mu"><tspan x="371" dy="0">silent</tspan></text><g><rect x="290" y="352" width="35" height="24" rx="12" class="s-bad"/><text x="307.5" y="368.2" class="t3 m k-bad" text-anchor="middle">no</text></g><text x="333" y="368.4" class="t3 mu"><tspan x="333" dy="0">back to the agent, with</tspan><tspan x="333" dy="14">the file, the line, and the</tspan><tspan x="333" dy="14">record</tspan></text></g>
+<text x="619" y="44" class="cap" text-anchor="middle">THE AGENT STOPS</text>
+<path d="M619 83V98" class="hair"/>
+<g><circle cx="619" cy="72" r="11" class="f-engine"/><text x="619" y="76.4" class="t3 b wh" text-anchor="middle">3</text></g>
+<g class="an commands-hooks-a3"><rect x="512" y="98" width="214" height="314" rx="12" class="card"/><text x="528" y="128" class="t1 m">stop</text><g><rect x="528" y="142" width="90" height="24" rx="12" class="card"/><text x="573" y="158.2" class="t3" text-anchor="middle">Claude Code</text></g><g><rect x="624" y="142" width="55" height="24" rx="12" class="card"/><text x="651.5" y="158.2" class="t3" text-anchor="middle">Codex</text></g><text x="528" y="194" class="cap">RUNS</text><text x="528" y="212" class="t2"><tspan x="528" dy="0">Runs check, as you would</tspan><tspan x="528" dy="17">before you finish.</tspan></text><text x="528" y="274" class="cap">RESULT</text><g><rect x="528" y="288" width="50" height="24" rx="12" class="s-ok"/><text x="553" y="304.2" class="t3 m k-ok" text-anchor="middle">pass</text></g><text x="586" y="304.4" class="t3 mu"><tspan x="586" dy="0">silent</tspan></text><g><rect x="528" y="320" width="50" height="24" rx="12" class="s-bad"/><text x="553" y="336.2" class="t3 m k-bad" text-anchor="middle">fail</text></g><text x="586" y="336.4" class="t3 mu"><tspan x="586" dy="0">stops the agent one</tspan><tspan x="586" dy="14">time</tspan></text><g><rect x="528" y="360" width="73" height="24" rx="12" class="s-warn"/><text x="564.5" y="376.2" class="t3 m k-warn" text-anchor="middle">unknown</text></g><text x="609" y="376.4" class="t3 mu"><tspan x="609" dy="0">shows the record</tspan><tspan x="609" dy="14">only</tspan></text></g>
+<text x="857" y="44" class="cap" text-anchor="middle">GIT COMMIT</text>
+<path d="M857 83V98" class="hair"/>
+<g><circle cx="857" cy="72" r="11" class="f-engine"/><text x="857" y="76.4" class="t3 b wh" text-anchor="middle">4</text></g>
+<g class="an commands-hooks-a4"><rect x="750" y="98" width="214" height="314" rx="12" class="card"/><text x="766" y="128" class="t1 m">pre-commit</text><g><rect x="766" y="142" width="34" height="24" rx="12" class="card"/><text x="783" y="158.2" class="t3" text-anchor="middle">git</text></g><text x="766" y="194" class="cap">RUNS</text><text x="766" y="212" class="t2"><tspan x="766" dy="0">Runs check on the staged</tspan><tspan x="766" dy="17">content, against HEAD.</tspan></text><text x="766" y="274" class="cap">RESULT</text><g><rect x="766" y="288" width="50" height="24" rx="12" class="s-ok"/><text x="791" y="304.2" class="t3 m k-ok" text-anchor="middle">pass</text></g><text x="824" y="304.4" class="t3 mu"><tspan x="824" dy="0">silent</tspan></text><g><rect x="766" y="320" width="50" height="24" rx="12" class="s-bad"/><text x="791" y="336.2" class="t3 m k-bad" text-anchor="middle">fail</text></g><text x="824" y="336.4" class="t3 mu"><tspan x="824" dy="0">the commit stops</tspan></text><g><rect x="766" y="352" width="73" height="24" rx="12" class="s-warn"/><text x="802.5" y="368.2" class="t3 m k-warn" text-anchor="middle">unknown</text></g><text x="847" y="368.4" class="t3 mu"><tspan x="847" dy="0">shows the record</tspan><tspan x="847" dy="14">only</tspan></text></g>
+<g class="an commands-hooks-a5" opacity="0" style="transform:translate(143px,72px)"><circle r="9.2" class="f-engine" opacity=".2"/><circle r="4.6" class="f-engine"/></g>
+<text x="36" y="446" class="t3 mu">The hooks read changes with git, so an edit made in a shell counts. To install or repair them: <tspan class="m b">archfit doctor --fix</tspan>.</text>
 </svg>

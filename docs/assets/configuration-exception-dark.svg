@@ -1,40 +1,137 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 330" width="1000" height="330" role="img" aria-labelledby="t d"><title id="t">The life of one dated exception</title><desc id="d">An owner adds an exception with an expires date. Through that date the exception holds: the check removes its errors from the base and the head. From the next day, while the code still breaks the rule, every change fails with an exception error. Fixed code gives no error. A new date from an owner makes it hold again.</desc><style>
-text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:#e6edf3}
-.lbl{font-size:12px;fill:#9198a1;letter-spacing:.02em}
-.box{fill:#161b22;stroke:#30363d;stroke-width:1.5}
-.card{fill:#0d1117;stroke:#30363d;stroke-width:1.5}
-.well{fill:#21262d;stroke:#6e7681;stroke-width:1.25;stroke-dasharray:5 4}
-.mod{font-size:15px;font-weight:600}
-.t13{font-size:13px}
-.sub{font-size:12px;fill:#9198a1}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
-.monob{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:600}
-.mono11{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;fill:#9198a1}
-.cap{font-size:11px;fill:#9198a1}
-.edge{stroke:#6e7681;stroke-width:2;fill:none}
-.outer{fill:#161b22;stroke:#484f58;stroke-width:1.5}
-.inner{fill:#12261e;stroke:#2ea043;stroke-width:1.5}
-.s-blue{fill:#121d2f;stroke:#1f6feb;stroke-width:1.5}
-.k-blue{fill:#79c0ff}
-.f-blue{fill:#1f6feb}
-.e-blue{stroke:#1f6feb;stroke-width:2;fill:none}
-.s-purple{fill:#231a33;stroke:#8957e5;stroke-width:1.5}
-.k-purple{fill:#d2a8ff}
-.f-purple{fill:#8957e5}
-.e-purple{stroke:#8957e5;stroke-width:2;fill:none}
-.s-green{fill:#12261e;stroke:#2ea043;stroke-width:1.5}
-.k-green{fill:#7ee787}
-.f-green{fill:#238636}
-.e-green{stroke:#238636;stroke-width:2;fill:none}
-.s-red{fill:#3c1618;stroke:#f85149;stroke-width:1.5}
-.k-red{fill:#ff7b72}
-.f-red{fill:#da3633}
-.e-red{stroke:#da3633;stroke-width:2;fill:none}
-.s-amber{fill:#2e2410;stroke:#d29922;stroke-width:1.5}
-.k-amber{fill:#e3b341}
-.f-amber{fill:#9e6a03}
-.e-amber{stroke:#9e6a03;stroke-width:2;fill:none}
-.dash{stroke-dasharray:6 5}
-.pillt{font-size:12px;font-weight:600;fill:#ffffff}
-.b{font-weight:600}
-</style><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6e7681"/></marker><marker id="ah-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#da3633"/></marker><marker id="ah-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9e6a03"/></marker><marker id="ah-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6feb"/></marker><marker id="ah-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8957e5"/></marker></defs><text x="40" y="26" class="lbl">ONE EXCEPTION OVER TIME · DAYS ARE UTC CALENDAR DAYS</text><text x="60" y="62" class="b t13">an owner adds it</text><text x="60" y="80" class="mono sub">rule, from, to, expires, why</text><text x="600" y="62" class="monob">expires: 2027-03-31</text><text x="600" y="80" class="sub">the last day it holds</text><path d="M60 88L60 104M600 88L600 104" class="edge"/><rect x="60" y="104" width="540" height="64" rx="0" class="s-green"/><rect x="600" y="104" width="300" height="64" rx="0" class="s-red"/><path d="M900 136L944 136" class="edge" marker-end="url(#ah)"/><text x="922" y="160" class="cap" text-anchor="middle">time</text><text x="76" y="130" class="b t13 k-green">holds</text><text x="76" y="152" class="sub">its errors are removed from the base and the head before the count</text><text x="616" y="130" class="b t13 k-red">expired · from 2027-04-01</text><text x="616" y="152" class="sub">every change fails while the code breaks the rule</text><text x="60" y="204" class="lbl">WHAT archfit rules SHOWS</text><text x="60" y="226" class="mono">2027-03-31 (117 days)</text><text x="420" y="226" class="mono">2027-03-31 (0 days)</text><text x="616" y="226" class="mono k-red">2027-03-31 (expired)</text><text x="60" y="262" class="lbl">AFTER THE DATE</text><rect x="60" y="274" width="410" height="40" rx="8" class="box"/><text x="76" y="299" class="sub">Fix the code: the exception matches nothing, no error.</text><rect x="490" y="274" width="410" height="40" rx="8" class="box"/><text x="506" y="299" class="sub">An owner sets a later date: the exception holds again.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 420" width="1000" height="420" role="img" aria-labelledby="t d">
+<title id="t">One exception over time</title><desc id="d">A timeline of one exception. An owner adds it with rule, from, to, expires, and why. Through the expires date, 2027-03-31, the exception holds: the check removes its errors from the base and the head before the count. From 2027-04-01 it is expired: every change fails while the code still breaks the rule. The command archfit rules shows the days left, then 0 days on the last day, then expired. After the date, fixed code gives no error, and a later date from an owner makes the exception hold again.</desc>
+<style>
+.fig{--stage:#0f141b;--card:#161b22;--well:#1c232c;--ink:#e6edf3;--muted:#9198a1;--faint:#8b949e;--line:#30363d;--strong:#6e7681;--engine-soft:#122033;--engine-line:#20487f;--engine-solid:#1f6feb;--engine-ink:#79c0ff;--app-soft:#1f1d32;--app-line:#513c7c;--app-solid:#8957e5;--app-ink:#d2a8ff;--ok-soft:#13251e;--ok-line:#22582f;--ok-solid:#238636;--ok-ink:#7ee787;--bad-soft:#29191d;--bad-line:#772e2e;--bad-solid:#da3633;--bad-ink:#ff7b72;--warn-soft:#272318;--warn-line:#70551d;--warn-solid:#9e6a03;--warn-ink:#e3b341;--mute-soft:#1c232c;--mute-line:#30363d;--mute-solid:#6e7681;--mute-ink:#9198a1;--y1:#111a26;--y1e:#1a355a;--y2:#132032;--y2e:#1f4171;--y3:#16273f;--y3e:#24508c;--y4:#193151;--y4e:#285ea7;--y5:#1d3c68;--y5e:#2f71cb;--y6:#1f6feb;--y6e:#1f6feb}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+@keyframes configuration-exception-a1{0%{transform:translate(60px,250px);opacity:0}4.99%{transform:translate(60px,250px);opacity:0}6.17%{transform:translate(60px,250px);opacity:1}42.17%{transform:translate(594px,250px);opacity:1}43.34%{transform:translate(594px,250px);opacity:0}100%{transform:translate(594px,250px);opacity:0}}
+.fig .configuration-exception-a1{animation:configuration-exception-a1 12s linear infinite}
+@keyframes configuration-exception-a2{0%{transform:translate(606px,250px);opacity:0}53.33%{transform:translate(606px,250px);opacity:0}54.5%{transform:translate(606px,250px);opacity:1}85.5%{transform:translate(900px,250px);opacity:1}86.67%{transform:translate(900px,250px);opacity:0}100%{transform:translate(900px,250px);opacity:0}}
+.fig .configuration-exception-a2{animation:configuration-exception-a2 12s linear infinite}
+@keyframes configuration-exception-a3{0%{opacity:0}4.17%{opacity:0}6.67%{opacity:1}46.67%{opacity:1}49.17%{opacity:0}100%{opacity:0}}
+.fig .configuration-exception-a3{animation:configuration-exception-a3 12s linear infinite}
+@keyframes configuration-exception-a4{0%{opacity:0}54.17%{opacity:0}56.67%{opacity:1}95%{opacity:1}97.5%{opacity:0}100%{opacity:0}}
+.fig .configuration-exception-a4{animation:configuration-exception-a4 12s linear infinite}
+</style>
+<defs><pattern id="configuration-exception-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="configuration-exception-mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-n" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="419" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="418" rx="15.5" fill="url(#configuration-exception-dots)"/>
+<text x="60" y="42" class="cap">ONE EXCEPTION OVER TIME · DAYS ARE UTC CALENDAR DAYS</text>
+<text x="60" y="74" class="t1">An owner adds it</text>
+<text x="60" y="94" class="t3 mu m">rule, from, to, expires, why</text>
+<text x="600" y="74" class="t1 m">expires: 2027-03-31</text>
+<text x="600" y="94" class="t3 mu">the last day that it holds</text>
+<path d="M60 104V128M600 104V212" class="l-n"/>
+<rect x="60" y="128" width="537" height="84" rx="12" class="s-ok"/>
+<rect x="603" y="128" width="297" height="84" rx="12" class="s-bad"/>
+<g><rect x="76" y="140" width="100" height="26" rx="13" class="f-ok"/><path class="glyph" transform="translate(85 145) scale(1)" d="M4.2 8.6l2.5 2.5 5-5.4"/><text x="107" y="157.6" class="t2 b wh">holds</text></g>
+<text x="76" y="186" class="t2 mu"><tspan x="76" dy="0">The check removes its errors from the base</tspan><tspan x="76" dy="18">and the head before the count.</tspan></text>
+<g><rect x="619" y="140" width="124" height="26" rx="13" class="f-bad"/><path class="glyph" transform="translate(628 145) scale(1)" d="M4.6 4.6l6.8 6.8M11.4 4.6l-6.8 6.8"/><text x="650" y="157.6" class="t2 b wh">expired</text></g>
+<text x="756" y="158" class="t2 b m k-bad">from 2027-04-01</text>
+<text x="619" y="186" class="t2 mu"><tspan x="619" dy="0">Every change fails while the code</tspan><tspan x="619" dy="18">still breaks the rule.</tspan></text>
+<path d="M60 250L924 250" class="l-n" marker-end="url(#configuration-exception-mk-n)"/>
+<text x="934" y="254" class="t3 mu">time</text>
+<path d="M330 212V250" class="hair dash"/>
+<circle cx="330" cy="250" r="5" class="f-ok"/>
+<text x="330" y="270" class="t3 mu" text-anchor="middle">on 2026-12-04</text>
+<g><rect x="241.5" y="278" width="177" height="26" rx="13" class="s-ok"/><text x="330" y="293.2" class="t3 m k-ok" text-anchor="middle">2027-03-31 (117 days)</text></g>
+<path d="M576 212V250" class="hair dash"/>
+<circle cx="576" cy="250" r="5" class="f-ok"/>
+<text x="576" y="270" class="t3 mu" text-anchor="middle">on 2027-03-31</text>
+<g><rect x="495" y="278" width="162" height="26" rx="13" class="s-ok"/><text x="576" y="293.2" class="t3 m k-ok" text-anchor="middle">2027-03-31 (0 days)</text></g>
+<path d="M770 212V250" class="hair dash"/>
+<circle cx="770" cy="250" r="5" class="f-bad"/>
+<text x="770" y="270" class="t3 mu" text-anchor="middle">from 2027-04-01</text>
+<g><rect x="685.5" y="278" width="169" height="26" rx="13" class="s-bad"/><text x="770" y="293.2" class="t3 m k-bad" text-anchor="middle">2027-03-31 (expired)</text></g>
+<text x="60" y="288" class="t3 b m">archfit rules</text>
+<text x="60" y="304" class="t3 mu">shows:</text>
+<text x="60" y="346" class="cap">AFTER THE DATE</text>
+<rect x="60" y="358" width="410" height="44" rx="12" class="s-ok"/>
+<g class="ico c-ok" transform="translate(74 370) scale(0.83)"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16 9.6"/></g>
+<text x="106" y="385" class="t2">Fix the code: the check gives no error.</text>
+<rect x="490" y="358" width="410" height="44" rx="12" class="s-app"/>
+<g class="ico c-app" transform="translate(504 370) scale(0.83)"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></g>
+<text x="536" y="385" class="t2">An owner sets a later date: it holds again.</text>
+<g class="an configuration-exception-a1" opacity="0" style="transform:translate(60px,250px)"><circle r="9.2" class="f-ok" opacity=".2"/><circle r="4.6" class="f-ok"/></g>
+<g class="an configuration-exception-a2" opacity="0" style="transform:translate(606px,250px)"><circle r="9.2" class="f-bad" opacity=".2"/><circle r="4.6" class="f-bad"/></g>
+<g class="an configuration-exception-a3" opacity="0"><rect x="57" y="125" width="543" height="90" rx="14" class="ring-ok"/></g>
+<g class="an configuration-exception-a4" opacity="0"><rect x="600" y="125" width="303" height="90" rx="14" class="ring-bad"/></g>
+</svg>

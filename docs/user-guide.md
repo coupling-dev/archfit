@@ -41,7 +41,7 @@ You need a git repository with Go, TypeScript, JavaScript, Python, Rust, or C# c
    archfit doctor
    ```
 
-   If a tool under `Needed for the check` is missing, run `archfit doctor --fix`.
+   If a tool under `Needed for the check` is missing, run `archfit doctor --fix`. Before step 3, `doctor` shows the agent hooks as `inactive`. `init` installs them.
 
 3. Write a first policy:
 
@@ -83,7 +83,7 @@ You need a git repository with Go, TypeScript, JavaScript, Python, Rust, or C# c
    archfit replay --last 30
    ```
 
-**Result:** the repository has a policy, and the check gives `pass`. `init` writes a dated exception for each error that exists today. Thus the first check passes when the check can read all the code.
+**Result:** the repository has a policy, and the check gives `pass`. `init` writes a dated exception for each error that exists today. Thus the first check passes when the check can read all the code. On a real repository, `init` often lists many exceptions. That list is your starting backlog. Each exception expires after 90 days.
 
 - The first line of step 4 is a note on stderr. The target branch has no policy yet.
 - `policy: not protected` tells you that no GitHub workflow guards the policy. The result is a local guide, not change control.
@@ -129,22 +129,30 @@ docker run --rm \
 
 The check needs `.archfit.yaml`. To write one with the image, replace `check` with `init --no-hooks`, then review `.archfit.yaml`. To keep `.archfit-cache/` out of git, add it to `.gitignore`. [`archfit init`](commands.md#init) does this for you.
 
-**CAUTION:** Keep credentials out of the container. Rust build tools and optional indexers can run code from the checkout. See [Analyzer trust boundary](languages.md#analyzer-trust-boundary).
+**CAUTION:** Keep credentials out of the container. MSBuild evaluation of C# projects, and some optional report analyzers, can run code from the checkout. See [Analyzer trust boundary](languages.md#analyzer-trust-boundary).
 
 ## Create a policy
 
 The policy is `.archfit.yaml` at the repository root. `archfit init` writes the first policy from the code as it is today. `archfit setup` does the same, and also adds the GitHub workflow (see [Check pull requests on GitHub](#check-pull-requests-on-github)). For each file that these commands write, see [`init`](commands.md#init).
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/examples-policy-dark.svg">
+    <img src="assets/examples-policy-light.svg" alt="A short .archfit.yaml on the left and the module map it declares on the right. The policy has version 1, one owner, gate advisory, and three modules: httpapi, orders, and billing. The map shows httpapi using orders, and orders using billing/api, which billing lists as public. billing/ledger is inside billing, so other modules may not use it. Six numbered keys explain the effect of owners, gate, paths, depends_on, public, and volatility." width="900">
+  </picture>
+</p>
+
 Review these keys before you commit the policy:
 
 1. `owners`: write the GitHub login of a person. Owners approve requests. Thus, name an owner who does not write most of the changes.
-2. `modules` and `paths`: make sure that each module is one unit of the design. Join or split the modules that `init` made.
-3. `public`: list the packages that other modules can use. A module with no `public` key is public in full.
-4. `volatility`: set `low`, `medium`, or `high` for each module. A module without it counts as `high`. See [Volatility](coupling.md#volatility).
+2. `modules` and `paths`: make sure that each module is one unit of the design, with one purpose. `init` makes one module for each directory of code, two levels deep, such as `pkg/chaos`. Join the modules that always change together.
+3. `public`: list the packages that other modules can use. A module with no `public` key is public in full. A glob covers the files of one directory, not of its subdirectories: `billing/api` does not cover `billing/api/v2`, but `billing/api/**` does. For shared data types, use `model`. See [Public and model](configuration.md#public-and-model).
+4. `volatility`: set `low`, `medium`, or `high` for each module. A module without it counts as `high`, the strictest value. If you are not sure, keep it out. Set `low` when you know that the module seldom changes. See [Volatility](coupling.md#volatility).
 5. `depends_on`: read each entry. It is a dependency that exists today, not a design decision.
 6. `exceptions`: read each date. `init` sets 90 days. After the date, every change fails while the code still breaks the rule.
+7. `tests` and `generated`: `init` writes the paths that it finds. Add the test files, mocks, and generated code that it missed, such as `**/*_moq.go`. The rules skip these files. See [Tests and generated code](configuration.md#tests-and-generated-code).
 
-If `init` lists files under `not read:`, the policy comes from part of the code. Install the tool that it names. Then delete `.archfit.yaml` and run `archfit init` again.
+If `init` prints `draft policy: some evidence was not read`, the policy comes from part of the code. Do the `fix:` line under the `not read:` list. It names a tool to install, or says `fix the import` for an import that names no file. Then delete `.archfit.yaml` and run `archfit init` again.
 
 The examples in this guide use this policy. `billing` lets other modules use `billing/api` only:
 
@@ -269,17 +277,33 @@ base: no target branch: origin/HEAD is not set
 archfit: unknown, no verdict
 ```
 
+### Why a check fails
+
+Most results that are not `pass` come from one of three causes. Each record names its step on the `next:` line:
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/user-guide-outcomes-dark.svg">
+    <img src="assets/user-guide-outcomes-light.svg" alt="Three records of archfit check, one in each row. A graph error: the dependency is not in depends_on, so nobody allowed it, even though the balance can be 9 out of 10. Ask an owner with archfit request, or remove the import. A coupling error: a use past the surface of the target, with balance 2 out of 10 and a minimum of 7. Use the surface, or ask an owner. An unknown result: Archfit cannot judge, for example because a tool is missing. It is not a pass. Do the step that next: names." width="900">
+  </picture>
+</p>
+
+A `graph` error can fail with a high balance. The balance scores how the code uses the target. The `graph` rule asks a different question: did an owner allow this dependency? In this record from a Go repository, the code uses the public part of `cloud`, so the balance is 9/10. But `feedcache` has no `depends_on` entry for `cloud`:
+
+```text
+$ archfit check
+internal/feedcache/cache.go:20: graph: feedcache -> cloud is not an allowed dependency
+  why: a new dependency between modules needs an owner
+  balance: 9/10 (min 7): contract, cloud is high
+  next: archfit request -m "<why you need it>"     (do not copy the code)
+archfit: fail, 1 error
+```
+
+To clear it, ask an owner to add `cloud` to the `depends_on` of `feedcache`, or remove the import. A record can hold errors with different `next:` lines. Do the step of each error.
+
 ### Answers of `can`
 
-`archfit can` writes one answer and no status line.
-
-| Answer | Exit code | Meaning |
-| --- | --- | --- |
-| `yes` | `0` | The policy allows the dependency. |
-| `no` | `1` | A rule forbids the dependency. The answer reads like an error of `check`. |
-| `unknown` | `2` | No answer, for example for a path in no module. |
-
-`can` applies no exception, and it does not see a cycle that the new dependency closes. `check` gives the final result.
+`archfit can` writes one answer, `yes`, `no`, or `unknown`, and no status line. A `no` reads like an error of `check`. `can` applies no exception, and it does not see a cycle that the new dependency closes, so `check` gives the final result. See [`can`](commands.md#can) for the answers and their exit codes.
 
 ### Statuses
 
@@ -287,7 +311,7 @@ archfit: unknown, no verdict
 | --- | --- | --- |
 | `pass` | The change adds nothing that a rule forbids. | None. A pass has no warnings. |
 | `fail` | The change adds an error, or an exception expired. | Fix the code, or ask an owner, as `next:` says. |
-| `waiting` | An open request covers each error. Only the App sets this status, on a pull request. | Wait for the owner. |
+| `waiting` | An open request covers each error. Only the App sets this status, on a pull request with `gate: required`. In advisory mode, the status stays `fail` and the check names the requests. | Wait for the owner. |
 | `unknown` | No verdict. | Do the step that `next:` names, then run `check` again. |
 
 The check selects the status in this order:
@@ -297,43 +321,77 @@ The check selects the status in this order:
 3. If a tool is missing or an import does not resolve, the status is `unknown`. The cause is `tool` or `import`.
 4. If none of these occur, the status is `pass`.
 
-`unknown` is not a pass. The same tree, policy, engine version, and date give the same result. For the exit codes, see [Exit codes](commands.md#exit-codes).
+`unknown` is not a pass. The same tree, policy, engine version, and date give the same result. For the exit codes, see [Exit codes](commands.md#exit-codes). For the gates of the engine, see [Decision logic](architecture.md#decision-logic).
 
 ## Check pull requests on GitHub
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/user-guide-access-dark.svg">
+    <img src="assets/user-guide-access-light.svg" alt="Two columns. With no account you get the Archfit CLI on your machine: check, can, report, replay, and the agent hooks. You also get the GitHub Action without the App: the job result shows in Actions, and there is no archfit/gate check. With a beta account you get the Archfit App, named Archfit Review on GitHub: the archfit/gate check, owner requests and answers on pull requests, and a required check through a branch ruleset. To start, request admission, install the App, and let the first owner register a passkey." width="900">
+  </picture>
+</p>
 
 There are two levels of pull request checks:
 
 | Level | What it does | What it needs |
 | --- | --- | --- |
-| The Action alone | A workflow runs the check. The job fails on each status except `pass`. | A workflow file. See [Standalone check](https://github.com/coupling-dev/archfit-action/blob/main/docs/workflow.md#standalone-check). |
-| The Action and the App | The App shows the `archfit/gate` check and a comment with `next:`. Owners answer requests in the App. The check is advisory or required. | An admitted beta account, and the App on the repository. |
+| The Action alone | A workflow runs the check. The job fails on each status except `pass`. | A workflow file. No account. See [Standalone check](https://github.com/coupling-dev/archfit-action/blob/main/docs/workflow.md#standalone-check). |
+| The Action and the App | The Archfit App (listed on GitHub as Archfit Review) shows the `archfit/gate` check and a comment with `next:`. Owners answer requests in the App. The check is advisory or required. | An admitted beta account, and the App on the repository. |
 
-`archfit setup` configures the Action and the App. The rest of this section uses it. Advisory checks do not block merges. Authors do not need to sign in to the App or to register a passkey.
+The rest of this section sets up the App, in five steps. Each step names who does it:
+
+| Role | Who |
+| --- | --- |
+| Admin | A repository administrator. |
+| Owner | A GitHub login in `owners` of the policy. |
+| Author | A person or an agent who opens a pull request. Authors do not sign in to the App or register a passkey. |
+
+### Get beta access
+
+**Who:** an admin of the account that owns the repository.
+
+1. [Request beta access](https://github.com/coupling-dev/archfit/issues/new?template=beta-access.yml). Admission is for the whole account.
+2. Wait for admission. You can do the next two steps while you wait. Until admission, the App page shows **Waiting to be admitted**, and the App does no checks.
+
+**CAUTION:** The form makes a public issue. Do not write an email address, a token, a password, or the name of a private repository in it.
 
 ### Prepare the setup pull request
 
-1. [Install the CLI](#install-the-cli) and the tools that `archfit doctor` lists.
-2. Go to the default branch of a checkout that has a GitHub `origin`.
-3. Run `archfit setup`. It writes the missing files: the policy, the agent lines and hooks, and `.github/workflows/archfit.yaml` with the Action pinned by commit.
-4. Review each file that `setup` lists: owners, modules, dependencies, exception dates, and the workflow pin.
-5. If `next:` asks for an owner, write your GitHub login in `owners` in `.archfit.yaml`. Then run `archfit setup` again.
-6. Run `archfit setup --publish`. It commits the files, pushes the `archfit/setup` branch, and opens the pull request.
+**Who:** an admin or an owner, on the default branch of a checkout that has a GitHub `origin`.
 
+1. [Install the CLI](#install-the-cli) and the tools that `archfit doctor` lists.
+2. Run `archfit setup`. It writes the missing files: the policy, the agent lines and hooks, and `.github/workflows/archfit.yaml` with the Action pinned by commit.
+3. Review each file that `setup` lists: owners, modules, dependencies, exception dates, and the workflow pin.
+4. If `next:` asks for an owner, write your GitHub login in `owners` in `.archfit.yaml`. Then run `archfit setup` again.
+5. Run `archfit setup --publish`. It commits the files, pushes the `archfit/setup` branch, and opens the pull request.
+
+- Each run of `setup` ends with `stage:`, `actor:`, and one `next:` line. For each stage, see [`setup`](commands.md#setup).
 - To leave out the hooks, add `--no-hooks` to each `setup` command.
-- Each run of `setup` reads the state and writes one `next:` line. The lines after `next:` name each file that `setup` cannot read, and the step that corrects it.
 - If you open the pull request yourself, use the compare link and the body that `--publish` saved.
 
-For each state and its recovery, see [`setup`](commands.md#setup). For the workflow inputs and permissions, see the [Action workflow reference](https://github.com/coupling-dev/archfit-action#workflow).
+For the workflow inputs and permissions, see the [Action workflow reference](https://github.com/coupling-dev/archfit-action#workflow).
 
 ### Review the setup check
 
-1. Install the App on the repository: [Archfit Review](https://github.com/apps/archfit-review/installations/new). If the account needs beta access, use the admission link in the job summary.
-2. On the setup pull request, open **Checks**. Read `archfit/gate` for the current commit.
-3. If the App asks for a new upload, run the Archfit job again for that commit.
-4. When the App says that setup is ready, review the policy and the workflow in **Files changed**.
-5. Merge the setup pull request. The advisory checks start.
+**Who:** an admin.
 
-A green Actions job alone does not show that the App got the result. Before owners can answer requests, a repository administrator listed in `owners` approves the first policy in the App. See [Answer a request](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#answer-a-request).
+1. Install the App on the repository: [Archfit Review](https://github.com/apps/archfit-review/installations/new). If GitHub asks for organization approval, send the request to an organization administrator.
+2. On the setup pull request, open **Checks**. Read `archfit/gate` for the current commit. Expect **Setup check finished: review the proposed files**.
+3. If the App asks for a new upload, run the Archfit job again for that commit.
+4. Review the policy and the workflow in **Files changed**.
+5. Merge the setup pull request. The advisory checks start: `archfit/gate` reports on each pull request and blocks nothing.
+
+A green Actions job alone does not show that the App got the result.
+
+### Approve the first policy
+
+**Who:** an owner who is also an admin.
+
+Owners can answer requests only after this step.
+
+1. In the App, register a passkey. The first passkey needs a one-time token from the operator. The App shows how to ask for it. Never put the token in an issue, a URL, or a screenshot. See [Register a passkey](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#register-a-passkey).
+2. Approve the first policy in the App.
 
 ### Check a feature pull request
 
@@ -351,25 +409,22 @@ A green Actions job alone does not show that the App got the result. Before owne
 5. Run `archfit status` to see the state of the request.
 6. When the owner answers, read the new `archfit/gate` result. If the App asks for a new push, update the branch and push it.
 
-`archfit status` shows each step of the request. This output is for request `#40`, before the owner answers:
-
-```text
-$ archfit status
-✓ change   ✗ check   ● ask #40   ○ answer   ○ policy   ○ re-check
-request #40 waits for @owner-login since 09:12 (about 1 minute of their time).
-next: nothing to do now; an owner answers #40.
-```
+Run `archfit status` to see each step of the request and who it waits for. See [`status`](commands.md#status) for an example.
 
 The owner answers in the App. See [Answer a request](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#answer-a-request). For a worked example, see Pumba's [feature pull request](https://github.com/alexei-led/pumba/pull/414), [request](https://github.com/alexei-led/pumba/issues/415), and [policy change](https://github.com/alexei-led/pumba/pull/418).
 
 ### Make the check required
 
-To block merges on a failed check:
+**Who:** an owner changes the policy, and an admin adds the ruleset.
+
+Do this step after the first policy is approved and the advisory checks give results that you trust.
 
 1. Set `gate: required` in the policy, in a reviewed pull request.
 2. Add a branch ruleset that requires `archfit/gate` from the App. Start from the [ruleset template](rulesets/archfit-gate.json).
+3. Choose the count of required GitHub approvals. With your usual count, a person reviews each policy pull request before the App merges it. With 0, the App merges an approved policy change by itself, but feature pull requests on that branch also need no review.
+4. Keep an administrator bypass for emergencies. Do not give the App a bypass on the branch ruleset.
 
-For the review rules and the bypass list, see [Configure the ruleset](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#configure-the-ruleset). A fork pull request cannot upload its result. For fork pull requests, [run the check in other CI](#run-the-check-in-other-ci).
+For the details, see [Configure the ruleset](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#configure-the-ruleset). A fork pull request cannot upload its result. For fork pull requests, [run the check in other CI](#run-the-check-in-other-ci).
 
 ## Run the check in other CI
 
@@ -446,7 +501,10 @@ The plugin installs hooks only. It does not install the CLI or the [portable ski
 
 ### Other harnesses
 
-For pi, Cursor, Aider, or a custom runner, run the commands from the hook system of the harness, or from the instructions of the agent:
+For pi, Cursor, Aider, or a custom runner, use one of two ways:
+
+- **The harness has hooks.** Call `archfit hook run <event>` from them, with the hook event on stdin. The events and exits are the same as for Claude Code. See [Hook events](commands.md#hook-events).
+- **The harness has no hooks.** Put these commands in the instructions of the agent:
 
 | When | Command |
 | --- | --- |

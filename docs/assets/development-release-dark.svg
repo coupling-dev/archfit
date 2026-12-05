@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 548" width="1000" height="548" role="img" aria-labelledby="t d">
+<title id="t">Release order of the four parts</title><desc id="d">Four steps in order, each in its own repository. Step 1, engine: push the annotated tag. The check is that the binaries, image digests, and formula match the tag. Step 2, Action: merge the pin pull request and tag the commit. The check is that the tag points at the pin commit. Step 3, App: merge the manifest pull request, deploy, and tag run_commit. The check is that release.json has the status released. Step 4, consumers: move the pins. The check is that archfit/gate passes. Each step waits for the check of the step before. Pin platform digests, never index_digest.</desc>
+<style>
+.fig{--stage:#0f141b;--card:#161b22;--well:#1c232c;--ink:#e6edf3;--muted:#9198a1;--faint:#8b949e;--line:#30363d;--strong:#6e7681;--engine-soft:#122033;--engine-line:#20487f;--engine-solid:#1f6feb;--engine-ink:#79c0ff;--app-soft:#1f1d32;--app-line:#513c7c;--app-solid:#8957e5;--app-ink:#d2a8ff;--ok-soft:#13251e;--ok-line:#22582f;--ok-solid:#238636;--ok-ink:#7ee787;--bad-soft:#29191d;--bad-line:#772e2e;--bad-solid:#da3633;--bad-ink:#ff7b72;--warn-soft:#272318;--warn-line:#70551d;--warn-solid:#9e6a03;--warn-ink:#e3b341;--mute-soft:#1c232c;--mute-line:#30363d;--mute-solid:#6e7681;--mute-ink:#9198a1;--y1:#111a26;--y1e:#1a355a;--y2:#132032;--y2e:#1f4171;--y3:#16273f;--y3e:#24508c;--y4:#193151;--y4e:#285ea7;--y5:#1d3c68;--y5e:#2f71cb;--y6:#1f6feb;--y6e:#1f6feb}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+@keyframes development-release-a1{0%{transform:translate(670px,67px);opacity:0}1.66%{transform:translate(670px,67px);opacity:0}2.44%{transform:translate(670px,67px);opacity:1}7.56%{transform:translate(700px,67px);opacity:1}8.34%{transform:translate(700px,67px);opacity:0}14.44%{transform:translate(830px,114px);opacity:0}15.22%{transform:translate(830px,114px);opacity:1}15.31%{transform:translate(830px,119.5px);opacity:1}15.35%{transform:translate(829.66px,121.91px);opacity:1}15.38%{transform:translate(828.63px,123.63px);opacity:1}15.41%{transform:translate(826.91px,124.66px);opacity:1}15.45%{transform:translate(824.5px,125px);opacity:1}20.66%{transform:translate(491.5px,125px);opacity:1}20.7%{transform:translate(489.09px,125.34px);opacity:1}20.73%{transform:translate(487.38px,126.38px);opacity:1}20.76%{transform:translate(486.34px,128.09px);opacity:1}20.8%{transform:translate(486px,130.5px);opacity:1}20.89%{transform:translate(486px,136px);opacity:1}21.67%{transform:translate(486px,136px);opacity:0}26.11%{transform:translate(670px,183px);opacity:0}26.89%{transform:translate(670px,183px);opacity:1}32%{transform:translate(700px,183px);opacity:1}32.78%{transform:translate(700px,183px);opacity:0}38.88%{transform:translate(830px,230px);opacity:0}39.67%{transform:translate(830px,230px);opacity:1}39.75%{transform:translate(830px,235.5px);opacity:1}39.79%{transform:translate(829.66px,237.91px);opacity:1}39.82%{transform:translate(828.63px,239.63px);opacity:1}39.85%{transform:translate(826.91px,240.66px);opacity:1}39.89%{transform:translate(824.5px,241px);opacity:1}45.11%{transform:translate(491.5px,241px);opacity:1}45.15%{transform:translate(489.09px,241.34px);opacity:1}45.18%{transform:translate(487.38px,242.38px);opacity:1}45.21%{transform:translate(486.34px,244.09px);opacity:1}45.25%{transform:translate(486px,246.5px);opacity:1}45.33%{transform:translate(486px,252px);opacity:1}46.12%{transform:translate(486px,252px);opacity:0}50.55%{transform:translate(670px,299px);opacity:0}51.33%{transform:translate(670px,299px);opacity:1}56.44%{transform:translate(700px,299px);opacity:1}57.23%{transform:translate(700px,299px);opacity:0}63.33%{transform:translate(830px,346px);opacity:0}64.11%{transform:translate(830px,346px);opacity:1}64.2%{transform:translate(830px,351.5px);opacity:1}64.24%{transform:translate(829.66px,353.91px);opacity:1}64.27%{transform:translate(828.63px,355.63px);opacity:1}64.3%{transform:translate(826.91px,356.66px);opacity:1}64.34%{transform:translate(824.5px,357px);opacity:1}69.55%{transform:translate(491.5px,357px);opacity:1}69.59%{transform:translate(489.09px,357.34px);opacity:1}69.62%{transform:translate(487.38px,358.38px);opacity:1}69.65%{transform:translate(486.34px,360.09px);opacity:1}69.69%{transform:translate(486px,362.5px);opacity:1}69.78%{transform:translate(486px,368px);opacity:1}70.56%{transform:translate(486px,368px);opacity:0}74.99%{transform:translate(670px,415px);opacity:0}75.78%{transform:translate(670px,415px);opacity:1}80.89%{transform:translate(700px,415px);opacity:1}81.67%{transform:translate(700px,415px);opacity:0}100%{transform:translate(700px,415px);opacity:0}}
+.fig .development-release-a1{animation:development-release-a1 18s linear infinite}
+@keyframes development-release-a2{0%{opacity:1}1.11%{opacity:1}7.78%{opacity:1}9.44%{opacity:0}100%{opacity:0}}
+.fig .development-release-a2{animation:development-release-a2 18s linear infinite}
+@keyframes development-release-a3{0%{opacity:0}6.67%{opacity:0}8.33%{opacity:1}15.56%{opacity:1}17.22%{opacity:0}100%{opacity:0}}
+.fig .development-release-a3{animation:development-release-a3 18s linear infinite}
+@keyframes development-release-a4{0%{opacity:0}23.89%{opacity:0}25.56%{opacity:1}32.22%{opacity:1}33.89%{opacity:0}100%{opacity:0}}
+.fig .development-release-a4{animation:development-release-a4 18s linear infinite}
+@keyframes development-release-a5{0%{opacity:0}31.11%{opacity:0}32.78%{opacity:1}40%{opacity:1}41.67%{opacity:0}100%{opacity:0}}
+.fig .development-release-a5{animation:development-release-a5 18s linear infinite}
+@keyframes development-release-a6{0%{opacity:0}48.33%{opacity:0}50%{opacity:1}56.67%{opacity:1}58.33%{opacity:0}100%{opacity:0}}
+.fig .development-release-a6{animation:development-release-a6 18s linear infinite}
+@keyframes development-release-a7{0%{opacity:0}55.56%{opacity:0}57.22%{opacity:1}64.44%{opacity:1}66.11%{opacity:0}100%{opacity:0}}
+.fig .development-release-a7{animation:development-release-a7 18s linear infinite}
+@keyframes development-release-a8{0%{opacity:0}72.78%{opacity:0}74.44%{opacity:1}81.11%{opacity:1}82.78%{opacity:0}100%{opacity:0}}
+.fig .development-release-a8{animation:development-release-a8 18s linear infinite}
+@keyframes development-release-a9{0%{opacity:0}80%{opacity:0}81.67%{opacity:1}88.89%{opacity:1}90.56%{opacity:0}100%{opacity:0}}
+.fig .development-release-a9{animation:development-release-a9 18s linear infinite}
+</style>
+<defs><pattern id="development-release-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="development-release-mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-n" d="M2 1.8L8 5L2 8.2"/></marker><marker id="development-release-mk-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-ok" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="547" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="546" rx="15.5" fill="url(#development-release-dots)"/>
+<rect x="28" y="20" width="944" height="94" rx="14" class="card"/>
+<path d="M284 32V102" class="hair"/>
+<g><circle cx="50" cy="67" r="11" class="f-engine"/><text x="50" y="71.4" class="t3 b wh" text-anchor="middle">1</text></g>
+<text x="72" y="65" class="t1">Engine</text>
+<text x="72" y="83" class="t3 mu m">coupling-dev/archfit</text>
+<rect x="302" y="30" width="368" height="74" rx="10" class="s-engine"/>
+<text x="316" y="49" class="t2 b">Push the annotated tag <tspan class="m">vX.Y.Z</tspan></text>
+<text x="316" y="67" class="t3 mu"><tspan x="316" dy="0">The workflow publishes binaries, SHA256SUMS,</tspan><tspan x="316" dy="15">image-identity.json, image tags, the GitHub</tspan><tspan x="316" dy="15">release, and the Homebrew formula.</tspan></text>
+<path d="M670 67L700 67" class="l-n" marker-end="url(#development-release-mk-n)"/>
+<rect x="700" y="30" width="260" height="74" rx="10" class="s-ok"/>
+<text x="714" y="49" class="cap k-ok">CHECK</text>
+<g class="ico c-ok" transform="translate(926 37) scale(0.83)"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16 9.6"/></g>
+<text x="714" y="68" class="t3 k-ok">Binaries, image digests, and</text>
+<text x="714" y="84" class="t3 k-ok">the formula match the tag.</text>
+<rect x="28" y="136" width="944" height="94" rx="14" class="card"/>
+<path d="M284 148V218" class="hair"/>
+<g><circle cx="50" cy="183" r="11" class="f-engine"/><text x="50" y="187.4" class="t3 b wh" text-anchor="middle">2</text></g>
+<text x="72" y="181" class="t1">Action</text>
+<text x="72" y="199" class="t3 mu m">coupling-dev/archfit-action</text>
+<rect x="302" y="146" width="368" height="74" rx="10" class="s-engine"/>
+<text x="316" y="165" class="t2 b">Merge the pin pull request</text>
+<text x="316" y="183" class="t3 mu"><tspan x="316" dy="0">The pin holds the platform image digests</tspan><tspan x="316" dy="15">and the fixtures. Squash-merge, then tag</tspan><tspan x="316" dy="15">that commit.</tspan></text>
+<path d="M670 183L700 183" class="l-n" marker-end="url(#development-release-mk-n)"/>
+<rect x="700" y="146" width="260" height="74" rx="10" class="s-ok"/>
+<text x="714" y="165" class="cap k-ok">CHECK</text>
+<g class="ico c-ok" transform="translate(926 153) scale(0.83)"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16 9.6"/></g>
+<text x="714" y="184" class="t3 k-ok">The tag points at the</text>
+<text x="714" y="200" class="t3 k-ok">pin commit.</text>
+<rect x="28" y="252" width="944" height="94" rx="14" class="card"/>
+<path d="M284 264V334" class="hair"/>
+<g><circle cx="50" cy="299" r="11" class="f-app"/><text x="50" y="303.4" class="t3 b wh" text-anchor="middle">3</text></g>
+<text x="72" y="297" class="t1">App</text>
+<text x="72" y="315" class="t3 mu m">coupling-dev/archfit-app</text>
+<rect x="302" y="262" width="368" height="74" rx="10" class="s-app"/>
+<text x="316" y="281" class="t2 b">Merge the manifest pull request</text>
+false
+<path d="M670 299L700 299" class="l-n" marker-end="url(#development-release-mk-n)"/>
+<rect x="700" y="262" width="260" height="74" rx="10" class="s-ok"/>
+<text x="714" y="281" class="cap k-ok">CHECK</text>
+<g class="ico c-ok" transform="translate(926 269) scale(0.83)"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16 9.6"/></g>
+<text x="714" y="300" class="t3 k-ok"><tspan class="m">release.json</tspan> has the status</text>
+<text x="714" y="316" class="t3 k-ok"><tspan class="m">released</tspan>.</text>
+<rect x="28" y="368" width="944" height="94" rx="14" class="card"/>
+<path d="M284 380V450" class="hair"/>
+<g><circle cx="50" cy="415" r="11" class="f-engine"/><text x="50" y="419.4" class="t3 b wh" text-anchor="middle">4</text></g>
+<text x="72" y="413" class="t1">Consumers</text>
+<text x="72" y="431" class="t3 mu m">coupling-dev/archfit</text>
+<rect x="302" y="378" width="368" height="74" rx="10" class="well"/>
+<text x="316" y="397" class="t2 b">Move the pins</text>
+<text x="316" y="415" class="t3 mu"><tspan x="316" dy="0">Move the Action ref and the doc pins.</tspan></text>
+<path d="M670 415L700 415" class="l-n" marker-end="url(#development-release-mk-n)"/>
+<rect x="700" y="378" width="260" height="74" rx="10" class="s-ok"/>
+<text x="714" y="397" class="cap k-ok">CHECK</text>
+<g class="ico c-ok" transform="translate(926 385) scale(0.83)"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.8 2.8L16 9.6"/></g>
+<text x="714" y="416" class="t3 k-ok"><tspan class="m">archfit/gate</tspan> passes on the</text>
+<text x="714" y="432" class="t3 k-ok">pull request.</text>
+<text x="316" y="299" class="t3 mu">It lists <tspan class="m">images</tspan> and <tspan class="m">action_commits</tspan>. Run Deploy with </text>
+<text x="316" y="314" class="t3 mu"><tspan class="m">mode=release</tspan>, then tag <tspan class="m">run_commit</tspan>.</text>
+<path d="M830 114L830 119.5Q830 125 824.5 125L491.5 125Q486 125 486 130.5L486 136" class="l-ok" marker-end="url(#development-release-mk-ok)"/>
+<path d="M830 230L830 235.5Q830 241 824.5 241L491.5 241Q486 241 486 246.5L486 252" class="l-ok" marker-end="url(#development-release-mk-ok)"/>
+<path d="M830 346L830 351.5Q830 357 824.5 357L491.5 357Q486 357 486 362.5L486 368" class="l-ok" marker-end="url(#development-release-mk-ok)"/>
+<g class="an development-release-a1" opacity="0" style="transform:translate(670px,67px)"><circle r="10" class="f-engine" opacity=".2"/><circle r="5" class="f-engine"/></g>
+<g class="an development-release-a2" opacity="0"><rect x="298" y="26" width="376" height="82" rx="13" class="ring-engine"/></g>
+<g class="an development-release-a3" opacity="0"><rect x="696" y="26" width="268" height="82" rx="13" class="ring-ok"/></g>
+<g class="an development-release-a4" opacity="0"><rect x="298" y="142" width="376" height="82" rx="13" class="ring-engine"/></g>
+<g class="an development-release-a5" opacity="0"><rect x="696" y="142" width="268" height="82" rx="13" class="ring-ok"/></g>
+<g class="an development-release-a6" opacity="0"><rect x="298" y="258" width="376" height="82" rx="13" class="ring-engine"/></g>
+<g class="an development-release-a7" opacity="0"><rect x="696" y="258" width="268" height="82" rx="13" class="ring-ok"/></g>
+<g class="an development-release-a8" opacity="0"><rect x="298" y="374" width="376" height="82" rx="13" class="ring-engine"/></g>
+<g class="an development-release-a9" opacity="0"><rect x="696" y="374" width="268" height="82" rx="13" class="ring-ok"/></g>
+<rect x="28" y="484" width="944" height="36" rx="10" class="s-warn"/>
+<g class="ico c-warn" transform="translate(42 492) scale(0.83)"><path d="M12 3.5l9.5 16.5h-19L12 3.5z"/><path d="M12 10v4.5M12 17.4v.1"/></g>
+<text x="74" y="507" class="t2 k-warn"><tspan class="b">Pin the two platform digests of </tspan><tspan class="m b">image-identity.json</tspan><tspan class="b">. Never pin </tspan><tspan class="m b">index_digest</tspan><tspan class="b">.</tspan></text>
+</svg>

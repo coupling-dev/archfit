@@ -7,7 +7,7 @@ Tests can pass even when `orders` starts importing billing's private `ledger`. A
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
-    <img src="docs/assets/hero-light.svg" alt="A change adds a dependency past the public API of the billing module. Archfit scores it 2 out of 10 and fails the check. The author uses the public API and the check passes. A boundary that needs to move goes to an owner as a request." width="900">
+    <img src="docs/assets/hero-light.svg" alt="A module map and three command records. The orders module adds a dependency on billing/ledger, which is not in the public API of billing. Archfit scores it 2 out of 10, and the check gives fail. The author uses billing/api instead. It scores 9 out of 10, and the check gives pass. A boundary that must move goes to an owner as a request. The owner changes the policy in a reviewed pull request." width="900">
   </picture>
 </p>
 
@@ -43,7 +43,9 @@ internal/config/views.go:4: coupling: policy-config-adapter -> internal/assessme
 archfit: fail, 1 error
 ```
 
-The author can fix the import and run the check again, or ask an owner to change the policy in a reviewed pull request. Before adding a dependency, `archfit can <from> <to>` gives the same answer. `archfit report` checks the current tree, and `archfit replay` applies today's policy to past changes. See [how to read a result](docs/user-guide.md#the-record).
+Each line answers one question. `balance` scores how well the coupling fits, from 1 to 10. Higher is better. `surface` is the part of the target that other modules may use. `next` is the one step to take. The [glossary](docs/glossary.md) defines each term.
+
+The author can fix the import and run the check again, or ask an owner to change the policy in a reviewed pull request. Before adding a dependency, ask `archfit can <from> <to>`. It applies the same rules to that one dependency, but no exception and no cycle, so run `check` for the status. `archfit report` checks the current tree, and `archfit replay` applies today's policy to past changes. See [how to read a result](docs/user-guide.md#the-record).
 
 <p align="center">
   <picture>
@@ -71,7 +73,7 @@ replay: 30 merged pull requests read: 30 passed, 0 would have needed an owner, 0
 source: first-parent history of origin/main, read locally; each change against its first parent, under the current policy
 ```
 
-Each change counts as passed, as one that would have needed an owner, or as one to look at first. Missing evidence never counts as a pass.
+Each change counts as passed, as one that would have needed an owner, or as one to look at first. A change to look at first broke a rule that says `fix the code`, or Archfit could not judge it. Missing evidence never counts as a pass. On a large repository, `replay` can take a minute. Ctrl-C stops it.
 
 Next, run `archfit check` on a change, or [start pull request checks on GitHub](docs/user-guide.md#check-pull-requests-on-github) with `archfit setup`. Other install routes are in the [user guide](docs/user-guide.md#install-the-cli).
 
@@ -85,7 +87,7 @@ Archfit gets those scores from the model in Vlad Khononov's book [Balancing Coup
 | --- | --- | --- | --- |
 | Strength | How much knowledge crosses the boundary? | The target's declared surface. `public` is `contract` (1), `model` is `model` (3), anything else in the module is `intrusive` (10). | Chapter 7 |
 | Distance | How costly is it to change both sides together? | Any module boundary is 9. | Chapter 8 |
-| Volatility | How fast does the target change? | `volatility` or `subdomain` in the policy: `low` 3, `medium` 6, `high` 10. | Chapter 9 |
+| Volatility | How fast does the target change? | `volatility` or `subdomain` in the policy: `low` 3, `medium` 6, `high` 10. A module with neither counts as `high`. | Chapter 9 |
 | Balance | Is that mix sustainable? | `balance = max(\|S − D\|, 10 − V) + 1`. A change fails below `min_balance`, default 7. | Chapter 10 |
 
 [The coupling model](docs/coupling.md) has the balance for each volatility and the full rules, including copies. Archfit is an independent implementation of the model. A mistake in how it reads the model is Archfit's, not the book's.
@@ -100,7 +102,7 @@ Coding agents follow the same `next:` line as developers. `archfit init` writes 
 - **It scores across module boundaries only.** A dependency inside one module has no strength, so Archfit abstains.
 - **It does not see coupling that leaves no import.** Message records duplicated in each service, a `.proto` that another project compiles, and HTTP calls are outside the dependency graph.
 - **It reads no history for trends.** The `drift` and `change_locality` dimensions of the report are always `unmeasured`.
-- **Measurements never gate.** `repository: clean` means no rule error outside the exceptions. The measurements under it, such as `coupling_balance` and `unbalanced_edge`, describe the tree. Only the rules decide a change.
+- **Measurements never gate.** `repository: clean` means no rule error outside the exceptions. The measurements under it, such as `unbalanced_edge` and `encapsulation`, describe the tree. Only the rules decide a change.
 - **Missing evidence is not a pass.** A result that cannot be decided is `unknown` and exits with `2`.
 
 ## Where Archfit runs
@@ -111,8 +113,8 @@ Coding agents follow the same `next:` line as developers. `archfit init` writes 
 | TypeScript and JavaScript | Needs `ast-grep`. |
 | Python | A flat or `src/` package. Needs `ast-grep`. |
 | Rust | Needs `cargo`, and `ast-grep` for literals. |
-| .NET | C# SDK-style projects, net8.0 and later. Needs the `dotnet` SDK. |
+| .NET | C# SDK-style projects, net8.0 and later. Needs the `dotnet` SDK, and `ast-grep` for literals. |
 
-See [language support](docs/languages.md) for tool requirements and evidence limits. The [Action](https://github.com/coupling-dev/archfit-action) runs the Engine in GitHub Actions, with or without the [App](https://github.com/coupling-dev/archfit-app). The App publishes a separate `archfit/gate` check and records owner decisions.
+See [language support](docs/languages.md) for tool requirements and evidence limits. The CLI, and the [Action](https://github.com/coupling-dev/archfit-action) alone in GitHub Actions, need no account. The [App](https://github.com/coupling-dev/archfit-app) adds a separate `archfit/gate` check and records owner decisions. It needs beta admission: see [Check pull requests on GitHub](docs/user-guide.md#check-pull-requests-on-github).
 
-[User guide](docs/user-guide.md) · [Configuration](docs/configuration.md) · [Coupling model](docs/coupling.md) · [Commands](docs/commands.md) · [Engine architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [License](LICENSE)
+[User guide](docs/user-guide.md) · [Configuration](docs/configuration.md) · [Coupling model](docs/coupling.md) · [Commands](docs/commands.md) · [Glossary](docs/glossary.md) · [Engine architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [License](LICENSE)
