@@ -1,94 +1,138 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 480" width="1000" height="480" role="img" aria-labelledby="t d"><title id="t">Which archfit command to run, and when</title><desc id="d">Once per repository, run archfit setup for GitHub checks or archfit init for a local policy, then archfit doctor --fix. For each change, run rules, then can, edit the code, and run check. A pass is done. A fail or unknown sends you back to the code, as next: says, or to archfit request, then archfit status while you wait for an owner. Owners run report, replay and rules --graph at any time.</desc><style>
-text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f2328}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.cmd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:600}
-.h{font-size:14px;font-weight:600}
-.b{font-size:12px;font-weight:600}
-.sub{font-size:12px;fill:#59636e}
-.cap{font-size:11px;fill:#59636e}
-.lane{font-size:11px;font-weight:600;fill:#59636e;letter-spacing:.06em}
-.frame{fill:none;stroke:#d0d7de;stroke-width:1}
-.box{fill:#f6f8fa;stroke:#d0d7de;stroke-width:1.5}
-.cli{fill:#ddf4ff;stroke:#0969da;stroke-width:1.5}
-.you{fill:#f6f8fa;stroke:#8c959f;stroke-width:1.5;stroke-dasharray:5 4}
-.ok{fill:#dafbe1;stroke:#1a7f37;stroke-width:1.5}
-.warn{fill:#fff8c5;stroke:#9a6700;stroke-width:1.5}
-.bad{fill:#ffebe9;stroke:#cf222e;stroke-width:1.5}
-.chg{fill:#fff8c5;stroke:#d4a72c;stroke-width:1}
-.edge{stroke:#8c959f;stroke-width:1.75;fill:none}
-.dash{stroke-dasharray:5 4}
-.sep{stroke:#d0d7de;stroke-width:1}
-.ah{fill:#8c959f}
-.dot{fill:#ffffff;stroke:#8c959f;stroke-width:2}
-.base{fill:#0969da;stroke:#0969da;stroke-width:2}
-.tok{fill:#1a7f37;font-weight:600}
-.twarn{fill:#9a6700;font-weight:600}
-.tbad{fill:#cf222e;font-weight:600}
-.tblue{fill:#0969da;font-weight:600}
-</style><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<line class="sep" x1="20" y1="172" x2="980" y2="172"/>
-<line class="sep" x1="20" y1="372" x2="980" y2="372"/>
-<text class="lane" x="20" y="92" text-anchor="start">ONCE PER</text>
-<text class="lane" x="20" y="107" text-anchor="start">REPOSITORY</text>
-<text class="lane" x="20" y="262" text-anchor="start">EACH CHANGE</text>
-<text class="cap" x="20" y="277" text-anchor="start">author or agent</text>
-<text class="lane" x="20" y="418" text-anchor="start">OWNERS</text>
-<text class="cap" x="20" y="433" text-anchor="start">any time</text>
-<rect class="cli" x="140" y="26" width="190" height="58" rx="8"/>
-<text class="cmd" x="235.0" y="50.5" text-anchor="middle">archfit setup</text>
-<text class="sub" x="235.0" y="67.5" text-anchor="middle">checks on GitHub pull requests</text>
-<text class="cap" x="235" y="104" text-anchor="middle">or</text>
-<rect class="cli" x="140" y="112" width="190" height="58" rx="8"/>
-<text class="cmd" x="235.0" y="136.5" text-anchor="middle">archfit init</text>
-<text class="sub" x="235.0" y="153.5" text-anchor="middle">local policy, no GitHub</text>
-<path class="edge" d="M330,55 H372 V88 H408" marker-end="url(#ah)"/>
-<path class="edge" d="M330,141 H372 V106 H408"/>
-<rect class="cli" x="410" y="70" width="200" height="58" rx="8"/>
-<text class="cmd" x="510.0" y="94.5" text-anchor="middle">archfit doctor --fix</text>
-<text class="sub" x="510.0" y="111.5" text-anchor="middle">install the tools and hooks</text>
-<text class="cap" x="640" y="90" text-anchor="start">Both write .archfit.yaml, the agent lines</text>
-<text class="cap" x="640" y="105" text-anchor="start">in AGENTS.md, and the Claude Code and</text>
-<text class="cap" x="640" y="120" text-anchor="start">Codex hooks. Review the policy first.</text>
-<text class="cap mono" x="338" y="200" text-anchor="middle">hook: post-tool-use</text>
-<text class="cap mono" x="622" y="200" text-anchor="middle">hooks: stop, pre-commit</text>
-<rect class="cli" x="140" y="212" width="112" height="56" rx="8"/>
-<text class="cmd" x="196.0" y="235.5" text-anchor="middle">rules</text>
-<text class="sub" x="196.0" y="252.5" text-anchor="middle">what applies</text>
-<rect class="cli" x="282" y="212" width="112" height="56" rx="8"/>
-<text class="cmd" x="338.0" y="235.5" text-anchor="middle">can A B</text>
-<text class="sub" x="338.0" y="252.5" text-anchor="middle">may A use B?</text>
-<rect class="you" x="424" y="212" width="112" height="56" rx="8"/>
-<text class="b" x="480.0" y="235.5" text-anchor="middle">edit code</text>
-<text class="sub" x="480.0" y="252.5" text-anchor="middle">you or the agent</text>
-<rect class="cli" x="566" y="212" width="112" height="56" rx="8"/>
-<text class="cmd" x="622.0" y="235.5" text-anchor="middle">check</text>
-<text class="sub" x="622.0" y="252.5" text-anchor="middle">pass, fail, unknown</text>
-<path class="edge" d="M252,240 H280" marker-end="url(#ah)"/>
-<path class="edge" d="M394,240 H422" marker-end="url(#ah)"/>
-<path class="edge" d="M536,240 H564" marker-end="url(#ah)"/>
-<rect class="ok" x="732" y="204" width="116" height="30" rx="15"/>
-<text class="b tok" x="790" y="224" text-anchor="middle">pass: done</text>
-<path class="edge" d="M678,226 L730,220" marker-end="url(#ah)"/>
-<text class="cap" x="704" y="210" text-anchor="middle">pass</text>
-<rect class="cli" x="732" y="286" width="112" height="56" rx="8"/>
-<text class="cmd" x="788.0" y="309.5" text-anchor="middle">request</text>
-<text class="sub" x="788.0" y="326.5" text-anchor="middle">ask an owner</text>
-<path class="edge" d="M678,256 L730,306" marker-end="url(#ah)"/>
-<text class="cap" x="718" y="268" text-anchor="end">fail</text>
-<rect class="cli" x="868" y="286" width="112" height="56" rx="8"/>
-<text class="cmd" x="924.0" y="309.5" text-anchor="middle">status</text>
-<text class="sub" x="924.0" y="326.5" text-anchor="middle">wait for the owner</text>
-<path class="edge" d="M844,314 H866" marker-end="url(#ah)"/>
-<text class="cap" x="924" y="360" text-anchor="middle">then check again</text>
-<path class="edge" d="M606,268 V322 H480 V270" marker-end="url(#ah)"/>
-<text class="cap" x="543" y="340" text-anchor="middle">fail or unknown: do what next: says</text>
-<rect class="cli" x="140" y="396" width="180" height="56" rx="8"/>
-<text class="cmd" x="230.0" y="419.5" text-anchor="middle">report</text>
-<text class="sub" x="230.0" y="436.5" text-anchor="middle">state of the whole tree</text>
-<rect class="cli" x="340" y="396" width="180" height="56" rx="8"/>
-<text class="cmd" x="430.0" y="419.5" text-anchor="middle">replay --last 30</text>
-<text class="sub" x="430.0" y="436.5" text-anchor="middle">recent changes, judged now</text>
-<rect class="cli" x="540" y="396" width="180" height="56" rx="8"/>
-<text class="cmd" x="630.0" y="419.5" text-anchor="middle">rules --graph</text>
-<text class="sub" x="630.0" y="436.5" text-anchor="middle">the module graph</text>
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 540" width="1000" height="540" role="img" aria-labelledby="t d">
+<title id="t">Which archfit command to run, and when</title><desc id="d">Once for each repository, you run archfit setup for GitHub checks, or archfit init for a local policy. Then you run archfit doctor --fix to install the tools and hooks. For each change, you run rules, then can, then you edit the code, then check. A pass means you are done. A fail or an unknown gives a next line. You fix the code, or you run request to ask an owner, and then status. Owners run report, replay, and rules --graph at any time.</desc>
+<style>
+.fig{--stage:#f6f8fa;--card:#ffffff;--well:#eaeef2;--ink:#1f2328;--muted:#59636e;--faint:#66707b;--line:#d1d9e0;--strong:#8c959f;--engine-soft:#ddf4ff;--engine-line:#54aeff;--engine-solid:#0969da;--engine-ink:#0550ae;--app-soft:#fbefff;--app-line:#c297ff;--app-solid:#8250df;--app-ink:#6639ba;--ok-soft:#dafbe1;--ok-line:#4ac26b;--ok-solid:#1a7f37;--ok-ink:#116329;--bad-soft:#ffebe9;--bad-line:#ff8182;--bad-solid:#cf222e;--bad-ink:#a40e26;--warn-soft:#fff8c5;--warn-line:#d4a72c;--warn-solid:#9a6700;--warn-ink:#7d4e00;--mute-soft:#eaeef2;--mute-line:#d1d9e0;--mute-solid:#59636e;--mute-ink:#59636e;--y1:#f8fbfe;--y1e:#c9def7;--y2:#eef4fc;--y2e:#b0cff3;--y3:#e1edfb;--y3e:#93bdef;--y4:#d0e3f8;--y4e:#70a8ea;--y5:#bad5f5;--y5e:#4e93e4;--y6:#0969da;--y6e:#0969da}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+@keyframes commands-map-a1{0%{transform:translate(440px,60px);opacity:0}2.85%{transform:translate(440px,60px);opacity:0}3.86%{transform:translate(440px,60px);opacity:1}5.9%{transform:translate(472px,60px);opacity:1}6.13%{transform:translate(475.5px,60.5px);opacity:1}6.32%{transform:translate(478px,62px);opacity:1}6.5%{transform:translate(479.5px,64.5px);opacity:1}6.73%{transform:translate(480px,68px);opacity:1}7.56%{transform:translate(480px,81px);opacity:1}7.78%{transform:translate(480.5px,84.5px);opacity:1}7.97%{transform:translate(482px,87px);opacity:1}8.16%{transform:translate(484.5px,88.5px);opacity:1}8.38%{transform:translate(488px,89px);opacity:1}10.43%{transform:translate(520px,89px);opacity:1}11.44%{transform:translate(520px,89px);opacity:0}17.14%{transform:translate(318px,296px);opacity:0}18.14%{transform:translate(318px,296px);opacity:1}20.43%{transform:translate(344px,296px);opacity:1}21.44%{transform:translate(344px,296px);opacity:0}22.14%{transform:translate(472px,296px);opacity:0}23.14%{transform:translate(472px,296px);opacity:1}25.43%{transform:translate(498px,296px);opacity:1}26.44%{transform:translate(498px,296px);opacity:0}27.14%{transform:translate(626px,296px);opacity:0}28.14%{transform:translate(626px,296px);opacity:1}30.43%{transform:translate(652px,296px);opacity:1}31.44%{transform:translate(652px,296px);opacity:0}37.14%{transform:translate(674px,326px);opacity:0}38.14%{transform:translate(674px,326px);opacity:1}39.13%{transform:translate(674px,346px);opacity:1}39.31%{transform:translate(673.5px,349.5px);opacity:1}39.45%{transform:translate(672px,352px);opacity:1}39.59%{transform:translate(669.5px,353.5px);opacity:1}39.77%{transform:translate(666px,354px);opacity:1}44.52%{transform:translate(570px,354px);opacity:1}44.69%{transform:translate(566.5px,353.5px);opacity:1}44.84%{transform:translate(564px,352px);opacity:1}44.98%{transform:translate(562.5px,349.5px);opacity:1}45.15%{transform:translate(562px,346px);opacity:1}46.14%{transform:translate(562px,326px);opacity:1}47.15%{transform:translate(562px,326px);opacity:0}49.99%{transform:translate(626px,296px);opacity:0}51%{transform:translate(626px,296px);opacity:1}53.29%{transform:translate(652px,296px);opacity:1}54.29%{transform:translate(652px,296px);opacity:0}59.99%{transform:translate(792px,296px);opacity:0}61%{transform:translate(792px,296px);opacity:1}64.71%{transform:translate(820px,296px);opacity:1}65.72%{transform:translate(820px,296px);opacity:0}100%{transform:translate(820px,296px);opacity:0}}
+.fig .commands-map-a1{animation:commands-map-a1 14s linear infinite}
+@keyframes commands-map-a2{0%{opacity:0}29.29%{opacity:0}31.43%{opacity:1}47.14%{opacity:1}49.29%{opacity:0}100%{opacity:0}}
+.fig .commands-map-a2{animation:commands-map-a2 14s linear infinite}
+@keyframes commands-map-a3{0%{opacity:0}56.43%{opacity:0}58.57%{opacity:1}74.29%{opacity:1}76.43%{opacity:0}100%{opacity:0}}
+.fig .commands-map-a3{animation:commands-map-a3 14s linear infinite}
+@keyframes commands-map-a4{0%{transform:translate(734px,326px);opacity:0}77.14%{transform:translate(734px,326px);opacity:0}78.14%{transform:translate(734px,326px);opacity:1}80.43%{transform:translate(734px,366px);opacity:1}81.44%{transform:translate(734px,366px);opacity:0}82.85%{transform:translate(824px,392px);opacity:0}83.86%{transform:translate(824px,392px);opacity:1}87.57%{transform:translate(846px,392px);opacity:1}88.58%{transform:translate(846px,392px);opacity:0}100%{transform:translate(846px,392px);opacity:0}}
+.fig .commands-map-a4{animation:commands-map-a4 14s linear infinite}
+</style>
+<defs><pattern id="commands-map-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="commands-map-mk-engine" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-engine" d="M2 1.8L8 5L2 8.2"/></marker><marker id="commands-map-mk-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-n" d="M2 1.8L8 5L2 8.2"/></marker><marker id="commands-map-mk-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-ok" d="M2 1.8L8 5L2 8.2"/></marker><marker id="commands-map-mk-bad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-bad" d="M2 1.8L8 5L2 8.2"/></marker><marker id="commands-map-mk-app" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-app" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="539" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="538" rx="15.5" fill="url(#commands-map-dots)"/>
+<text x="36" y="76" class="cap"><tspan x="36" dy="0">ONCE PER</tspan><tspan x="36" dy="15">REPOSITORY</tspan></text>
+<text x="36" y="232" class="cap">EACH CHANGE</text>
+<text x="36" y="250" class="t3 mu">author or agent</text>
+<text x="36" y="476" class="cap">OWNERS</text>
+<text x="36" y="494" class="t3 mu">any time</text>
+<path d="M24 170H976M24 446H976" class="hair"/>
+<path d="M440 60L471 60Q480 60 480 69L480 80Q480 89 489 89L520 89" class="l-engine" marker-end="url(#commands-map-mk-engine)"/>
+<path d="M440 134L471 134Q480 134 480 125L480 105" class="l-engine"/>
+<rect x="190" y="34" width="250" height="52" rx="12" class="s-engine"/><text x="204" y="58" class="t2 b m">archfit setup</text><text x="204" y="75" class="t3 mu">checks on GitHub PRs</text>
+<rect x="190" y="108" width="250" height="52" rx="12" class="s-engine"/><text x="204" y="132" class="t2 b m">archfit init</text><text x="204" y="149" class="t3 mu">local policy, no GitHub</text>
+<text x="315" y="101" class="t3 b mu" text-anchor="middle">or</text>
+<rect x="520" y="71" width="250" height="52" rx="12" class="s-engine"/><text x="534" y="95" class="t2 b m">archfit doctor --fix</text><text x="534" y="112" class="t3 mu">install the tools and hooks</text>
+<text x="800" y="90" class="t3 mu"><tspan x="800" dy="0">Both write .archfit.yaml.</tspan><tspan x="800" dy="16">Read the policy before you</tspan><tspan x="800" dy="16">open a pull request.</tspan></text>
+<text x="408" y="255" class="t3 m fa" text-anchor="middle">hook: post-tool-use</text>
+<text x="722" y="255" class="t3 m fa" text-anchor="middle">hooks: stop, pre-commit</text>
+<path d="M318 296L344 296" class="l-n" marker-end="url(#commands-map-mk-n)"/>
+<path d="M472 296L498 296" class="l-n" marker-end="url(#commands-map-mk-n)"/>
+<path d="M626 296L652 296" class="l-n" marker-end="url(#commands-map-mk-n)"/>
+<path d="M792 296L820 296" class="l-ok" marker-end="url(#commands-map-mk-ok)"/>
+<rect x="190" y="266" width="128" height="60" rx="12" class="s-engine"/><text x="204" y="294" class="t2 b m">rules</text><text x="204" y="311" class="t3 mu">what applies</text>
+<rect x="344" y="266" width="128" height="60" rx="12" class="s-engine"/><text x="358" y="294" class="t2 b m">can A B</text><text x="358" y="311" class="t3 mu">may A use B?</text>
+<rect x="498" y="266" width="128" height="60" rx="12" class="card dash"/>
+<text x="512" y="294" class="t2 b">edit code</text>
+<text x="512" y="311" class="t3 mu">you or the agent</text>
+<rect x="652" y="266" width="140" height="60" rx="12" class="s-engine"/><text x="666" y="294" class="t2 b m">check</text><text x="666" y="311" class="t3 mu">pass, fail, unknown</text>
+<rect x="820" y="266" width="128" height="60" rx="12" class="s-ok"/><text x="834" y="294" class="t2 b">pass</text><text x="834" y="311" class="t3 mu">done</text>
+<path d="M674 326L674 345Q674 354 665 354L571 354Q562 354 562 345L562 326" class="l-bad" marker-end="url(#commands-map-mk-bad)"/>
+<text x="684" y="376" class="t3 mu" text-anchor="end">fail or unknown: do what next: says</text>
+<path d="M734 326L734 366" class="l-bad" marker-end="url(#commands-map-mk-bad)"/>
+<text x="746" y="354" class="t3 b k-bad">fail</text>
+<path d="M824 392L846 392" class="l-app" marker-end="url(#commands-map-mk-app)"/>
+<rect x="700" y="366" width="124" height="52" rx="12" class="s-app"/><text x="714" y="390" class="t2 b m">request</text><text x="714" y="407" class="t3 mu">ask an owner</text>
+<rect x="846" y="366" width="118" height="52" rx="12" class="s-app"/><text x="860" y="390" class="t2 b m">status</text><text x="860" y="407" class="t3 mu">wait for them</text>
+<text x="905" y="440" class="t3 mu" text-anchor="middle">then check again</text>
+<rect x="190" y="468" width="250" height="52" rx="12" class="s-app"/><text x="204" y="492" class="t2 b m">archfit report</text><text x="204" y="509" class="t3 mu">state of the whole tree</text>
+<rect x="470" y="468" width="250" height="52" rx="12" class="s-app"/><text x="484" y="492" class="t2 b m">archfit replay --last 30</text><text x="484" y="509" class="t3 mu">recent changes, judged now</text>
+<rect x="750" y="468" width="214" height="52" rx="12" class="s-app"/><text x="764" y="492" class="t2 b m">archfit rules --graph</text><text x="764" y="509" class="t3 mu">the module graph</text>
+<g class="an commands-map-a1" opacity="0" style="transform:translate(440px,60px)"><circle r="9.2" class="f-engine" opacity=".2"/><circle r="4.6" class="f-engine"/></g>
+<g class="an commands-map-a2" opacity="0"><rect x="648" y="262" width="148" height="68" rx="15" class="ring-bad"/></g>
+<g class="an commands-map-a3" opacity="0"><rect x="816" y="262" width="136" height="68" rx="15" class="ring-ok"/></g>
+<g class="an commands-map-a4" opacity="0" style="transform:translate(734px,326px)"><circle r="9.2" class="f-app" opacity=".2"/><circle r="4.6" class="f-app"/></g>
 </svg>

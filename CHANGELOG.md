@@ -12,6 +12,21 @@ History before 0.9.0 is in [docs/archived/CHANGELOG-v0-v5.md](https://github.com
 - The README is a front page: the problem, the Balanced Coupling model, a replay-first start, and what Archfit does not do. `docs/coupling.md` cites the book that the model comes from, and `docs/commands.md` says that a `clean` repository can list a `critical` measurement.
 - Example policies are in `docs/examples.md`, and the `examples/` directory is removed. `make docs` loads every documented policy that starts with `version: 1` with the policy reader.
 - `docs/configuration.md` starts from one complete policy and gives the default of each key, with figures for the module graph, the module surface, and a dated exception. It corrects three statements: overlapping module paths are valid when one glob is more specific, `duplication` finds identical string literals only, and a custom rule prints both `instead:` and `next: fix the code`.
+- The user guide has one GitHub path in five steps, each with who does it: beta access, the setup pull request, the setup check, the first policy approval, and required mode. It explains why a check fails, with a real `graph` record, and how to review the first policy. Three new figures show the three results that are not `pass`, a policy file with its module map, and what works with no account.
+- `docs/coupling.md` says that a module with no volatility counts as `high`, and that this is Archfit's choice, not the book's. It no longer describes the `coupling_balance` measurement, which `archfit report` does not print.
+- `docs/commands.md` gives the `stage:` and `actor:` lines of `setup`, and says that a harness without an installer can call `archfit hook run`.
+
+### Fixed
+
+- `archfit report` scores Python dependencies between modules. It named Python nodes by dotted module, so no Python edge matched a module glob, and a `src/` layout scored no edges.
+- `archfit replay` judges an older change when a glob of today's policy matches no file of that change. Before, a module added later made each older change `unknown`.
+- `archfit replay` names up to 3 changes to look at first, each with its cause.
+- `archfit status` gives the `next:` line of the check record after a failed or `unknown` check. Before, it always suggested `archfit request`, or `archfit check` again.
+- `archfit can --help` shows both arguments as required.
+
+### Removed
+
+- The report no longer has the `distance_config_candidates` block, the `declared_external_edges` and `declared_external_systems` metrics, or the `declared_external` fields. The block suggested policy keys that version 1 does not have, and the rest was always empty.
 
 ## v0.10.4
 

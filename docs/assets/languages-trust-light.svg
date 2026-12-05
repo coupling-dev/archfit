@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 490" width="1000" height="490" role="img" aria-labelledby="t d">
+<title id="t">Which tools can run code from the repository</title><desc id="d">Two groups of tools. Four tools only read files: the Go parser, ast-grep, the built-in resolvers, and cargo metadata with no dependencies. Archfit check and archfit report use all four. Four tools can run code from the repository: MSBuild evaluation, cargo-modules, the typed Go loader go/packages, and the Roslyn helper. The check uses only MSBuild evaluation, for C# projects. The report can add the other three. Run Archfit on untrusted code only in an isolated environment, without credentials.</desc>
+<style>
+.fig{--stage:#f6f8fa;--card:#ffffff;--well:#eaeef2;--ink:#1f2328;--muted:#59636e;--faint:#66707b;--line:#d1d9e0;--strong:#8c959f;--engine-soft:#ddf4ff;--engine-line:#54aeff;--engine-solid:#0969da;--engine-ink:#0550ae;--app-soft:#fbefff;--app-line:#c297ff;--app-solid:#8250df;--app-ink:#6639ba;--ok-soft:#dafbe1;--ok-line:#4ac26b;--ok-solid:#1a7f37;--ok-ink:#116329;--bad-soft:#ffebe9;--bad-line:#ff8182;--bad-solid:#cf222e;--bad-ink:#a40e26;--warn-soft:#fff8c5;--warn-line:#d4a72c;--warn-solid:#9a6700;--warn-ink:#7d4e00;--mute-soft:#eaeef2;--mute-line:#d1d9e0;--mute-solid:#59636e;--mute-ink:#59636e;--y1:#f8fbfe;--y1e:#c9def7;--y2:#eef4fc;--y2e:#b0cff3;--y3:#e1edfb;--y3e:#93bdef;--y4:#d0e3f8;--y4e:#70a8ea;--y5:#bad5f5;--y5e:#4e93e4;--y6:#0969da;--y6e:#0969da}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+
+</style>
+<defs><pattern id="languages-trust-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern></defs>
+<rect x=".5" y=".5" width="999" height="489" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="488" rx="15.5" fill="url(#languages-trust-dots)"/>
+<rect x="28" y="24" width="464" height="346" rx="14" class="card"/>
+<rect x="40" y="36" width="440" height="38" rx="10" class="s-ok"/>
+<g class="ico c-ok" transform="translate(50 45) scale(0.83)"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></g>
+<text x="80" y="59" class="cap k-ok">ONLY READ FILES</text>
+<rect x="40" y="88" width="440" height="58" rx="10" class="well"/>
+<text x="54" y="112" class="t2 b">Go parser</text>
+<text x="54" y="131" class="t3 mu">reads Go files; never runs the Go toolchain</text>
+<g><rect x="368" y="96" width="100" height="24" rx="12" class="s-engine"/><text x="418" y="112.2" class="t3 k-engine" text-anchor="middle">check + report</text></g>
+<rect x="40" y="156" width="440" height="58" rx="10" class="well"/>
+<text x="54" y="180" class="t2 b m">ast-grep</text>
+<text x="54" y="199" class="t3 mu">reads TypeScript, JavaScript, Python, and literals</text>
+<g><rect x="368" y="164" width="100" height="24" rx="12" class="s-engine"/><text x="418" y="180.2" class="t3 k-engine" text-anchor="middle">check + report</text></g>
+<rect x="40" y="224" width="440" height="58" rx="10" class="well"/>
+<text x="54" y="248" class="t2 b">Built-in resolvers</text>
+<text x="54" y="267" class="t3 mu">TypeScript and Python imports, tsconfig paths</text>
+<g><rect x="368" y="232" width="100" height="24" rx="12" class="s-engine"/><text x="418" y="248.2" class="t3 k-engine" text-anchor="middle">check + report</text></g>
+<rect x="40" y="292" width="440" height="58" rx="10" class="well"/>
+<text x="54" y="316" class="t2 b m">cargo metadata --no-deps</text>
+<text x="54" y="335" class="t3 mu">reads Cargo.toml; no build, no resolution</text>
+<g><rect x="368" y="300" width="100" height="24" rx="12" class="s-engine"/><text x="418" y="316.2" class="t3 k-engine" text-anchor="middle">check + report</text></g>
+<rect x="508" y="24" width="464" height="346" rx="14" class="card"/>
+<rect x="520" y="36" width="440" height="38" rx="10" class="s-warn"/>
+<g class="ico c-warn" transform="translate(530 45) scale(0.83)"><path d="M12 3.5l9.5 16.5h-19L12 3.5z"/><path d="M12 10v4.5M12 17.4v.1"/></g>
+<text x="560" y="59" class="cap k-warn">CAN RUN CODE FROM THE REPOSITORY</text>
+<rect x="520" y="88" width="440" height="58" rx="10" class="well"/>
+<text x="534" y="112" class="t2 b">MSBuild evaluation</text>
+<text x="534" y="131" class="t3 mu">runs Directory.Build.props and imported targets</text>
+<g><rect x="848" y="96" width="100" height="24" rx="12" class="s-engine"/><text x="898" y="112.2" class="t3 k-engine" text-anchor="middle">check + report</text></g>
+<rect x="520" y="156" width="440" height="58" rx="10" class="well"/>
+<text x="534" y="180" class="t2 b m">cargo-modules</text>
+<text x="534" y="199" class="t3 mu">builds the crate and runs its build scripts</text>
+<g><rect x="869" y="164" width="79" height="24" rx="12" class="s-mute"/><text x="908.5" y="180.2" class="t3 k-mute" text-anchor="middle">report only</text></g>
+<rect x="520" y="224" width="440" height="58" rx="10" class="well"/>
+<text x="534" y="248" class="t2 b m">go/packages</text>
+<text x="534" y="267" class="t3 mu">runs the Go toolchain and cgo</text>
+<g><rect x="869" y="232" width="79" height="24" rx="12" class="s-mute"/><text x="908.5" y="248.2" class="t3 k-mute" text-anchor="middle">report only</text></g>
+<rect x="520" y="292" width="440" height="58" rx="10" class="well"/>
+<text x="534" y="316" class="t2 b">Roslyn helper</text>
+<text x="534" y="335" class="t3 mu">design-time build writes files under obj/</text>
+<g><rect x="869" y="300" width="79" height="24" rx="12" class="s-mute"/><text x="908.5" y="316.2" class="t3 k-mute" text-anchor="middle">report only</text></g>
+<rect x="28" y="388" width="944" height="80" rx="14" class="s-bad"/>
+<g class="ico c-bad" transform="translate(46 416) scale(1)"><rect x="5" y="11" width="14" height="10" rx="2.2"/><path d="M8 11V8a4 4 0 018 0v3"/></g>
+<text x="86" y="421" class="t1 k-bad">Run Archfit on untrusted code only in an isolated environment, without credentials.</text>
+<text x="86" y="444" class="t3"><tspan class="mu">The check runs one tool that executes project code: </tspan><tspan class="m">dotnet msbuild</tspan><tspan class="mu"> on C# projects. The report can add the other three.</tspan></text>
+</svg>

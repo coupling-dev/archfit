@@ -1,87 +1,151 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 340" width="1000" height="340" role="img" aria-labelledby="t d"><title id="t">Where archfit request sends a request</title><desc id="d">archfit request needs a current check or can result for this tree, with an error whose next step is archfit request, and a GitHub remote. Otherwise it exits 2. With one open pull request for the branch it posts a comment and exits 0. With several it sends nothing. With none, a can result opens an issue and a check result sends nothing.</desc><style>
-text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f2328}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.cmd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;font-weight:600}
-.h{font-size:14px;font-weight:600}
-.b{font-size:12px;font-weight:600}
-.sub{font-size:12px;fill:#59636e}
-.cap{font-size:11px;fill:#59636e}
-.lane{font-size:11px;font-weight:600;fill:#59636e;letter-spacing:.06em}
-.frame{fill:none;stroke:#d0d7de;stroke-width:1}
-.box{fill:#f6f8fa;stroke:#d0d7de;stroke-width:1.5}
-.cli{fill:#ddf4ff;stroke:#0969da;stroke-width:1.5}
-.you{fill:#f6f8fa;stroke:#8c959f;stroke-width:1.5;stroke-dasharray:5 4}
-.ok{fill:#dafbe1;stroke:#1a7f37;stroke-width:1.5}
-.warn{fill:#fff8c5;stroke:#9a6700;stroke-width:1.5}
-.bad{fill:#ffebe9;stroke:#cf222e;stroke-width:1.5}
-.chg{fill:#fff8c5;stroke:#d4a72c;stroke-width:1}
-.edge{stroke:#8c959f;stroke-width:1.75;fill:none}
-.dash{stroke-dasharray:5 4}
-.sep{stroke:#d0d7de;stroke-width:1}
-.ah{fill:#8c959f}
-.dot{fill:#ffffff;stroke:#8c959f;stroke-width:2}
-.base{fill:#0969da;stroke:#0969da;stroke-width:2}
-.tok{fill:#1a7f37;font-weight:600}
-.twarn{fill:#9a6700;font-weight:600}
-.tbad{fill:#cf222e;font-weight:600}
-.tblue{fill:#0969da;font-weight:600}
-</style><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker></defs>
-<rect class="cli" x="10" y="36" width="140" height="66" rx="8"/>
-<text class="cmd" x="80.0" y="64.5" text-anchor="middle">archfit request</text>
-<text class="sub mono" x="80.0" y="81.5" text-anchor="middle">-m "&lt;why&gt;"</text>
-<rect class="box" x="180" y="36" width="160" height="66" rx="8"/>
-<text class="b" x="260.0" y="64.5" text-anchor="middle">A check or can</text>
-<text class="b" x="260.0" y="81.5" text-anchor="middle">result for this tree?</text>
-<path class="edge" d="M150,69.0 H178" marker-end="url(#ah)"/>
-<rect class="box" x="370" y="36" width="160" height="66" rx="8"/>
-<text class="b" x="450.0" y="64.5" text-anchor="middle">An error whose next:</text>
-<text class="b" x="450.0" y="81.5" text-anchor="middle">is archfit request?</text>
-<path class="edge" d="M340,69.0 H368" marker-end="url(#ah)"/>
-<text class="cap" x="355.0" y="63.0" text-anchor="middle">yes</text>
-<rect class="box" x="560" y="36" width="150" height="66" rx="8"/>
-<text class="b" x="635.0" y="73.0" text-anchor="middle">A GitHub remote?</text>
-<path class="edge" d="M530,69.0 H558" marker-end="url(#ah)"/>
-<text class="cap" x="545.0" y="63.0" text-anchor="middle">yes</text>
-<rect class="box" x="740" y="36" width="250" height="66" rx="8"/>
-<text class="b" x="865.0" y="64.5" text-anchor="middle">Open pull requests</text>
-<text class="b" x="865.0" y="81.5" text-anchor="middle">for this branch?</text>
-<path class="edge" d="M710,69.0 H738" marker-end="url(#ah)"/>
-<text class="cap" x="725.0" y="63.0" text-anchor="middle">yes</text>
-<path class="edge" d="M260.0,102 V148" marker-end="url(#ah)"/>
-<text class="cap" x="268.0" y="130" text-anchor="start">no</text>
-<rect class="warn" x="180" y="150" width="160" height="56" rx="8"/>
-<text class="b twarn" x="260.0" y="173.5" text-anchor="middle">exit 2</text>
-<text class="sub" x="260.0" y="190.5" text-anchor="middle">run check or can again</text>
-<path class="edge" d="M450.0,102 V148" marker-end="url(#ah)"/>
-<text class="cap" x="458.0" y="130" text-anchor="start">no</text>
-<rect class="warn" x="370" y="150" width="160" height="56" rx="8"/>
-<text class="b twarn" x="450.0" y="173.5" text-anchor="middle">exit 2</text>
-<text class="sub" x="450.0" y="190.5" text-anchor="middle">nothing to ask</text>
-<path class="edge" d="M635.0,102 V148" marker-end="url(#ah)"/>
-<text class="cap" x="643.0" y="130" text-anchor="start">no</text>
-<rect class="warn" x="560" y="150" width="150" height="73" rx="8"/>
-<text class="b twarn" x="635.0" y="173.5" text-anchor="middle">exit 2</text>
-<text class="sub" x="635.0" y="190.5" text-anchor="middle">prints the request:</text>
-<text class="sub" x="635.0" y="207.5" text-anchor="middle">show it to an owner</text>
-<path class="edge" d="M765,102 V300"/>
-<path class="edge" d="M765,141 H788" marker-end="url(#ah)"/>
-<rect class="ok" x="790" y="120" width="200" height="42" rx="8"/>
-<text class="b" x="802" y="137" text-anchor="start">one</text>
-<text class="b tok" x="978" y="137" text-anchor="end">exit 0</text>
-<text class="sub" x="802" y="154" text-anchor="start">posts a comment</text>
-<path class="edge" d="M765,193 H788" marker-end="url(#ah)"/>
-<rect class="warn" x="790" y="172" width="200" height="42" rx="8"/>
-<text class="b" x="802" y="189" text-anchor="start">several</text>
-<text class="b twarn" x="978" y="189" text-anchor="end">exit 2</text>
-<text class="sub" x="802" y="206" text-anchor="start">sends nothing, names them</text>
-<path class="edge" d="M765,245 H788" marker-end="url(#ah)"/>
-<rect class="ok" x="790" y="224" width="200" height="42" rx="8"/>
-<text class="b" x="802" y="241" text-anchor="start">none, from can</text>
-<text class="b tok" x="978" y="241" text-anchor="end">exit 0</text>
-<text class="sub" x="802" y="258" text-anchor="start">opens an issue</text>
-<path class="edge" d="M765,297 H788" marker-end="url(#ah)"/>
-<rect class="warn" x="790" y="276" width="200" height="42" rx="8"/>
-<text class="b" x="802" y="293" text-anchor="start">none, from check</text>
-<text class="b twarn" x="978" y="293" text-anchor="end">exit 2</text>
-<text class="sub" x="802" y="310" text-anchor="start">sends nothing</text>
+<svg xmlns="http://www.w3.org/2000/svg" class="fig" viewBox="0 0 1000 552" width="1000" height="552" role="img" aria-labelledby="t d">
+<title id="t">What archfit request does</title><desc id="d">The request command needs three things. It needs a current check or can result for this tree. It needs an error whose next line is archfit request. It needs a GitHub remote. If one is missing, the command exits 2. Without a GitHub remote, it prints the request for an owner. With one open pull request, it posts a comment and exits 0. With several open pull requests, it sends nothing and names them. With none, a can result opens an issue and a check result sends nothing.</desc>
+<style>
+.fig{--stage:#f6f8fa;--card:#ffffff;--well:#eaeef2;--ink:#1f2328;--muted:#59636e;--faint:#66707b;--line:#d1d9e0;--strong:#8c959f;--engine-soft:#ddf4ff;--engine-line:#54aeff;--engine-solid:#0969da;--engine-ink:#0550ae;--app-soft:#fbefff;--app-line:#c297ff;--app-solid:#8250df;--app-ink:#6639ba;--ok-soft:#dafbe1;--ok-line:#4ac26b;--ok-solid:#1a7f37;--ok-ink:#116329;--bad-soft:#ffebe9;--bad-line:#ff8182;--bad-solid:#cf222e;--bad-ink:#a40e26;--warn-soft:#fff8c5;--warn-line:#d4a72c;--warn-solid:#9a6700;--warn-ink:#7d4e00;--mute-soft:#eaeef2;--mute-line:#d1d9e0;--mute-solid:#59636e;--mute-ink:#59636e;--y1:#f8fbfe;--y1e:#c9def7;--y2:#eef4fc;--y2e:#b0cff3;--y3:#e1edfb;--y3e:#93bdef;--y4:#d0e3f8;--y4e:#70a8ea;--y5:#bad5f5;--y5e:#4e93e4;--y6:#0969da;--y6e:#0969da}
+.fig{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fig text{fill:var(--ink);font-size:13px}
+.fig .t0{font-size:24px;font-weight:700}
+.fig .t1{font-size:15px;font-weight:600}
+.fig .t2{font-size:13px}
+.fig .t3{font-size:12px}
+.fig .b{font-weight:600}
+.fig .cap{font-size:11.5px;font-weight:600;letter-spacing:.1em;fill:var(--faint)}
+.fig .m{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+.fig .mu{fill:var(--muted)}
+.fig .fa{fill:var(--faint)}
+.fig .wh{fill:#fff}
+.fig .stage{fill:var(--stage);stroke:var(--line)}
+.fig .card{fill:var(--card);stroke:var(--line);stroke-width:1.25}
+.fig .well{fill:var(--well)}
+.fig .dash{stroke-dasharray:5 5}
+.fig .l-n{fill:none;stroke:var(--strong);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .mk-n{fill:none;stroke:var(--strong);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .hair{fill:none;stroke:var(--line);stroke-width:1.25}
+.fig .f-n{fill:var(--strong)}
+.fig .ico{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-n{color:var(--muted)}
+.fig .c-wh{color:#fff}
+.fig .glyph{fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fig .s-engine{fill:var(--engine-soft);stroke:var(--engine-line);stroke-width:1.25}
+.fig .f-engine{fill:var(--engine-solid)}
+.fig .k-engine{fill:var(--engine-ink)}
+.fig .l-engine{fill:none;stroke:var(--engine-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-engine{color:var(--engine-ink)}
+.fig .mk-engine{fill:none;stroke:var(--engine-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-engine{fill:none;stroke:var(--engine-solid);stroke-width:2.5}
+.fig .s-app{fill:var(--app-soft);stroke:var(--app-line);stroke-width:1.25}
+.fig .f-app{fill:var(--app-solid)}
+.fig .k-app{fill:var(--app-ink)}
+.fig .l-app{fill:none;stroke:var(--app-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-app{fill:none;stroke:var(--app-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-app{color:var(--app-ink)}
+.fig .mk-app{fill:none;stroke:var(--app-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-app{fill:none;stroke:var(--app-solid);stroke-width:2.5}
+.fig .s-ok{fill:var(--ok-soft);stroke:var(--ok-line);stroke-width:1.25}
+.fig .f-ok{fill:var(--ok-solid)}
+.fig .k-ok{fill:var(--ok-ink)}
+.fig .l-ok{fill:none;stroke:var(--ok-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-ok{color:var(--ok-ink)}
+.fig .mk-ok{fill:none;stroke:var(--ok-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-ok{fill:none;stroke:var(--ok-solid);stroke-width:2.5}
+.fig .s-bad{fill:var(--bad-soft);stroke:var(--bad-line);stroke-width:1.25}
+.fig .f-bad{fill:var(--bad-solid)}
+.fig .k-bad{fill:var(--bad-ink)}
+.fig .l-bad{fill:none;stroke:var(--bad-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-bad{color:var(--bad-ink)}
+.fig .mk-bad{fill:none;stroke:var(--bad-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-bad{fill:none;stroke:var(--bad-solid);stroke-width:2.5}
+.fig .s-warn{fill:var(--warn-soft);stroke:var(--warn-line);stroke-width:1.25}
+.fig .f-warn{fill:var(--warn-solid)}
+.fig .k-warn{fill:var(--warn-ink)}
+.fig .l-warn{fill:none;stroke:var(--warn-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-warn{color:var(--warn-ink)}
+.fig .mk-warn{fill:none;stroke:var(--warn-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-warn{fill:none;stroke:var(--warn-solid);stroke-width:2.5}
+.fig .s-mute{fill:var(--mute-soft);stroke:var(--mute-line);stroke-width:1.25}
+.fig .f-mute{fill:var(--mute-solid)}
+.fig .k-mute{fill:var(--mute-ink)}
+.fig .l-mute{fill:none;stroke:var(--mute-line);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.fig .L-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.fig .c-mute{color:var(--mute-ink)}
+.fig .mk-mute{fill:none;stroke:var(--mute-solid);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.fig .ring-mute{fill:none;stroke:var(--mute-solid);stroke-width:2.5}
+.fig .y1{fill:var(--y1);stroke:var(--y1e);stroke-width:1.25}
+.fig .y2{fill:var(--y2);stroke:var(--y2e);stroke-width:1.25}
+.fig .y3{fill:var(--y3);stroke:var(--y3e);stroke-width:1.25}
+.fig .y4{fill:var(--y4);stroke:var(--y4e);stroke-width:1.25}
+.fig .y5{fill:var(--y5);stroke:var(--y5e);stroke-width:1.25}
+.fig .y6{fill:var(--y6)}
+.fig .ky6{fill:#fff}
+@media (prefers-reduced-motion:reduce){.fig .an{animation:none!important}}
+@keyframes commands-request-a1{0%{transform:translate(186px,74px);opacity:0}2.85%{transform:translate(186px,74px);opacity:0}3.86%{transform:translate(186px,74px);opacity:1}6.14%{transform:translate(186px,100px);opacity:1}7.15%{transform:translate(186px,100px);opacity:0}9.99%{transform:translate(186px,150px);opacity:0}11%{transform:translate(186px,150px);opacity:1}13.29%{transform:translate(186px,190px);opacity:1}14.29%{transform:translate(186px,190px);opacity:0}17.14%{transform:translate(186px,240px);opacity:0}18.14%{transform:translate(186px,240px);opacity:1}20.43%{transform:translate(186px,280px);opacity:1}21.44%{transform:translate(186px,280px);opacity:0}24.28%{transform:translate(186px,330px);opacity:0}25.29%{transform:translate(186px,330px);opacity:1}27.57%{transform:translate(186px,370px);opacity:1}28.58%{transform:translate(186px,370px);opacity:0}31.42%{transform:translate(336px,395px);opacity:0}32.43%{transform:translate(336px,395px);opacity:1}37.17%{transform:translate(462px,395px);opacity:1}37.3%{transform:translate(465.5px,394.5px);opacity:1}37.41%{transform:translate(468px,393px);opacity:1}37.52%{transform:translate(469.5px,390.5px);opacity:1}37.65%{transform:translate(470px,387px);opacity:1}38.36%{transform:translate(470px,368px);opacity:1}38.5%{transform:translate(470.5px,364.5px);opacity:1}38.61%{transform:translate(472px,362px);opacity:1}38.72%{transform:translate(474.5px,360.5px);opacity:1}38.85%{transform:translate(478px,360px);opacity:1}40.43%{transform:translate(520px,360px);opacity:1}41.44%{transform:translate(520px,360px);opacity:0}100%{transform:translate(520px,360px);opacity:0}}
+.fig .commands-request-a1{animation:commands-request-a1 14s linear infinite}
+@keyframes commands-request-a2{0%{opacity:0}37.86%{opacity:0}40%{opacity:1}57.14%{opacity:1}59.29%{opacity:0}100%{opacity:0}}
+.fig .commands-request-a2{animation:commands-request-a2 14s linear infinite}
+@keyframes commands-request-a3{0%{transform:translate(186px,74px);opacity:0}59.99%{transform:translate(186px,74px);opacity:0}61%{transform:translate(186px,74px);opacity:1}63.29%{transform:translate(186px,100px);opacity:1}64.29%{transform:translate(186px,100px);opacity:0}67.14%{transform:translate(186px,150px);opacity:0}68.14%{transform:translate(186px,150px);opacity:1}70.43%{transform:translate(186px,190px);opacity:1}71.44%{transform:translate(186px,190px);opacity:0}74.28%{transform:translate(186px,240px);opacity:0}75.29%{transform:translate(186px,240px);opacity:1}77.57%{transform:translate(186px,280px);opacity:1}78.58%{transform:translate(186px,280px);opacity:0}81.42%{transform:translate(336px,305px);opacity:0}82.43%{transform:translate(336px,305px);opacity:1}86.14%{transform:translate(372px,305px);opacity:1}87.15%{transform:translate(372px,305px);opacity:0}100%{transform:translate(372px,305px);opacity:0}}
+.fig .commands-request-a3{animation:commands-request-a3 14s linear infinite}
+@keyframes commands-request-a4{0%{opacity:0}83.57%{opacity:0}85.71%{opacity:1}100%{opacity:1}}
+.fig .commands-request-a4{animation:commands-request-a4 14s linear infinite}
+</style>
+<defs><pattern id="commands-request-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" class="f-n" opacity=".22"/></pattern><marker id="commands-request-mk-engine" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-engine" d="M2 1.8L8 5L2 8.2"/></marker><marker id="commands-request-mk-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-ok" d="M2 1.8L8 5L2 8.2"/></marker><marker id="commands-request-mk-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="mk-warn" d="M2 1.8L8 5L2 8.2"/></marker></defs>
+<rect x=".5" y=".5" width="999" height="551" rx="16" class="stage"/>
+<rect x="1" y="1" width="998" height="550" rx="15.5" fill="url(#commands-request-dots)"/>
+<rect x="36" y="28" width="300" height="46" rx="12" class="s-engine"/><text x="50" y="55.6" class="t2 b m">archfit request -m &quot;&lt;why&gt;&quot;</text>
+<text x="372" y="48" class="t3 mu">Reads the result of the last check or can.</text>
+<text x="372" y="65" class="t3 mu">You write only the reason.</text>
+<path d="M186 74L186 100" class="l-engine" marker-end="url(#commands-request-mk-engine)"/>
+<path d="M186 150L186 190" class="l-ok" marker-end="url(#commands-request-mk-ok)"/>
+<text x="196" y="175" class="t3 b k-ok">yes</text>
+<path d="M186 240L186 280" class="l-ok" marker-end="url(#commands-request-mk-ok)"/>
+<text x="196" y="265" class="t3 b k-ok">yes</text>
+<path d="M186 330L186 370" class="l-ok" marker-end="url(#commands-request-mk-ok)"/>
+<text x="196" y="355" class="t3 b k-ok">yes</text>
+<rect x="36" y="100" width="300" height="50" rx="12" class="s-engine"/><text x="50" y="123" class="t2 b">A current check or can result</text><text x="50" y="140" class="t3 mu m">.archfit-cache/last.json</text>
+<rect x="36" y="190" width="300" height="50" rx="12" class="s-engine"/><text x="50" y="213" class="t2 b">An error to ask about</text><text x="50" y="230" class="t3 mu">its next: is archfit request</text>
+<rect x="36" y="280" width="300" height="50" rx="12" class="s-engine"/><text x="50" y="303" class="t2 b">A GitHub remote</text><text x="50" y="320" class="t3 mu">origin, or upstream of a fork</text>
+<rect x="36" y="370" width="300" height="50" rx="12" class="s-engine"/><text x="50" y="393" class="t2 b">Open pull requests</text><text x="50" y="410" class="t3 mu">for the current branch</text>
+<path d="M336 125L372 125" class="l-warn" marker-end="url(#commands-request-mk-warn)"/>
+<text x="344" y="117" class="t3 b k-warn">no</text>
+<g><rect x="372" y="111" width="96" height="28" rx="14" class="f-warn"/><path class="glyph" transform="translate(381 117) scale(1)" d="M6.2 6.3a1.9 1.9 0 013.6.7c0 1.3-1.8 1.6-1.8 2.8M8 12.1v.1"/><text x="403" y="129.6" class="t2 b wh">exit 2</text></g>
+<text x="484" y="123" class="t2 b">run check or can again</text>
+<text x="484" y="139" class="t3 mu">The result is missing or old.</text>
+<path d="M336 215L372 215" class="l-warn" marker-end="url(#commands-request-mk-warn)"/>
+<text x="344" y="207" class="t3 b k-warn">no</text>
+<g><rect x="372" y="201" width="96" height="28" rx="14" class="f-warn"/><path class="glyph" transform="translate(381 207) scale(1)" d="M6.2 6.3a1.9 1.9 0 013.6.7c0 1.3-1.8 1.6-1.8 2.8M8 12.1v.1"/><text x="403" y="219.6" class="t2 b wh">exit 2</text></g>
+<text x="484" y="213" class="t2 b">nothing to ask</text>
+<text x="484" y="229" class="t3 mu">No error joins the request.</text>
+<path d="M336 305L372 305" class="l-warn" marker-end="url(#commands-request-mk-warn)"/>
+<text x="344" y="297" class="t3 b k-warn">no</text>
+<g><rect x="372" y="291" width="96" height="28" rx="14" class="f-warn"/><path class="glyph" transform="translate(381 297) scale(1)" d="M6.2 6.3a1.9 1.9 0 013.6.7c0 1.3-1.8 1.6-1.8 2.8M8 12.1v.1"/><text x="403" y="309.6" class="t2 b wh">exit 2</text></g>
+<text x="484" y="303" class="t2 b">prints the request</text>
+<text x="484" y="319" class="t3 mu">Show it to an owner.</text>
+<path d="M336 395L461 395Q470 395 470 386L470 369Q470 360 479 360L520 360" class="l-engine" marker-end="url(#commands-request-mk-engine)"/>
+<rect x="520" y="338" width="444" height="44" rx="12" class="s-ok"/>
+<text x="534" y="364.6" class="t2 b">one</text>
+<g><rect x="666" y="346" width="96" height="28" rx="14" class="f-ok"/><path class="glyph" transform="translate(675 352) scale(1)" d="M4.2 8.6l2.5 2.5 5-5.4"/><text x="697" y="364.6" class="t2 b wh">exit 0</text></g>
+<text x="778" y="364.6" class="t2">posts a comment on it</text>
+<path d="M336 395L462.5 395Q470 395 470 402.5L470 402.5Q470 410 477.5 410L520 410" class="l-engine" marker-end="url(#commands-request-mk-engine)"/>
+<rect x="520" y="388" width="444" height="44" rx="12" class="s-warn"/>
+<text x="534" y="414.6" class="t2 b">several</text>
+<g><rect x="666" y="396" width="96" height="28" rx="14" class="f-warn"/><path class="glyph" transform="translate(675 402) scale(1)" d="M6.2 6.3a1.9 1.9 0 013.6.7c0 1.3-1.8 1.6-1.8 2.8M8 12.1v.1"/><text x="697" y="414.6" class="t2 b wh">exit 2</text></g>
+<text x="778" y="414.6" class="t2">sends nothing, names them</text>
+<path d="M336 395L461 395Q470 395 470 404L470 451Q470 460 479 460L520 460" class="l-engine" marker-end="url(#commands-request-mk-engine)"/>
+<rect x="520" y="438" width="444" height="44" rx="12" class="s-ok"/>
+<text x="534" y="464.6" class="t2 b">none, from can</text>
+<g><rect x="666" y="446" width="96" height="28" rx="14" class="f-ok"/><path class="glyph" transform="translate(675 452) scale(1)" d="M4.2 8.6l2.5 2.5 5-5.4"/><text x="697" y="464.6" class="t2 b wh">exit 0</text></g>
+<text x="778" y="464.6" class="t2">opens an issue</text>
+<path d="M336 395L461 395Q470 395 470 404L470 501Q470 510 479 510L520 510" class="l-engine" marker-end="url(#commands-request-mk-engine)"/>
+<rect x="520" y="488" width="444" height="44" rx="12" class="s-warn"/>
+<text x="534" y="514.6" class="t2 b">none, from check</text>
+<g><rect x="666" y="496" width="96" height="28" rx="14" class="f-warn"/><path class="glyph" transform="translate(675 502) scale(1)" d="M6.2 6.3a1.9 1.9 0 013.6.7c0 1.3-1.8 1.6-1.8 2.8M8 12.1v.1"/><text x="697" y="514.6" class="t2 b wh">exit 2</text></g>
+<text x="778" y="514.6" class="t2">sends nothing</text>
+<text x="344" y="387" class="t3 b k-ok">yes</text>
+<g class="an commands-request-a1" opacity="0" style="transform:translate(186px,74px)"><circle r="9.2" class="f-ok" opacity=".2"/><circle r="4.6" class="f-ok"/></g>
+<g class="an commands-request-a2" opacity="0"><rect x="516" y="334" width="452" height="52" rx="15" class="ring-ok"/></g>
+<g class="an commands-request-a3" opacity="0" style="transform:translate(186px,74px)"><circle r="9.2" class="f-warn" opacity=".2"/><circle r="4.6" class="f-warn"/></g>
+<g class="an commands-request-a4" opacity="0"><rect x="368" y="287" width="400" height="36" rx="12" class="ring-warn"/></g>
 </svg>

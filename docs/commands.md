@@ -5,7 +5,7 @@ This page is the reference for the `archfit` CLI. It gives the purpose, syntax, 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/commands-map-dark.svg">
-    <img src="assets/commands-map-light.svg" alt="Once per repository: archfit setup or archfit init, then archfit doctor --fix. For each change: rules, can, edit the code, check. A pass is done. A fail goes back to the code or to request, then status. Owners run report, replay, and rules --graph." width="900">
+    <img src="assets/commands-map-light.svg" alt="Once for each repository, you run archfit setup for GitHub checks, or archfit init for a local policy. Then you run archfit doctor --fix to install the tools and hooks. For each change, you run rules, then can, then you edit the code, then check. A pass means you are done. A fail or an unknown gives a next line. You fix the code, or you run request to ask an owner, and then status. Owners run report, replay, and rules --graph at any time." width="900">
   </picture>
 </p>
 
@@ -23,7 +23,7 @@ This page is the reference for the `archfit` CLI. It gives the purpose, syntax, 
 | [`report`](#report) | See the state of the whole repository and its measurements. | `0` `2` |
 | [`replay`](#replay) | Judge the last changes of the default branch under the current policy. | `0` `2` |
 | [`doctor`](#doctor) | Check the tools and hooks. With `--fix`, install them. | `0` `2` |
-| [`hook run`](#hook-events) | Run one hook event. The installed hooks call it. | Hook protocol |
+| [`hook run`](#hook-events) | Run one hook event. The installed hooks, or the hook system of another harness, call it. | Hook protocol |
 
 `check`, `can`, `rules`, `request`, `report`, and `replay` read a version 1 `.archfit.yaml` at the repository root. For an older file, see [earlier policy versions](configuration.md#earlier-policy-versions).
 
@@ -39,7 +39,7 @@ This page is the reference for the `archfit` CLI. It gives the purpose, syntax, 
 
 - Exit `2` also means wrong usage, a tool error, or an interrupt (`SIGINT` or `SIGTERM`). The output of an interrupted run is not complete.
 - `unknown` is not a pass. In CI, fail the job on every code except `0`.
-- `report` and `status` exit `0` whatever they show.
+- `report` and `status` exit `0` whatever they show. `report` exits `2` when the policy is missing or not valid.
 
 ### Common flags
 
@@ -90,7 +90,7 @@ For the output, see [Read the result](user-guide.md#read-the-result).
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/commands-check-base-dark.svg">
-    <img src="assets/commands-check-base-light.svg" alt="On a feature branch, the base is the merge base of HEAD and the target branch. On the tip of the target branch, the base is the first parent of HEAD. On the first commit, the base is the empty tree. Uncommitted edits are always part of the change." width="900">
+    <img src="assets/commands-check-base-light.svg" alt="The check compares HEAD with a base. On a feature branch, the base is the merge base of HEAD and the target branch. On the tip of the target branch, the base is the first parent of HEAD, so the change is the last commit. On the first commit, the base is the empty tree, so the change is every file. Uncommitted edits are part of the change in all three cases." width="900">
   </picture>
 </p>
 
@@ -196,13 +196,13 @@ archfit status [-C <dir>]
 ```text
 $ archfit status
 ✓ change   ✗ check   ● ask #40   ○ answer   ○ policy   ○ re-check
-request #40 waits for @your-github-login since 09:12 (about 1 minute of their time).
-next: wait, or work on something else. The check runs again by itself when #40 is answered.
+request #40 waits for @owner-login since 09:12 (about 1 minute of their time).
+next: nothing to do now; an owner answers #40.
 ```
 
 Each step has a mark: `✓` done, `✗` failed, `●` in progress, `○` not started.
 
-- Without a pull request or GitHub access, `status` shows the local result only: `✓ change   ✗ check` and a `next:` line.
+- Without a pull request or GitHub access, `status` shows the local result only: `✓ change   ✗ check` and the first `next:` line of the check record: that of the first error, else that of the first cause of `unknown`. For example, `next: fix the code`.
 - The local result counts only while the working tree is the tree it ran on. After an edit, the line is `✓ change   ○ check`, with `next: run archfit check`.
 
 ## `request`
@@ -226,7 +226,7 @@ archfit request -m "tc parses the name before pkg_util loads" --expires 2026-12-
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/commands-request-dark.svg">
-    <img src="assets/commands-request-light.svg" alt="request needs a current check or can result, an error whose next step is archfit request, and a GitHub remote. Otherwise it exits 2. With one open pull request it posts a comment. With several it sends nothing. With none, a can result opens an issue and a check result sends nothing." width="900">
+    <img src="assets/commands-request-light.svg" alt="The request command needs three things. It needs a current check or can result for this tree. It needs an error whose next line is archfit request. It needs a GitHub remote. If one is missing, the command exits 2. Without a GitHub remote, it prints the request for an owner. With one open pull request, it posts a comment and exits 0. With several open pull requests, it sends nothing and names them. With none, a can result opens an issue and a check result sends nothing." width="900">
   </picture>
 </p>
 
@@ -315,23 +315,31 @@ archfit setup --publish   # commit the draft, push archfit/setup, open the pull 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/commands-setup-dark.svg">
-    <img src="assets/commands-setup-light.svg" alt="1, the CLI: archfit setup writes the policy, workflow and hooks. 2, you: review the files. 3, the CLI: setup --publish opens the pull request. 4, you: install the App and read archfit/gate. 5, you: merge, and advisory checks start. 6, optional: a ruleset makes the check required." width="900">
+    <img src="assets/commands-setup-light.svg" alt="Setup has six steps. In step 1, the command archfit setup writes the policy, the workflow, and the hooks. In step 2, you review the files. In step 3, the command archfit setup --publish commits the files, pushes the branch archfit/setup, and opens the pull request. In step 4, you install the App and read the archfit/gate check on the pull request. In step 5, you merge the pull request, and advisory checks start. In step 6, an admin can add a ruleset that requires archfit/gate, and then checks are required. You can run archfit setup again at any step." width="900">
   </picture>
 </p>
 
-Start on the default branch of a checkout with a GitHub `origin`. Each run prints one `next:` line. This table gives the next action for each stage:
+Start on the default branch of a checkout with a GitHub `origin`. Each run ends with three lines: `stage:` (where setup is), `actor:` (who acts next), and `next:` (what to do):
 
-| Stage | Next action |
-| --- | --- |
-| Draft written | Review each listed path. If `next:` asks for an owner, put your GitHub login in `owners`, then run `archfit setup` again. |
-| Stopped before the push | Get the workflow scope with `gh auth refresh -s workflow`, then run `--publish` again. |
-| Branch pushed, no pull request | Run `--publish` again, or open the printed compare link. The body is in `.archfit-cache/setup-pull-request.md`. |
-| Pull request open, no App check on its head | Make sure that the App has access to the repository. Look at the workflow run. If it failed, run it again. |
-| App check in progress | Wait, then run `archfit setup` again. |
-| Local branch behind or diverged | Sync it with `origin/archfit/setup`, then run `archfit setup`. |
-| Pull request head is not the validated commit | Run `archfit setup` again. It refreshes the branch. |
-| App check requires review | Read the `archfit/gate` result of the current commit and the **Files changed** tab. Then decide to merge. |
-| Advisory checks on | The default branch has the policy and the workflow. An owner can approve the first policy in the App. |
+```text
+stage: local draft ready
+actor: developer
+next: archfit setup --publish
+```
+
+| `stage:` | `actor:` | Next action |
+| --- | --- | --- |
+| `no workflow yet`, `policy, no workflow` | developer | Run `archfit setup`. It writes the missing files. |
+| `local draft ready` | developer | Review each listed path. If `next:` asks for an owner, put your GitHub login in `owners`, then run `archfit setup` again. Then run `--publish`. |
+| `stopped before the push` | developer | Get the workflow scope with `gh auth refresh -s workflow`, then run `--publish` again. |
+| `setup pull request not opened`, `pull request status unknown; …` | developer | Run `--publish` again, or open the printed compare link. The body is in `.archfit-cache/setup-pull-request.md`. |
+| `setup pull request open`, `no App check on the current head` | repository administrator | Install the App, or give it access to the repository. If the workflow run failed, run it again. |
+| `App check in progress` | GitHub Actions and the Archfit App | Wait, then run `archfit setup` again. |
+| `App check requires review` | pull request reviewer | Read the `archfit/gate` result of the current commit and the **Files changed** tab. Then decide to merge. |
+| `advisory checks on` | policy owner | The default branch has the policy and the workflow. Approve the first policy on the App setup page. |
+| `required checks on` | repository administrator | Make sure that a branch ruleset requires `archfit/gate`. |
+| `closed` | developer | Reopen the pull request, or delete the branch `archfit/setup`. Then run `archfit setup`. |
+| `stopped` | developer | Do the `next:` step. For example, sync a local branch that is behind `origin/archfit/setup`, or run `archfit setup` again after a new commit on the pull request. |
 
 - **The workflow.** The first run writes `.github/workflows/archfit.yaml`, with the Action pinned. The App accepts uploads from this path only. If an archfit workflow is at a different path, `setup` stops and names the two paths. Move the file yourself.
 - **The check before the commit.** `setup` runs `check` against the remote default branch. A `fail` does not stop `setup`. An `unknown` stops it and shows the `next:` of the check.
@@ -397,11 +405,11 @@ The report gives nine dimensions: `intent`, `structure`, `modularity`, `coupling
 | `cycle` (`cycle.v1`) | Count. Lower is better. | Strongly connected dependency components. A cycle of only Rust edges in a crate, or only .NET edges in a project, is `poor`. Other cycles are `critical`. |
 | `encapsulation` (`encapsulation.v2`) | Ratio, 0 to 1. The text shows it out of 10. | Contract edges, divided by contract and intrusive edges, across module boundaries. |
 | `coverage` (`coverage.v1`) | Ratio, 0 to 1. The text shows a percent. | Analyzer coverage, not test coverage: extracted files, divided by applicable files. Confidence is high up to 5% unresolved files, medium up to 20%, and low above. |
-| `coupling_balance` (`bc_score.v7`) | 0 to 100. Diagnostic. | The mean balance of the scored cross-module coupling facts. See [Balance formula](coupling.md#balance-formula). |
 | `blast_radius` (`blast_radius.v2`) | Count of hubs. Diagnostic. | Modules that 30% or more of the other modules can reach. A hub is not a defect. |
 
 - A metric with no signal shows `n/a`, never a clean zero.
-- Confidence limits the band: high to `strong`, medium to `serviceable`, low to `mixed`. For the bands and limits of `coupling_balance`, see [The `coupling_balance` measurement](coupling.md#the-coupling_balance-measurement).
+- Confidence limits the band: high to `strong`, medium to `serviceable`, low to `mixed`.
+- The report shows the balance of each allowed dependency under `allowed dependencies:`. It gives no single score for the whole repository.
 - The report reads no stored reference, so it has no deltas and no ratchets. Metrics never change the status of `check`.
 
 `--format json` writes `archfit.architecture-state.v2`. The [report schema](../archfit.report.schema.json) describes each field. A reader that shows `repository.state` must show `repository.unread` beside it.
@@ -422,6 +430,8 @@ replay: 30 merged pull requests read: 22 passed, 5 would have needed an owner, 3
 source: first-parent history of origin/main, read locally; each change against its first parent, under the current policy
 would have needed an owner, for example:
   #431 Add the tc shaper: pkg_tc -> pkg_util is not an allowed dependency
+to look at first, for example:
+  #402 Add the netem action: unknown: no parent commit in this clone
 ```
 
 | Flag | Default | Meaning |
@@ -435,7 +445,8 @@ would have needed an owner, for example:
 | to look at first | All other changes: a `fail` that says to fix the code, `unknown`, a change with no parent in this clone, or a check that did not run. Missing evidence never counts as a pass. |
 
 - **The changes.** `replay` reads the first-parent commits of the branch that `origin/HEAD` names, as this clone has them. It fetches nothing. A merge commit or a squash merge is one change. A pull request merged by rebase is several changes. The output says so if no change in the list is a merge commit.
-- **The policy.** `replay` judges each change with the `.archfit.yaml` of the working tree, uncommitted edits included. It does not use the policy that the change had.
+- **The policy.** `replay` judges each change with the `.archfit.yaml` of the working tree, uncommitted edits included. It does not use the policy that the change had. A glob that matches no file of an older change is not an error: the module did not exist yet. Every other policy error gives `unknown`.
+- **The examples.** For each class except passed, `replay` names up to 3 changes, each with its first cause.
 - **The run.** `replay` checks each change against its first parent, in a temporary worktree that it then removes. The working tree, the index, `git worktree list`, and `last.json` stay the same.
 - **Labels.** If `gh` is signed in, `replay` adds the number and title of each pull request. The counts stay the same.
 - **A shallow clone.** The oldest change has no parent, so it counts under "to look at first". The output adds `incomplete history` and the command that fetches the rest.
@@ -533,7 +544,7 @@ If git ignores the settings file of a harness, `doctor` gives a warning: other c
 
 ## Hook events
 
-The installed hooks call `archfit hook run`. It is not a command for you to run.
+The installed hooks call `archfit hook run`. A harness without an installer can call it from its own hook system with the same events and stdin. You do not run it by hand.
 
 ```sh
 archfit hook run <event> [--harness claude|codex]
@@ -542,7 +553,7 @@ archfit hook run <event> [--harness claude|codex]
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/commands-hooks-dark.svg">
-    <img src="assets/commands-hooks-light.svg" alt="session-start records HEAD as the base and prints the agent lines. post-tool-use asks can about each added import after each edit, and a no goes back to the agent. stop runs check, and a fail stops the agent once. pre-commit runs check on the staged content, and a fail stops the commit." width="900">
+    <img src="assets/commands-hooks-light.svg" alt="Four hook events call archfit hook run. At session start, session-start records HEAD as the session base and prints the agent lines. It never stops anything. After each edit, post-tool-use asks can about each import added since the base. A no goes back to the agent. When the agent stops, stop runs check. A fail stops the agent one time. On git commit, pre-commit runs check on the staged content. A fail stops the commit. An unknown is shown and stops nothing." width="900">
   </picture>
 </p>
 

@@ -79,6 +79,7 @@ The decoder rejects an unknown key. See [Policy checks](#policy-checks).
 - Globs use [doublestar](https://github.com/bmatcuk/doublestar) rules: `*` matches in one directory, and `**` matches across directories.
 - Each glob in `paths`, `public`, `tests`, `generated`, a custom rule, and an `unowned` exception must match a file. A `public` glob can also match a directory that holds a file. A `model` glob must match a file of its own module, or a directory that holds one.
 - An `exclude` glob does not have to match a file.
+- `archfit replay` applies today's policy to older changes. There, a glob that matches no file is not an error: the module did not exist yet.
 
 ### Which module owns a file
 
@@ -130,7 +131,7 @@ When a module has both `volatility` and `subdomain`, `volatility` decides.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/configuration-graph-dark.svg">
-    <img src="assets/configuration-graph-light.svg" alt="The example policy as a graph. The cmd layer is outer and holds app. The core layer is inner and holds pkg_runtime, pkg_chaos, pkg_container, and pkg_util. Edges that depends_on lists are allowed. pkg_chaos to pkg_runtime is not listed, so it is a graph error in ask mode. pkg_runtime to app goes from the inner layer to the outer layer, so it is a layers error in deny mode. pkg_util to pkg_container closes a cycle with pkg_container to pkg_util, so it is a cycle error in deny mode." width="900">
+    <img src="assets/configuration-graph-light.svg" alt="The example policy as a graph. The cmd layer is outer and holds app. The core layer is inner and holds pkg_runtime, pkg_chaos, pkg_container, and pkg_util. An edge that depends_on lists is allowed. The edge from pkg_chaos to pkg_runtime is not listed, so it is a graph error in ask mode. The edge from pkg_runtime to app goes from the inner layer to the outer layer, so it is a layers error in deny mode. The edge from pkg_util to pkg_container closes a cycle, so it is a cycle error in deny mode." width="900">
   </picture>
 </p>
 
@@ -143,7 +144,7 @@ To allow a dependency, an owner adds the target to `depends_on`. An author does 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/configuration-surface-dark.svg">
-    <img src="assets/configuration-surface-light.svg" alt="pkg_chaos can depend on pkg_container, which has high volatility. A use of pkg/container, the public part, is contract, with a balance of 9 out of 10. A use of pkg/container/types, the model part, is model, with a balance of 7. A use of any other path, such as pkg/container/docker, is intrusive, with a balance of 2. That is less than min_balance 7, so the coupling rule reports that the use is past the surface." width="900">
+    <img src="assets/configuration-surface-light.svg" alt="pkg_chaos can depend on pkg_container, which has high volatility. A use of pkg/container, the public part, is contract, with a balance of 9 out of 10, and the check passes. A use of pkg/container/types, the model part, is model, with a balance of 7, equal to min_balance 7, and the check passes. A use of any other path, such as pkg/container/docker, is intrusive, with a balance of 2. That is less than min_balance 7, so the coupling rule reports that the use is past the surface." width="900">
   </picture>
 </p>
 
@@ -151,6 +152,7 @@ To allow a dependency, an owner adds the target to `depends_on`. An author does 
 - A use of any other path in the module is `intrusive`: the use is past the surface.
 - A glob matches a file, or the directory that directly holds the file. Thus `public: [pkg/container]` covers `pkg/container/client.go`, but not `pkg/container/docker/engine.go`.
 - A path is in `public` or in `model`, not in both. A file that both keys cover is a policy error.
+- A module that declares neither key is public as a whole: each use of it is `contract`.
 
 For the balance at each volatility, see [The `coupling` rule](coupling.md#the-coupling-rule).
 
@@ -278,7 +280,7 @@ An exception matches an error by its `rule`, `from`, and `to`. There are three s
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/configuration-exception-dark.svg">
-    <img src="assets/configuration-exception-light.svg" alt="A timeline of one exception. An owner adds it with rule, from, to, expires, and why. Through the expires date, 2027-03-31, the exception holds: the check removes its errors from the base and the head before the count. From 2027-04-01 it is expired: every change fails while the code still breaks the rule. archfit rules shows the days left, then 0 days on the last day, then expired. After the date, fixed code gives no error, and a later date from an owner makes the exception hold again." width="900">
+    <img src="assets/configuration-exception-light.svg" alt="A timeline of one exception. An owner adds it with rule, from, to, expires, and why. Through the expires date, 2027-03-31, the exception holds: the check removes its errors from the base and the head before the count. From 2027-04-01 it is expired: every change fails while the code still breaks the rule. The command archfit rules shows the days left, then 0 days on the last day, then expired. After the date, fixed code gives no error, and a later date from an owner makes the exception hold again." width="900">
   </picture>
 </p>
 
@@ -420,4 +422,4 @@ The schema checks each key alone, as the decoder does. It cannot check names acr
 
 ## Earlier policy versions
 
-Archfit reads only `version: 1` in the format on this page. It rejects the `version: 2` policy of Archfit 3 and the different `version: 1` format of Archfit 1.x. Both errors name `archfit init`, which writes a fresh policy. For those formats, see the [documentation of v3.4.0](https://github.com/coupling-dev/archfit/tree/2692cd6b8aab23e559d0aa76712a192d69b4229f/docs).
+Archfit reads only `version: 1` in the format on this page. It rejects the `version: 2` policy of Archfit 3 and the different `version: 1` format of Archfit 1.x. Both errors exit `2` and say: remove the file, then run `archfit init` to write a fresh policy. `init` does not replace an old file. For those formats, see the [documentation of v3.4.0](https://github.com/coupling-dev/archfit/tree/2692cd6b8aab23e559d0aa76712a192d69b4229f/docs).

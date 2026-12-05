@@ -1,22 +1,28 @@
 # Example policies
 
-Each example is a complete `.archfit.yaml` for a common case. Copy the one closest to your repository, then replace the module names, paths, and owners. Every key is described in [Configuration](configuration.md). To generate a first policy from your code instead, see [Create a policy](user-guide.md#create-a-policy).
+Each example is a complete `.archfit.yaml`. Copy the example that is nearest to your repository. Then replace the module names, the paths, and `your-github-login`. To write a first policy from your code, run `archfit init`. See [Create a policy](user-guide.md#create-a-policy). For each key, see [Configuration](configuration.md).
 
-Replace `your-github-login` with the GitHub logins of the people who write the policy and answer requests.
+| Your repository | Example | It shows |
+| --- | --- | --- |
+| Any repository, before you block merges | [Advisory start](#advisory-start) | `gate: advisory`, `depends_on`, `public` |
+| A Go service with a domain core | [Go service with layers](#go-service-with-layers) | `layers`, `subdomain`, `volatility`, `gate: required` |
+| A Python package in `src/` | [Python package with a src layout](#python-package-with-a-src-layout) | File paths for Python, `languages.python.package` |
+| A pnpm or npm workspace | [TypeScript monorepo of workspace packages](#typescript-monorepo-of-workspace-packages) | One entry file as the surface, `exclude` |
+| Code that already breaks the target design | [Custom rules and exceptions](#custom-rules-and-exceptions) | `deny`, `only`, `note`, dated `exceptions` |
 
 ## Advisory start
 
-Start here when you want to see what the check reports before it blocks anything. Without `gate: required`, the check reports and does not block. Here `httpapi` may use `template` but not `billing`; an owner who allows `httpapi → billing` adds `billing` to `httpapi.depends_on`. See [Layers and modules](configuration.md#layers-and-modules).
+See what the check reports before it blocks anything.
 
 ```yaml
 version: 1
 owners: [your-github-login]
-gate: advisory
+gate: advisory                 # report; do not block merges
 modules:
   httpapi:
     paths: [internal/httpapi/**]
     public: [internal/httpapi]
-    depends_on: [template]
+    depends_on: [template]     # httpapi can use template, not billing
   template:
     paths: [internal/template/**]
     public: [internal/template]
@@ -25,20 +31,23 @@ modules:
     public: [internal/billing]
 ```
 
+- A new import from `httpapi` into `billing` is a `graph` error. Its `next:` line asks for an owner.
+- To allow it, an owner adds `billing` to `httpapi.depends_on` in a reviewed pull request. See [Layers and modules](configuration.md#layers-and-modules).
+
 ## Go service with layers
 
-A Go service with a domain core, an application layer, adapters, and a command. `layers` lists the layers inner first, so an import from `orders` into `postgres` is an error of the `layers` rule. The domain is `high` volatility and exposes only its root package; the adapters are `low`. `gate: required` blocks a pull request once you also require the check in a branch ruleset: see [Check pull requests on GitHub](user-guide.md#check-pull-requests-on-github).
+A domain core, an application layer, adapters, and a command.
 
 ```yaml
 version: 1
 owners: [your-github-login]
-gate: required
-layers: [domain, application, adapter, cmd]
+gate: required                 # blocks a merge when a ruleset requires archfit/gate
+layers: [domain, application, adapter, cmd]   # inner layer first
 modules:
   orders:
     paths: [internal/orders/**]
-    public: [internal/orders]
-    subdomain: core
+    public: [internal/orders]  # only the root package is the surface
+    subdomain: core            # core gives high volatility
     layer: domain
   checkout:
     paths: [internal/checkout/**]
@@ -64,9 +73,13 @@ tests: ["**/*_test.go", "**/testdata/**"]
 generated: ["**/*_moq.go", "**/*.pb.go"]
 ```
 
+- An import from `orders` into `postgres` goes from an inner layer to an outer layer. It is a `layers` error.
+- An import of `internal/orders/pricing` from `checkout` is past the surface of a `high` module: balance 2, below the minimum of 7. See [The `coupling` rule](coupling.md#the-coupling-rule).
+- `gate: required` blocks a pull request only when a branch ruleset also requires the check. See [Make the check required](user-guide.md#make-the-check-required).
+
 ## Python package with a src layout
 
-A Python package under `src/shop`, with tests outside it. Module paths are file paths, not dotted module names. `languages.python.package` selects the package; without it, the check discovers it from the layout and a `src/` layout wins. See [Languages](configuration.md#languages).
+A package in `src/shop`, with the tests outside it.
 
 ```yaml
 version: 1
@@ -87,12 +100,15 @@ exclude: [src/shop/_version.py]
 languages:
   python:
     enabled: true
-    package: shop
+    package: shop              # optional: the check finds src/shop by itself
 ```
+
+- Module paths are file paths, not dotted module names: `src/shop/domain/**`, not `shop.domain`.
+- `services` can use `shop.domain.models`, but not `shop.domain.repository`. See [Python](languages.md#python).
 
 ## TypeScript monorepo of workspace packages
 
-A pnpm or npm workspace with two shared packages and one app. Each shared package exposes only its entry file, so an import of any other file of the package is a use past the surface. `exclude` keeps build output out of the check. See [Paths and globs](configuration.md#paths-and-globs) and [Tests and generated code](configuration.md#tests-and-generated-code).
+A pnpm or npm workspace with two shared packages and one app.
 
 ```yaml
 version: 1
@@ -100,7 +116,7 @@ owners: [your-github-login]
 modules:
   ui:
     paths: [packages/ui/**]
-    public: [packages/ui/src/index.ts]
+    public: [packages/ui/src/index.ts]          # the entry file is the surface
     volatility: medium
   api-client:
     paths: [packages/api-client/**]
@@ -111,15 +127,19 @@ modules:
     depends_on: [ui, api-client]
 tests: ["**/*.test.ts", "**/*.test.tsx", "**/__tests__/**"]
 generated: [packages/api-client/src/generated/**]
-exclude: ["**/dist/**", "**/.next/**"]
+exclude: ["**/dist/**", "**/.next/**"]          # build output
 languages:
   typescript:
     enabled: true
 ```
 
+- An import in `web` that resolves to `packages/ui/src/index.ts` is a `contract` use. Its balance is 9.
+- An import that resolves to `packages/ui/src/button/styles.ts` is past the surface of a `medium` module. Its balance is 5, so the `coupling` rule fails it.
+- `generated` code is still read, so an import of it from another module counts. See [Tests and generated code](configuration.md#tests-and-generated-code).
+
 ## Custom rules and exceptions
 
-A repository that already has code which breaks its target architecture. The custom rules forbid one dependency, keep process launches and the Docker client in one adapter, and record a rule nothing checks. Each exception accepts the existing errors of one rule in one place until a date; after that date, every change fails while the code still breaks the rule. See [Custom rules](configuration.md#custom-rules), [Built-in rules](configuration.md#built-in-rules), and [Exceptions](configuration.md#exceptions).
+A repository that already breaks its target design. The rules state the target. The exceptions accept today's errors until a date.
 
 ```yaml
 version: 1
@@ -161,7 +181,7 @@ exceptions:
     from: chaos
     to: runtime
     expires: "2027-03-31"
-    why: The netem action still calls the runtime; request 431 moves it behind container.Client.
+    why: "Request #431 moves the netem action behind container.Client."   # quoted: # starts a YAML comment
   - rule: docker-only-in-container
     from: cmd
     expires: "2027-03-31"
@@ -171,3 +191,13 @@ exceptions:
     why: Release scripts are not product code and belong to no module.
 tests: ["**/*_test.go"]
 ```
+
+| Entry | Effect |
+| --- | --- |
+| `builtin` | `graph` and `duplication` errors say `fix the code`, not `archfit request`. A use of the model part passes only into a `low` module. |
+| `deny` | Forbids one direct dependency. `instead` tells the author what to do. |
+| `only` | Keeps a library, or a package set such as `process`, in the listed modules. |
+| `note` | A rule that nothing checks. `archfit rules` and the report show it as `not checked`. |
+| `exceptions` | Each one accepts the errors of one rule in one place. After `2027-03-31`, every change fails while the code still breaks the rule. For the first exception, that error says `next: wait for an owner: #431`, because its `why` names the request. An exception without `expires` holds until an owner removes it. |
+
+See [Custom rules](configuration.md#custom-rules), [Built-in rules](configuration.md#built-in-rules), and [Exceptions](configuration.md#exceptions).

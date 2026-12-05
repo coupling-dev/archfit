@@ -13,6 +13,11 @@ A dependency shares knowledge. The module that is used (upstream) shares what it
   </picture>
 </p>
 
+For example, `orders` uses `billing`, which changes often:
+
+- A call of `billing/api`, the public part, shares little knowledge. Balance: 9 of 10. The check passes.
+- A call of `billing/ledger`, the inside, shares much knowledge with a module that changes often. Balance: 2 of 10. The check fails.
+
 Coupling is not bad in itself. It is out of balance when much knowledge travels far into a module that changes often. The book combines the three dimensions in two steps:
 
 1. **Strength against distance.** Opposite levels give modularity. Equal levels give complexity.
@@ -29,7 +34,7 @@ As a rule in the book: `BALANCE = (STRENGTH XOR DISTANCE) OR NOT VOLATILITY`. Th
 
 ## How Archfit measures each dimension
 
-The book gives each dimension a scale from 1 to 10. Archfit uses the values that it can read from the code and the policy. Where it cannot read a value, it gives no score.
+The book gives each dimension a scale from 1 to 10. Archfit uses the values that it can read from the code and the policy. Where it cannot read the strength or the distance, it gives no score. Where a module declares no volatility, Archfit uses the worst case, 10. This is Archfit's choice, not the book's: a missing declaration must not hide a risk.
 
 <p align="center">
   <picture>
@@ -40,7 +45,7 @@ The book gives each dimension a scale from 1 to 10. Archfit uses the values that
 
 ### Strength
 
-The book has four levels of strength: contract, model, functional, and intrusive. A copy is symmetric, the strongest degree of functional coupling. Archfit reads strength from one fact: where the used path sits in the surface of the target module, its `public` and `model` globs.
+The book has four levels of strength: contract, model, functional, and intrusive. A copy is symmetric, the strongest degree of functional coupling. The book measures strength by the knowledge that crosses the boundary. Archfit cannot read knowledge from code, so it reads one fact that stands in for it. That fact is where the used path sits in the surface of the target module: its `public` and `model` globs. The owner puts the integration contract in `public`, and the shared model in `model`.
 
 <p align="center">
   <picture>
@@ -49,16 +54,15 @@ The book has four levels of strength: contract, model, functional, and intrusive
   </picture>
 </p>
 
-- A path in `public` is `contract` (1). A path in `model` is `model` (3). Any other path of the module is `intrusive` (10).
-- A module that declares neither `public` nor `model` is public as a whole. So is a module that the report adds on its own, such as a Go workspace member or an uncovered Rust module.
-- A glob covers a path, or, for a file, the directory that holds it: `public: [pkg/api]` covers `pkg/api/client.ts`, not `pkg/api/deep/x.ts`.
+- A use of the `public` part is `contract` (1). A use of the `model` part is `model` (3). A use past the surface is `intrusive` (10). [Public and model](configuration.md#public-and-model) tells which path is in which part.
+- A module that the report adds on its own, such as a Go workspace member or an uncovered Rust module, is public as a whole.
 - A dependency inside one module, or to a path in no module, has no strength. Archfit abstains.
 - The check, `can`, `request`, and the report use this one rule, in every language. One dependency has one strength and one balance.
 - Type facts (Go `go/types`, .NET Roslyn symbols, Python private names) and connascence never set a strength. A C# `internal` member used through `InternalsVisibleTo` in a public file stays `contract`.
 
 ### Distance
 
-The book's distance scale goes from one object (1) to systems of different vendors (10), and the far end depends on your level. Archfit measures modules, so every module boundary is the far end:
+Distance is how costly it is to change both sides together. The book's scale goes from one object (1) to systems of different vendors (10), and the far end depends on your level. Archfit measures modules, so every module boundary is the far end:
 
 | Where the dependency goes | Distance |
 | --- | --- |
@@ -77,7 +81,7 @@ The book derives volatility from the subdomain: core changes most, supporting an
 | `volatility: low`, or `subdomain: supporting` or `generic` | 3 |
 | `volatility: medium` | 6 |
 | `volatility: high`, or `subdomain: core` | 10 |
-| Neither key | 10, reported as unrated |
+| Neither key | 10, the worst case. The report shows the module as unrated. |
 
 - `volatility` wins over `subdomain`. The upstream module decides: a dependency takes the volatility of its target.
 - The report shows undeclared volatility as a gap and can recommend `declare_volatility`.
@@ -91,7 +95,7 @@ Archfit uses the formula of chapter 10 as the book gives it:
 balance = max(|S − D|, 10 − V) + 1
 ```
 
-- `|S − D|` is modularity and `10 − V` is stability. The higher one wins, so either one can balance a dependency.
+- `|S − D|` is modularity. `10 − V` is how seldom the target changes. The higher one wins, so either one can balance a dependency.
 - `+ 1` keeps the result from 1 to 10. Higher is better. Unknown strength or distance gives no score, not 0.
 
 Between two modules, D is always 9. So a use past the surface of a `high` module scores `max(|10 − 9|, 10 − 10) + 1 = 2`. The same use into a `low` module scores `max(1, 7) + 1 = 8`: low volatility balances it.
@@ -154,23 +158,6 @@ A use past the surface is never approved as it is. The request asks one question
 
 - `unbalanced_edge` counts uses past the surface into `high` modules. See [`report`](commands.md#report).
 - A seam is an ordered module pair. It counts as a distributed monolith when one of its imports goes past the surface into a module with declared `high` volatility. Undeclared or `medium` volatility never counts. A test or composition-root source does not excuse it, and owner or deploy labels alone do not make it count.
-
-### The `coupling_balance` measurement
-
-The report metric `coupling_balance` (`bc_score.v7`) is the mean balance of the scored cross-module coupling facts, changed from the scale 1–10 to 0–100. It does not decide a check.
-
-| Value | Band |
-| ---: | --- |
-| 0–20 | `critical` |
-| 21–40 | `poor` |
-| 41–60 | `mixed` |
-| 61–80 | `serviceable` |
-| 81–100 | `strong` |
-
-- Confidence comes from the scored share of module and declared-external facts: 80% or more is high, 50–79% is medium, and less is low. Low confidence limits the band to `mixed`.
-- Less than five scored facts, or less than three connected modules, cannot give high confidence. Zero scored facts give `n/a`.
-- Critical edges limit the value to 60. Distributed-monolith edges limit it to 40 if they are 5% or more of the scored and abstained facts.
-- The JSON fields `raw_value` and `cap_applied` show the value before the limit, and the limit.
 
 ## What Archfit leaves out
 
