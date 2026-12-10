@@ -19,7 +19,9 @@ import (
 // Undeclared/unknown volatility is treated conservatively as V=10 (worst case).
 type BookScorer struct{}
 
-// Book ordinals — verbatim from Khononov Ch7–Ch10.
+// Book ordinals, from Khononov Ch7–Ch10: strength, the boundary distance, and
+// volatility low 3 and high 10. Two values are Archfit's own choices, not the
+// book's: volatility medium = 6, and undeclared or unknown volatility = 10.
 // Changing these values is a BREAKING metric change; bump ScoreVersion.
 
 // coupling.Strength ordinals (Ch7): lower = weaker/safer coupling.
