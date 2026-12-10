@@ -488,7 +488,7 @@ Owners keep the policy correct and answer requests.
 
 | Task | Command or place |
 | --- | --- |
-| See the state of the whole tree: drift, exceptions near their date, places that the check cannot read | [`archfit report`](commands.md#report) |
+| See the state of the whole tree: errors with no exception, exceptions near their date, places that the check cannot read | [`archfit report`](commands.md#report) |
 | See how the last merged changes do under the current policy | [`archfit replay --last 30`](commands.md#replay) |
 | See the modules by layer, with their allowed dependencies | `archfit rules --graph` |
 | Read one rule in full, with its exceptions | `archfit rules <rule-id>`, for example `archfit rules graph` |

@@ -37,7 +37,7 @@ Archfit uses one name for each concept, in the docs, the record, and the JSON. T
 | Status | The answer for a change: `pass`, `fail`, or `unknown`. Only the App sets `waiting`. | [Statuses](user-guide.md#statuses) |
 | Request | The question of an author to an owner: change the policy for this change. | [`request`](commands.md#request) |
 | Gate | `advisory` reports only. `required` blocks a merge when a branch ruleset requires the App check. | [Make the check required](user-guide.md#make-the-check-required) |
-| Drift | The gap between the declared design and the code. Erosion is drift that grows, one change at a time. | [Repository state](commands.md#repository-state) |
+| Drift | The concept: the gap between the declared design and the code. Erosion is drift that grows, one change at a time. In the report, `drift` also names a repository state (errors that no exception covers) and a dimension (always `unmeasured`). Those two are output names, not the concept. | [Repository state](commands.md#repository-state) |
 | Measurement | A report metric, such as `unbalanced_edge`. A measurement describes the tree and never decides a change. | [Measurements](commands.md#measurements) |
 
 Engine terms, such as fact, unknown item, evidence, and dimension, are in [Architecture](architecture.md#terms).

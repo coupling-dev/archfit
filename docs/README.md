@@ -1,5 +1,7 @@
 # Archfit documentation
 
+**Architecture drift, caught at the pull request.** The engine checks a change against the policy. The [Action](https://github.com/coupling-dev/archfit-action) runs the check in CI. The [App](https://github.com/coupling-dev/archfit-app) records owner decisions.
+
 Start with the path for your role. Each page owns its facts, and the other pages link to it.
 
 <p align="center">

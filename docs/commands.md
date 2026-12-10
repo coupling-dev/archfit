@@ -392,7 +392,7 @@ The report judges the whole working tree with the rules and exceptions of `.arch
 | State | Meaning |
 | --- | --- |
 | `clean` | No error outside the exceptions. |
-| `drift` | One or more errors that no exception covers. The report lists each one. |
+| `drift` | The output name of this state, not the concept: one or more errors that no exception covers. The report lists each one. |
 | `expired` | An exception passed its date, and the code still breaks the rule. Every change fails until an owner extends the exception or the code changes. |
 
 Beside the state, the report lists:
@@ -405,7 +405,7 @@ Beside the state, the report lists:
 
 ### Measurements
 
-The report gives nine dimensions: `intent`, `structure`, `modularity`, `coupling`, `change_locality`, `complexity`, `testability`, `operations`, and `drift`. Each one is `measured`, `partial`, or `unmeasured`. This status is about completeness, not quality. A missing fact is not a zero. See [Evidence rules](architecture.md#evidence-rules) for the facts that each dimension needs.
+The report gives nine dimensions: `intent`, `structure`, `modularity`, `coupling`, `change_locality`, `complexity`, `testability`, `operations`, and `drift`. Each one is `measured`, `partial`, or `unmeasured`. The dimension `drift` is an output name. It is always `unmeasured`, because the report keeps no earlier result to compare with. This status is about completeness, not quality. A missing fact is not a zero. See [Evidence rules](architecture.md#evidence-rules) for the facts that each dimension needs.
 
 | Metric (JSON id) | Value | Meaning |
 | --- | --- | --- |
