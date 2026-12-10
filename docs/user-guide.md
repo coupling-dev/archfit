@@ -4,8 +4,8 @@ This guide shows how to use Archfit, one task at a time: on your machine, on Git
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/user-guide-overview-dark.svg">
-    <img src="assets/user-guide-overview-light.svg" alt="Archfit runs in three places with one policy. On your machine, an author or a coding agent runs archfit rules, can, check, and request. On a pull request, the Archfit Action runs the same check, and the Archfit App shows the archfit/gate check and a comment. In the App, an owner answers a request, and the App merges the policy change. Every check reads .archfit.yaml on the default branch. Only owners change it." width="900">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/system-dark.svg">
+    <img src="assets/system-light.svg" alt="Archfit runs in four places and reads one policy. 1, on your machine, the CLI runs archfit can and archfit check, and it gives exit code 0 for pass, 1 for fail, or 2 for unknown. 2, in pull request CI, the Archfit Action runs the same check and needs no account. 3, the Archfit App shows the archfit/gate check, advisory or required, and needs a beta account. 4, an owner answers a request with a passkey, and the App merges the archfit/policy pull request, only when a rule must move. All four read .archfit.yaml on the default branch. A change to the policy reaches it only through the policy pull request." width="900">
   </picture>
 </p>
 
@@ -284,12 +284,11 @@ archfit: unknown, no verdict
 
 Most results that are not `pass` come from one of three causes. Each record names its step on the `next:` line:
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/user-guide-outcomes-dark.svg">
-    <img src="assets/user-guide-outcomes-light.svg" alt="Three records of archfit check, one in each row. A graph error: the dependency is not in depends_on, so nobody allowed it, even though the balance can be 9 out of 10. Ask an owner with archfit request, or remove the import. A coupling error: a use past the surface of the target, with balance 2 out of 10 and a minimum of 7. Use the surface, or ask an owner. An unknown result: Archfit cannot judge, for example because a tool is missing. It is not a pass. Do the step that next: names." width="900">
-  </picture>
-</p>
+| Record starts with | Cause | Do |
+| --- | --- | --- |
+| `graph:` | Nobody allowed the dependency: it is not in `depends_on`. | Ask an owner, or remove the import. |
+| `coupling:` | A use past the surface of the target, with a balance below `min_balance`. | Use the surface, or ask an owner. |
+| `policy:`, `base:`, `tool:`, or `import:` | Archfit cannot judge. The result is `unknown`, not a pass. | Do the step that `next:` names, then run `check` again. |
 
 A `graph` error can fail with a high balance. The balance scores how the code uses the target. The `graph` rule asks a different question: did an owner allow this dependency? In this record from a Go repository, the code uses the public part of `cloud`, so the balance is 9/10. But `feedcache` has no `depends_on` entry for `cloud`:
 
@@ -304,11 +303,35 @@ archfit: fail, 1 error
 
 To clear it, ask an owner to add `cloud` to the `depends_on` of `feedcache`, or remove the import. A record can hold errors with different `next:` lines. Do the step of each error.
 
+A missing tool gives `unknown`. In this TypeScript repository, `ast-grep` is not on the `PATH`:
+
+```text
+$ archfit check --base HEAD
+archfit: HEAD has no .archfit.yaml: judged with the local policy
+tool: ast-grep is not installed; it reads the literals of typescript
+  why: a tool the check needs is missing, so some files are not read
+  next: install ast-grep: https://github.com/coupling-dev/archfit/blob/main/docs/languages.md#install-analyzers
+tool: ast-grep is not installed; it reads TypeScript and JavaScript imports (2 paths: src/a/index.ts, src/b/index.ts)
+  why: a tool the check needs is missing, so some files are not read
+  next: install ast-grep: https://github.com/coupling-dev/archfit/blob/main/docs/languages.md#install-analyzers
+archfit: unknown, no verdict
+policy: not protected
+```
+
+Install the tool, then run the check again.
+
 ### Answers of `can`
 
 `archfit can` writes one answer, `yes`, `no`, or `unknown`, and no status line. A `no` reads like an error of `check`. `can` applies no exception, and it does not see a cycle that the new dependency closes, so `check` gives the final result. See [`can`](commands.md#can) for the answers and their exit codes.
 
 ### Statuses
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/status-dark.svg">
+    <img src="assets/status-light.svg" alt="Four statuses. pass, exit 0: the change adds nothing that a rule forbids, so you merge as usual. fail, exit 1: the change adds an error, or an exception expired, so you fix it or ask an owner. unknown, exit 2: there is no verdict because of the base, the policy, a tool, or an import, and it is not a pass, so you do what next: says. waiting, only in the Archfit App in required mode: an open request covers each error, so you wait for the owner. In advisory mode, archfit/gate reports on each pull request and no ruleset requires it. In required mode, a branch ruleset blocks the merge until the status is pass." width="900">
+  </picture>
+</p>
 
 | Status | Meaning | Next step |
 | --- | --- | --- |
@@ -328,17 +351,11 @@ The check selects the status in this order:
 
 ## Check pull requests on GitHub
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/user-guide-access-dark.svg">
-    <img src="assets/user-guide-access-light.svg" alt="Two columns. With no account you get the Archfit CLI on your machine: check, can, report, replay, and the agent hooks. You also get the GitHub Action without the App: the job result shows in Actions, and there is no archfit/gate check. With a beta account you get the Archfit App, named Archfit Review on GitHub: the archfit/gate check, owner requests and answers on pull requests, and a required check through a branch ruleset. To start, request admission, install the App, and let the first owner register a passkey." width="900">
-  </picture>
-</p>
-
-There are two levels of pull request checks:
+There are three levels of checks:
 
 | Level | What it does | What it needs |
 | --- | --- | --- |
+| The CLI alone | `check`, `can`, `report`, `replay`, and the agent hooks run on your machine. | The CLI. No account. |
 | The Action alone | A workflow runs the check. The job fails on each status except `pass`. | A workflow file. No account. See [Standalone check](https://github.com/coupling-dev/archfit-action/blob/main/docs/workflow.md#standalone-check). |
 | The Action and the App | The Archfit App (listed on GitHub as Archfit Review) shows the `archfit/gate` check and a comment with `next:`. Owners answer requests in the App, and each decision stays on the record. The check is advisory or required. | An admitted beta account, and the App on the repository. |
 

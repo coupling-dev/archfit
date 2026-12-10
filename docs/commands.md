@@ -327,13 +327,6 @@ archfit setup --publish   # commit the draft, push archfit/setup, open the pull 
 | `--publish` | Commit the reviewed setup files, push `archfit/setup`, and open its pull request. |
 | `--no-hooks` | Do not install the Claude Code and Codex hooks. Give it on each run. |
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/commands-setup-dark.svg">
-    <img src="assets/commands-setup-light.svg" alt="Setup has six steps. In step 1, the command archfit setup writes the policy, the workflow, and the hooks. In step 2, you review the files. In step 3, the command archfit setup --publish commits the files, pushes the branch archfit/setup, and opens the pull request. In step 4, you install the App and read the archfit/gate check on the pull request. In step 5, you merge the pull request, and advisory checks start. In step 6, an admin can add a ruleset that requires archfit/gate, and then checks are required. You can run archfit setup again at any step." width="900">
-  </picture>
-</p>
-
 Start on the default branch of a checkout with a GitHub `origin`. Each run ends with three lines: `stage:` (where setup is), `actor:` (who acts next), and `next:` (what to do):
 
 ```text

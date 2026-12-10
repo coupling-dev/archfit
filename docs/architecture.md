@@ -16,12 +16,14 @@ This page is for contributors who change the Archfit engine. It shows how the en
 
 ## What shapes the design
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-goals-dark.svg">
-    <img src="assets/architecture-goals-light.svg" alt="Eight goals decide the structure of the engine. Unknown is not pass. Judge the change, not the repository. Owners hold the policy. The same input gives the same result. The working tree stays untouched. Rules do not depend on tools. One judgment serves every entry point. Every error says what to do." width="900">
-  </picture>
-</p>
+- **Unknown is not pass.** A fact that the check needs and cannot read gives `unknown`, with a next step.
+- **Judge the change, not the repository.** Only an added error fails. Older errors show in the report.
+- **Owners hold the policy.** The policy on the target branch judges. A different local policy gives `unknown`.
+- **Same input, same result.** The tree, the policy, the engine version, and the date decide the result.
+- **The working tree stays untouched.** The engine reads git objects in a temporary directory.
+- **Rules do not depend on tools.** Core packages start no process. Extractors give neutral facts.
+- **One judgment everywhere.** `can`, the hooks, `check`, `replay`, and `report` share one rule code.
+- **Every error names the next step.** Each error has a `why:` line and a `next:` line.
 
 Eight goals decide the structure. Each section below shows the mechanism behind one or more of them.
 
@@ -92,20 +94,13 @@ A `fail` comes before such an `unknown`, because the author must fix the added e
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-judgment-dark.svg">
-    <img src="assets/architecture-judgment-light.svg" alt="Seven entry points reach four use cases. The post-tool-use hook runs importcheck, which calls canquery. archfit can runs canquery. The stop hook, the pre-commit hook, archfit check, and archfit replay run changecheck, which calls count.Assess. archfit report runs repostate, which calls count.Stand. Both count functions call change.Evaluate. canquery and change.Evaluate both end at change.Judge, which judges one dependency." width="900">
+    <img src="assets/architecture-judgment-light.svg" alt="Seven entry points reach the four use cases that judge. The post-tool-use hook runs importcheck, which calls canquery. archfit can runs canquery. The stop hook, the pre-commit hook, archfit check, and archfit replay run changecheck, which calls count.Assess. archfit report runs repostate, which calls count.Stand. Both count functions call change.Evaluate. canquery and change.Evaluate both end at change.Judge, which judges one dependency." width="900">
   </picture>
 </p>
 
 `change.Judge` applies the built-in and custom rules to one dependency. `change.Evaluate` judges every import of a tree and finds the cycles that a new import closes. A cycle needs the whole tree, so `can` cannot see it.
 
 ### From a failed check to an owner decision
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-owner-dark.svg">
-    <img src="assets/architecture-owner-light.svg" alt="Six steps across four lanes. The engine reports fail and the next step, archfit request. The developer or agent runs archfit request with a reason. The engine comments on the pull request on GitHub. The Archfit App shows the request to the policy owner, who approves, approves until a date, or rejects. The policy pull request merges. The Action runs the check again under the new policy. The engine stops at the request. The App owns the answer and the policy pull request." width="900">
-  </picture>
-</p>
 
 The engine stops at the request. The App owns the request contract, the answer, and the policy pull request. The owner can approve, approve until a date, or reject. Before a pull request exists, `archfit request` opens an issue from the last `can` answer. See the [App architecture](https://github.com/coupling-dev/archfit-app/blob/main/docs/architecture.md#requests-and-answers) for the App side.
 

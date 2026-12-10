@@ -118,106 +118,6 @@ function graph() {
   return f;
 }
 
-// ---------------------------------------------------------------- 2 surface
-
-function surface() {
-  const f = new Fig({
-    file: 'configuration-surface',
-    title: 'The surface of a module gives each use its balance',
-    desc: 'pkg_chaos can depend on pkg_container, which has high volatility. A use of pkg/container, the public part, is contract, with a balance of 9 out of 10, and the check passes. A use of pkg/container/types, the model part, is model, with a balance of 7, equal to min_balance 7, and the check passes. A use of any other path, such as pkg/container/docker, is intrusive, with a balance of 2. That is less than min_balance 7, so the coupling rule reports that the use is past the surface.',
-    h: 460,
-    loop: 10,
-  });
-  f.stage();
-
-  const rowY = [112, 194, 276];
-  const rowH = 70;
-  const mid = rowY.map((y) => y + rowH / 2);
-  const T = { x: 300, y: 62, w: 360, h: 298 };
-
-  f.add(
-    f.text(40, 42, 'SOURCE', { cls: 'cap' }),
-    f.text(T.x + 16, 42, 'TARGET MODULE AND ITS SURFACE', { cls: 'cap' }),
-    f.text(700, 42, 'BALANCE · TARGET high · min_balance 7', { cls: 'cap' }),
-  );
-
-  // source
-  f.add(
-    f.rect(30, rowY[0], 190, rowY[2] + rowH - rowY[0], 'card'),
-    f.text(46, rowY[1] + 22, 'pkg_chaos', { cls: 't1 m', maxW: 160 }),
-    f.text(46, rowY[1] + 44, 'depends_on:', { cls: 't3 mu m' }),
-    f.text(46, rowY[1] + 62, '[pkg_container]', { cls: 't3 mu m', maxW: 160 }),
-  );
-
-  // target card
-  f.add(
-    f.rect(T.x, T.y, T.w, T.h, 'card', { r: 14 }),
-    f.text(T.x + 16, T.y + 30, 'pkg_container', { cls: 't1 m' }),
-  );
-  const vol = f.chip(0, 0, 'volatility: high', { role: 'warn', mono: true });
-  f.add(`<g transform="translate(${T.x + T.w - 16 - vol.w} ${T.y + 12})">${vol.svg}</g>`);
-
-  const rowX = T.x + 16;
-  const rowW = T.w - 32;
-  const rowsData = [
-    { cls: 's-engine', title: 'public: [pkg/container]', sub: 'the contract: the package itself', kind: 'contract' },
-    { cls: 'y3', title: 'model: [pkg/container/types]', sub: 'the shared model', kind: 'model' },
-    { cls: 's-bad dash', title: 'every other path', sub: 'pkg/container/docker, …: the inside', kind: 'intrusive' },
-  ];
-  rowsData.forEach((r, i) => {
-    f.add(
-      f.rect(rowX, rowY[i], rowW, rowH, r.cls, { r: 10 }),
-      f.text(rowX + 16, rowY[i] + 30, r.title, { cls: 't2 b m', maxW: rowW - 28 }),
-      f.text(rowX + 16, rowY[i] + 52, r.sub, { cls: 't3 mu', maxW: rowW - 28 }),
-    );
-  });
-
-  // uses
-  const roles = ['engine', 'engine', 'bad'];
-  const paths = mid.map((y) => [[220, y], [rowX - 2, y]]);
-  paths.forEach((p, i) => f.add(f.arrow(p, { role: roles[i] })));
-  rowsData.forEach((r, i) => {
-    const c = f.chip(0, 0, r.kind, { role: roles[i] });
-    f.add(`<g transform="translate(${(220 + rowX) / 2 - c.w / 2} ${mid[i] - 31})">${c.svg}</g>`);
-  });
-
-  // results
-  const results = [
-    { pill: '9/10', role: 'ok', glyph: 'check', word: 'pass', sub: 'above min_balance' },
-    { pill: '7/10', role: 'ok', glyph: 'check', word: 'pass', sub: 'equal to min_balance' },
-    { pill: '2/10', role: 'bad', glyph: 'cross', word: 'coupling error', sub: 'less than min_balance' },
-  ];
-  results.forEach((r, i) => {
-    const y = mid[i];
-    f.add(
-      f.arrow([[T.x + T.w, y], [690, y]], { role: 'n', head: false, dash: true, r: 4 }),
-      f.pill(700, y - 26, 96, 28, r.pill, r.role, { glyph: r.glyph }),
-      f.text(808, y - 7, r.word, { cls: `t2 b k-${r.role}`, maxW: 168 }),
-      f.text(700, y + 26, r.sub, { cls: 't3 mu', maxW: 270 }),
-    );
-  });
-
-  // the rule
-  f.add(
-    f.rect(30, 378, 940, 62, 'well', { r: 12 }),
-    f.rich(46, 404, [['m b', 'coupling'], ['', ' is an error when the balance is less than '], ['m b', 'min_balance'], ['', ' (default 7). The next step: use the surface, or ask an owner.']], { cls: 't2', maxW: 908 }),
-    f.text(46, 427, 'With no public key and no model key, the whole module is public, so every use is contract.', { cls: 't3 mu', maxW: 908 }),
-  );
-
-  // motion: one use after the other, its row and its result lit
-  const leg = (p, t0, t1) => ({ pts: p, t0, t1 });
-  const ring = (i, t0, t1, role) => f.show([[t0, t1]], f.rect(rowX - 3, rowY[i] - 3, rowW + 6, rowH + 6, `ring-${role}`, { r: 12 }));
-  f.add(
-    f.packet([leg(paths[0], 0.4, 1.4)], { role: 'engine' }),
-    f.packet([leg(paths[1], 3.0, 4.0)], { role: 'engine' }),
-    f.packet([leg(paths[2], 5.6, 6.6)], { role: 'bad' }),
-    ring(0, 1.3, 2.8, 'engine'),
-    ring(1, 3.9, 5.4, 'engine'),
-    ring(2, 6.5, 9.4, 'bad'),
-  );
-  return f;
-}
-
 // -------------------------------------------------------------- 3 exception
 
 function exception() {
@@ -303,4 +203,4 @@ function exception() {
   return f;
 }
 
-export default [graph, surface, exception];
+export default [graph, exception];

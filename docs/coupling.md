@@ -2,16 +2,22 @@
 
 Archfit scores each dependency between two modules with the Balanced Coupling model from Vlad Khononov's book [Balancing Coupling in Software Design](https://www.oreilly.com/library/view/balancing-coupling-in/9780137353514/), chapters 7 to 10. This page shows the model, how Archfit measures it from your code and policy, and what Archfit leaves out. For the policy keys, see [Configuration](configuration.md). For the report metrics, see [`report`](commands.md#report).
 
-## The model
-
-A dependency shares knowledge. The module that is used (upstream) shares what it knows with the module that uses it (downstream). The book asks three questions about that knowledge.
-
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/coupling-dimensions-dark.svg">
-    <img src="assets/coupling-dimensions-light.svg" alt="The orders module depends on the billing module, so knowledge flows from billing to orders. Strength asks how much knowledge crosses. Distance asks how far it travels. Volatility asks how often billing changes. The balance combines the three on a scale of 1 to 10." width="900">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/coupling-path-dark.svg">
+    <img src="assets/coupling-path-light.svg" alt="A new dependency from orders to billing/ledger meets two checks. The rule check asks if the policy allows orders to depend on billing. If it does not, the check fails, even with a balance of 9 out of 10. The balance check asks if the use goes through the declared surface of billing. If it does, the check passes: the balance is 9 for the public part and 7 or 8 for the model part. If it does not, the check asks if billing is declared low volatility. If it is, the check passes with balance 8. If it is not, the check fails: the balance is 2 for high volatility and 5 for medium. Undeclared volatility counts as high. Lowering it is a policy change for an owner." width="900">
   </picture>
 </p>
+
+## The model
+
+A dependency shares knowledge. The module that is used (upstream) shares what it knows with the module that uses it (downstream). The book asks three questions about that knowledge:
+
+- **Strength:** how much knowledge crosses the boundary?
+- **Distance:** how far does it travel, and how costly is it to change both sides together?
+- **Volatility:** how often does the upstream module change?
+
+The **balance** combines the three answers on a scale of 1 to 10.
 
 For example, `orders` uses `billing`, which changes often:
 
@@ -35,13 +41,6 @@ As a rule in the book: `BALANCE = (STRENGTH XOR DISTANCE) OR NOT VOLATILITY`. Th
 ## How Archfit reads each dimension
 
 The book gives each dimension a scale from 1 to 10. Archfit uses the values that it can read from the code and the policy. Only the import is observed. The surface and the volatility are your declarations. Where Archfit cannot read the strength or the distance, it gives no score. Where a module declares no volatility, the check uses the worst case, 10. This is Archfit's choice, not the book's.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/coupling-scales-dark.svg">
-    <img src="assets/coupling-scales-light.svg" alt="Three scales from 1 to 10. Strength: Archfit scores contract 1 from public, model 3 from model, and intrusive 10 from any other path. It finds copies (symmetric 9) without a score and does not measure functional 8. Distance: Archfit uses 9 for every module boundary and gives no score inside one module (2); it does not use 1, 3 to 7, 8 or 10. Volatility: Archfit reads low 3, medium 6 and high 10 from the policy; undeclared counts as 10; it does not use legacy 1." width="900">
-  </picture>
-</p>
 
 ### Strength
 
@@ -125,12 +124,12 @@ The bands are `critical` (1–2), `high` (3–4), `medium` (5–6), `low` (7–8
 
 ## How Archfit applies the model
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/coupling-automation-dark.svg">
-    <img src="assets/coupling-automation-light.svg" alt="Archfit reads the policy, the imports and the literals of a change. It scores each dependency between two modules: strength from the surface of the target, distance 9, and the volatility of the target, then the balance. archfit can answers before an import. archfit check fails a new use below min_balance. archfit request asks an owner to change the surface. archfit report measures the whole tree and never decides a change." width="900">
-  </picture>
-</p>
+Archfit reads the policy, the imports, and the literals of a change. For each dependency between two modules, it takes the strength from the surface of the target, the distance 9, and the volatility of the target, and then scores the balance.
+
+- `archfit can` answers before an import.
+- `archfit check` fails a new use below `min_balance`.
+- `archfit request` asks an owner to change the surface.
+- `archfit report` measures the whole tree. It never decides a change.
 
 ### The `coupling` rule
 

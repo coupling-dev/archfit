@@ -1,5 +1,5 @@
 // The figures of docs/commands.md: the command map, the base of a check, the
-// request decision, the setup steps, and the hook events. Facts come from
+// request decision, and the hook events. Facts come from
 // cmd/archfit (request.go, hook.go, setup.go), internal/application/changecheck,
 // internal/application/request, internal/application/setup, and
 // internal/history/github/sender.go.
@@ -316,76 +316,6 @@ function request() {
   return f;
 }
 
-// ------------------------------------------------------------------ 4 setup
-
-function setup() {
-  const f = new Fig({
-    file: 'commands-setup',
-    title: 'The steps of archfit setup',
-    desc: 'Setup has six steps. In step 1, the command archfit setup writes the policy, the workflow, and the hooks. In step 2, you review the files. In step 3, the command archfit setup --publish commits the files, pushes the branch archfit/setup, and opens the pull request. In step 4, you install the App and read the archfit/gate check on the pull request. In step 5, you merge the pull request, and advisory checks start. In step 6, an admin can add a ruleset that requires archfit/gate, and then checks are required. You can run archfit setup again at any step.',
-    h: 456,
-    loop: 14,
-  });
-  f.stage();
-
-  f.add(f.rich(36, 40, [['', 'Run '], ['m b', 'archfit setup'], ['', ' again at any step. It reads the state and prints one '], ['m b', 'next:'], ['', ' line.']], { cls: 't2 mu', maxW: 928 }));
-
-  const W = 270;
-  const H = 104;
-  const cols = [36, 365, 694];
-  const r1 = 76;
-  const r2 = 232;
-  const steps = [
-    { n: 1, x: cols[0], y: r1, role: 'engine', who: 'THE CLI', t: 'archfit setup', mono: true, s: ['writes the policy,', 'the workflow and the hooks'] },
-    { n: 2, x: cols[1], y: r1, role: 'app', who: 'YOU', t: 'Review the files', s: ['put your GitHub login', 'in owners'] },
-    { n: 3, x: cols[2], y: r1, role: 'engine', who: 'THE CLI', t: 'setup --publish', mono: true, s: ['commits, pushes archfit/setup,', 'opens the pull request'] },
-    { n: 4, x: cols[2], y: r2, role: 'app', who: 'YOU, ON GITHUB', t: 'Install the App', s: ['read archfit/gate on', 'the setup pull request'] },
-    { n: 5, x: cols[1], y: r2, role: 'app', who: 'YOU', t: 'Merge the pull request', s: ['the policy and the workflow', 'reach the default branch'] },
-    { n: 6, x: cols[0], y: r2, role: 'mute', who: 'ADMIN, OPTIONAL', t: 'Add a ruleset', s: ['that requires archfit/gate'] },
-  ];
-
-  const my = (s) => s.y + H / 2;
-  const a12 = [[cols[0] + W, my(steps[0])], [cols[1], my(steps[0])]];
-  const a23 = [[cols[1] + W, my(steps[0])], [cols[2], my(steps[0])]];
-  const a34 = [[cols[2] + W / 2, r1 + H], [cols[2] + W / 2, r2]];
-  const a45 = [[cols[2], my(steps[3])], [cols[1] + W, my(steps[3])]];
-  const a56 = [[cols[1], my(steps[3])], [cols[0] + W, my(steps[3])]];
-  f.add(f.arrow(a12), f.arrow(a23), f.arrow(a34), f.arrow(a45), f.arrow(a56, { dash: true }));
-
-  for (const s of steps) {
-    const cls = s.role === 'mute' ? 'card dash' : `s-${s.role}`;
-    f.add(
-      f.rect(s.x, s.y, W, H, cls),
-      f.badge(s.x + 26, s.y + 28, s.n, s.role === 'mute' ? 'mute' : s.role),
-      f.text(s.x + 46, s.y + 32, s.who, { cls: 'cap' }),
-      f.text(s.x + 16, s.y + 62, s.t, { cls: `t1${s.mono ? ' m' : ''}`, maxW: W - 28 }),
-      f.lines(s.x + 16, s.y + 82, s.s, { cls: 't3 mu', lh: 15, maxW: W - 28 }),
-    );
-  }
-
-  // states
-  const sy = 372;
-  const state = (s, label, role, note) => [
-    f.arrow([[s.x + 100, r2 + H], [s.x + 100, sy]], { role: role === 'ok' ? 'ok' : 'n' }),
-    f.pill(s.x, sy, 200, 30, label, role, { glyph: 'check' }),
-    f.text(s.x, sy + 52, note, { cls: 't3 mu' }),
-  ];
-  f.add(
-    state(steps[4], 'advisory checks on', 'mute', 'A result is shown. Nothing blocks a merge.'),
-    state(steps[5], 'required checks on', 'ok', 'A fail blocks a merge.'),
-  );
-
-  // motion
-  const ring = (s, t) => f.show([[t - 0.1, t + 1.3]], f.rect(s.x - 4, s.y - 4, W + 8, H + 8, `ring-${s.role === 'mute' ? 'engine' : s.role}`, { r: 15 }));
-  f.add(
-    f.packet([
-      leg(a12, 1.2, 2.0), leg(a23, 3.2, 4.0), leg(a34, 5.2, 6.0), leg(a45, 7.2, 8.0), leg(a56, 9.2, 10.0),
-    ]),
-    ring(steps[0], 0.3), ring(steps[1], 2.2), ring(steps[2], 4.2), ring(steps[3], 6.2), ring(steps[4], 8.2), ring(steps[5], 10.2),
-  );
-  return f;
-}
-
 // ------------------------------------------------------------------ 5 hooks
 
 function hooks() {
@@ -467,4 +397,4 @@ function hooks() {
   return f;
 }
 
-export default [map, checkBase, request, setup, hooks];
+export default [map, checkBase, request, hooks];
