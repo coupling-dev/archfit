@@ -271,7 +271,7 @@ func runDeps(args []string, deps *appDeps) (exitStatus int) {
 	var c cli
 	parser, err := kong.New(&c,
 		kong.Name("archfit"),
-		kong.Description("Architecture drift feedback for CI and AI agents."),
+		kong.Description("Architecture drift, caught at the pull request."),
 		kong.ConfigureHelp(kong.HelpOptions{FlagsLast: true, WrapUpperBound: 100}),
 		// Help → stdout; usage/errors → stderr (kong's two-writer convention).
 		kong.Writers(stdout, stderr),

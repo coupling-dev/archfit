@@ -230,14 +230,21 @@ archfit request -m "tc parses the name before pkg_util loads" --expires 2026-12-
   </picture>
 </p>
 
+`request` has two common outcomes:
+
+- **Open pull request.** `request` posts `/archfit request <why> [--expires DATE]` on the open pull request of the current branch and exits `0`.
+- **No GitHub remote.** `request` prints the request and exits `2`. Show it to an owner (the example is below).
+
+Other cases:
+
 - **The local result.** The result in `.archfit-cache/last.json` is current while `HEAD` and the working tree stay the same. After an edit or a commit, run the same `check` or `can` again. A check on GitHub does not replace the local result.
-- **What joins.** Only an error whose `next:` is `archfit request` joins the request. This is an error of a rule that an owner can allow, or a use past the surface. For a use past the surface, a `question:` line asks if the package must be part of the surface.
-- **The pull request.** `request` posts `/archfit request <why> [--expires DATE]` on the open pull request of the current branch. The repository is `origin`, or a GitHub `upstream` for a fork. If Git has no remote-tracking ref for the branch, `request` finds the pull request by the branch name. It posts only if the head of that pull request is the current commit.
+- **What joins.** Only an error whose `next:` is `archfit request` joins the request. A use past the surface adds a `question:` line: must the package be part of the surface?
+- **Which pull request.** The repository is `origin`, or a GitHub `upstream` for a fork. If Git has no remote-tracking ref for the branch, `request` finds the pull request by the branch name. It posts only if the head of that pull request is the current commit.
 - **The issue.** Without a pull request, a `can` result opens an issue with the request line and the `can` record. The App marks the numbers "as reported" until a pull request confirms them.
 - **Credentials.** `request` uses `GH_TOKEN`, then `GITHUB_TOKEN`, then `gh auth token`. With none, it exits `2` with `next: gh auth login`. It never prints a token.
-- **Network.** An HTTP call stops after 30 seconds. `request` never sends a POST two times. If the send outcome is unknown, look at the pull request before you send again. If GitHub cannot be reached, the last line gives the `/archfit request` comment to post yourself.
+- **Network.** An HTTP call stops after 30 seconds, and `request` never sends a POST two times. If the send outcome is unknown, look at the pull request before you send again. If GitHub cannot be reached, the last line gives the comment to post yourself.
 
-Without a GitHub remote, `request` prints the request and exits `2`. Show it to an owner:
+Example of a request with no GitHub remote:
 
 ```text
 $ archfit request -m "netem needs the shared retry helper"
@@ -292,11 +299,19 @@ for the owner to decide:
 next: read .archfit.yaml, then open a pull request with it
 ```
 
+The first policy is loud and open at the same time. `init` warns about each module with no `volatility`, and the check counts such a module as `high`. It makes public each package that another module uses today. If every package under a directory is used, the directory becomes one `dir/**` glob, and each file below it is public. A module that no other module uses is public at its key directory. Thus a first bad import can pass. Before you commit, do these three edits:
+
+1. `owners`: replace the placeholder with the logins of the people who approve requests.
+2. `volatility`: set `low` or `medium` for each module that changes seldom. Leave the others out.
+3. `public`: replace each `dir/**` glob with the packages that you want other modules to use. See [Public and model](configuration.md#public-and-model).
+
 Read the policy before you open the pull request. If you are the only owner, `init` says so one time: an owner approves requests, so an owner must not write most of the changes.
 
 ## `setup`
 
-Start pull request checks on GitHub. `setup` writes a missing policy itself, so you do not need `init` first. For the full procedure, see [Check pull requests on GitHub](user-guide.md#check-pull-requests-on-github).
+Start pull request checks on GitHub. `setup` writes a missing policy itself, so you do not need `init` first. For the full procedure, see [Install and set up](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#install-and-set-up) in the App guide.
+
+**CAUTION:** The workflow that `setup` writes sends its result to the Archfit App. If the account is not admitted, the job is green but proves nothing. For a check with no account, use the [standalone workflow of the Action](https://github.com/coupling-dev/archfit-action/blob/main/docs/workflow.md#standalone-check).
 
 ```sh
 archfit setup [--publish] [--no-hooks] [-C <dir>]
@@ -311,13 +326,6 @@ archfit setup --publish   # commit the draft, push archfit/setup, open the pull 
 | --- | --- |
 | `--publish` | Commit the reviewed setup files, push `archfit/setup`, and open its pull request. |
 | `--no-hooks` | Do not install the Claude Code and Codex hooks. Give it on each run. |
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/commands-setup-dark.svg">
-    <img src="assets/commands-setup-light.svg" alt="Setup has six steps. In step 1, the command archfit setup writes the policy, the workflow, and the hooks. In step 2, you review the files. In step 3, the command archfit setup --publish commits the files, pushes the branch archfit/setup, and opens the pull request. In step 4, you install the App and read the archfit/gate check on the pull request. In step 5, you merge the pull request, and advisory checks start. In step 6, an admin can add a ruleset that requires archfit/gate, and then checks are required. You can run archfit setup again at any step." width="900">
-  </picture>
-</p>
 
 Start on the default branch of a checkout with a GitHub `origin`. Each run ends with three lines: `stage:` (where setup is), `actor:` (who acts next), and `next:` (what to do):
 
@@ -384,7 +392,7 @@ The report judges the whole working tree with the rules and exceptions of `.arch
 | State | Meaning |
 | --- | --- |
 | `clean` | No error outside the exceptions. |
-| `drift` | One or more errors that no exception covers. The report lists each one. |
+| `drift` | The output name of this state, not the concept: one or more errors that no exception covers. The report lists each one. |
 | `expired` | An exception passed its date, and the code still breaks the rule. Every change fails until an owner extends the exception or the code changes. |
 
 Beside the state, the report lists:
@@ -397,15 +405,17 @@ Beside the state, the report lists:
 
 ### Measurements
 
-The report gives nine dimensions: `intent`, `structure`, `modularity`, `coupling`, `change_locality`, `complexity`, `testability`, `operations`, and `drift`. Each one is `measured`, `partial`, or `unmeasured`. This status is about completeness, not quality. A missing fact is not a zero. See [Evidence rules](architecture.md#evidence-rules) for the facts that each dimension needs.
+Read this section only if you own the report. The check never uses these measurements, and they never decide a change.
+
+The report gives nine dimensions: `intent`, `structure`, `modularity`, `coupling`, `change_locality`, `complexity`, `testability`, `operations`, and `drift`. Each one is `measured`, `partial`, or `unmeasured`. The dimension `drift` is an output name. It is always `unmeasured`, because the report keeps no earlier result to compare with. This status is about completeness, not quality. A missing fact is not a zero. See [Evidence rules](architecture.md#evidence-rules) for the facts that each dimension needs.
 
 | Metric (JSON id) | Value | Meaning |
 | --- | --- | --- |
 | `unbalanced_edge` (`unbalanced_edge.v3`) | Count. Lower is better. | Intrusive edges across a module boundary into high volatility, in the whole tree. `0` is `strong`. `1` or more is `critical`. The text says "new", but the report cannot tell new edges from old ones. |
-| `cycle` (`cycle.v1`) | Count. Lower is better. | Strongly connected dependency components. A cycle of only Rust edges in a crate, or only .NET edges in a project, is `poor`. Other cycles are `critical`. |
+| `cycle` (`cycle.v1`) | Count. Lower is better. | Groups of modules that depend on each other in a loop (strongly connected components). A cycle of only Rust edges in a crate, or only .NET edges in a project, is `poor`. Other cycles are `critical`. |
 | `encapsulation` (`encapsulation.v2`) | Ratio, 0 to 1. The text shows it out of 10. | Contract edges, divided by contract and intrusive edges, across module boundaries. |
 | `coverage` (`coverage.v1`) | Ratio, 0 to 1. The text shows a percent. | Analyzer coverage, not test coverage: extracted files, divided by applicable files. Confidence is high up to 5% unresolved files, medium up to 20%, and low above. |
-| `blast_radius` (`blast_radius.v2`) | Count of hubs. Diagnostic. | Modules that 30% or more of the other modules can reach. A hub is not a defect. |
+| `blast_radius` (`blast_radius.v2`) | Count of hubs. Diagnostic. | Modules that 30% or more of the other modules can reach. A hub is a module that many others can reach. It is not a defect. |
 
 - A metric with no signal shows `n/a`, never a clean zero.
 - Confidence limits the band: high to `strong`, medium to `serviceable`, low to `mixed`.

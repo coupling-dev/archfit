@@ -30,14 +30,15 @@ Type facts never set a strength. The declared surface does. See [Strength](coupl
 
 The check reads three kinds of fact from each tree: the imports, the source files, and the string literals. Only the `duplication` rule needs literals. It reads two trees, the base and the head, from git objects in a temporary directory. Thus it never changes your working tree. See [The base of the change](commands.md#the-base-of-the-change).
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/languages-read-dark.svg">
-    <img src="assets/languages-read-light.svg" alt="A table of five languages. For each language, it shows the project marker, the tool that reads imports, and what a first-party import targets. Go uses go.mod or go.work, the built-in Go parser, and the package directory. TypeScript and JavaScript use source files, ast-grep with a built-in resolver, and the file. Python uses a package or src layout, ast-grep with a built-in resolver, and the file. Rust uses the root Cargo.toml, cargo metadata, and the crate directory. C# uses a solution or project file, dotnet msbuild, and the project directory. A missing tool or an import that does not resolve gives unknown, never pass." width="900">
-  </picture>
-</p>
+| Language | Project marker | Reads imports with | A first-party import targets |
+| --- | --- | --- | --- |
+| Go | `go.mod` or `go.work` | The Go parser (built in) | The package directory. `.` is the root package. |
+| TypeScript, JavaScript | Source files | `ast-grep` and a built-in resolver (relative paths, `tsconfig`, workspaces) | The file |
+| Python | An `__init__.py` package, or `src/` | `ast-grep` and a built-in resolver (packages and the `src/` layout) | The file |
+| Rust | A root `Cargo.toml` | `cargo metadata` (crates only) | The crate directory. The site is the line in `Cargo.toml`. |
+| C# | A `.slnx`, `.sln`, or `.csproj` | `dotnet msbuild` (project references) | The project directory. The site is the line in the project file. |
 
-For Rust and C#, the site of an error is the line of the dependency in `Cargo.toml` or in the project file.
+A tool that is missing, or an import that does not resolve, gives `unknown`. It never gives `pass`. Literals for the `duplication` rule come from the Go parser for Go, and from `ast-grep` for the other languages.
 
 - The check never runs the typed Go loader, a TypeScript or Python runtime, or an optional analyzer. Its facts are the same with every `analyzers` setting.
 - No reader reads an excluded path. See [Exclusions](configuration.md#exclusions). A language whose files are all excluded needs no tool.

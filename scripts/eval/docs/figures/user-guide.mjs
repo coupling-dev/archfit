@@ -1,81 +1,6 @@
-// The user guide figures: where Archfit runs, the work loop, a record, and a request.
+// The user guide figures: the work loop, a record, and a request.
 
 import { Fig, tw } from './kit.mjs';
-
-// ------------------------------------------------------------------ overview
-function overview() {
-  const f = new Fig({
-    file: 'user-guide-overview',
-    title: 'Where Archfit runs',
-    desc: 'Archfit runs in three places with one policy. On your machine, an author or a coding agent runs archfit rules, can, check, and request. On a pull request, the Archfit Action runs the same check, and the Archfit App shows the archfit/gate check and a comment. In the App, an owner answers a request, and the App merges the policy change. Every check reads .archfit.yaml on the default branch. Only owners change it.',
-    h: 420,
-  });
-  f.stage();
-  const COL = [28, 360, 692];
-  const W = 280;
-  const TOP = 56;
-  const H = 222;
-  f.add(
-    f.text(COL[0], 40, 'ON YOUR MACHINE', { cls: 'cap' }),
-    f.text(COL[1], 40, 'ON THE PULL REQUEST', { cls: 'cap' }),
-    f.text(COL[2], 40, 'IN THE APP', { cls: 'cap' }),
-  );
-  COL.forEach((x) => f.add(f.rect(x, TOP, W, H, 'card', { r: 14 })));
-
-  // column 1: the author
-  f.add(f.node(COL[0] + 16, 72, W - 32, 56, { icon: 'user', title: 'Author or agent', sub: 'in a checkout' }));
-  const cmds = [['archfit rules', 'archfit can'], ['archfit check', 'archfit request']];
-  cmds.forEach((row, r) => {
-    let x = COL[0] + 16;
-    for (const c of row) {
-      const chip = f.chip(x, 146 + r * 34, c, { mono: true, role: 'engine' });
-      f.add(chip.svg);
-      x += chip.w + 8;
-    }
-  });
-  f.add(f.text(COL[0] + 16, 254, 'Each answer comes before you push.', { cls: 't3 mu', maxW: W - 32 }));
-
-  // column 2: the pull request
-  f.add(
-    f.node(COL[1] + 16, 72, W - 32, 56, { icon: 'cube', role: 'engine', title: 'Archfit Action', sub: 'runs the same check' }),
-    f.arrow([[COL[1] + W / 2, 128], [COL[1] + W / 2, 156]]),
-    f.node(COL[1] + 16, 158, W - 32, 56, { icon: 'shield', role: 'app', title: 'Archfit App', sub: 'archfit/gate and a comment' }),
-    f.text(COL[1] + 16, 254, 'Advisory, or required by a ruleset.', { cls: 't3 mu', maxW: W - 32 }),
-  );
-
-  // column 3: the owner
-  f.add(f.node(COL[2] + 16, 72, W - 32, 56, { icon: 'user', role: 'app', title: 'Owner', sub: 'answers each request' }));
-  let x = COL[2] + 16;
-  for (const [label, role] of [['allow', 'ok'], ['allow until a date', 'ok']]) {
-    const chip = f.chip(x, 146, label, { role });
-    f.add(chip.svg);
-    x += chip.w + 8;
-  }
-  f.add(f.chip(COL[2] + 16, 180, 'reject', { role: 'bad' }).svg);
-  f.add(f.text(COL[2] + 16, 254, 'The App merges the policy change.', { cls: 't3 mu', maxW: W - 32 }));
-
-  // flows between the columns
-  f.add(
-    f.arrow([[COL[0] + W, 100], [COL[1], 100]]),
-    f.text((COL[0] + W + COL[1]) / 2, 92, 'push', { cls: 't3 mu', anchor: 'middle' }),
-    f.arrow([[COL[1] + W, 186], [COL[2], 186]], { role: 'app' }),
-    f.text((COL[1] + W + COL[2]) / 2, 178, 'request', { cls: 't3 mu', anchor: 'middle' }),
-  );
-
-  // the policy
-  const PY = 326;
-  f.add(
-    f.node(28, PY, 944, 60, { icon: 'lock', role: 'app', title: 'The policy: .archfit.yaml on the default branch', sub: 'Every check reads this policy. Only owners change it.' }),
-    f.arrow([[COL[0] + W / 2, PY], [COL[0] + W / 2, TOP + H]], { role: 'app', dash: true }),
-    f.text(COL[0] + W / 2 + 10, 308, 'reads', { cls: 't3 mu' }),
-    f.arrow([[COL[1] + W / 2, PY], [COL[1] + W / 2, TOP + H]], { role: 'app', dash: true }),
-    f.text(COL[1] + W / 2 + 10, 308, 'reads', { cls: 't3 mu' }),
-    f.arrow([[COL[2] + W / 2, TOP + H], [COL[2] + W / 2, PY]], { role: 'app' }),
-    f.text(COL[2] + W / 2 + 10, 308, 'changes', { cls: 't3 mu' }),
-    f.text(500, 408, 'The same tree, policy, engine version, and date give the same result in each place.', { cls: 't3 fa', anchor: 'middle' }),
-  );
-  return f;
-}
 
 // ---------------------------------------------------------------------- loop
 function loop() {
@@ -281,4 +206,4 @@ function request() {
   return f;
 }
 
-export default [overview, loop, record, request];
+export default [loop, record, request];

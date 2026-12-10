@@ -1,13 +1,8 @@
 # Archfit documentation
 
-Start with the path for your role. Each page owns its facts, and the other pages link to it.
+**Architecture drift, caught at the pull request.** The engine checks a change against the policy. The [Action](https://github.com/coupling-dev/archfit-action) runs the check in CI. The [App](https://github.com/coupling-dev/archfit-app) records owner decisions.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/docs-map-dark.svg">
-    <img src="assets/docs-map-light.svg" alt="Three readers each follow a path through the pages. A developer or coding agent who uses Archfit reads the User guide, then Commands. An owner who writes the policy reads Configuration, then Examples, then the Coupling model. A contributor who changes the engine reads Contributing, then Architecture, then Development. All three readers use the Languages page for tools and trust limits, and the Glossary for the terms. The GitHub side has its own guides: the Action workflow and the App user guide." width="900">
-  </picture>
-</p>
+Start with the path for your role. Each page owns its facts, and the other pages link to it.
 
 ## Use Archfit
 

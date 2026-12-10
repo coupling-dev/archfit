@@ -41,7 +41,7 @@ Use a focused check while you work:
 | Import boundaries | `go test ./internal/ -run TestArchImports` |
 | Module ownership | `go test ./internal/ -run TestSelfModel` |
 | Model API | `go test ./internal/ -run TestModelSurfaceNoDrift` |
-| Report output | `go test ./internal/application/ -run TestGolden` |
+| Report and check output | `go test ./internal/output/...` |
 | State invariants | `go test ./internal/ ./cmd/archfit/ -run TestErosion_` |
 | Published schemas | `go test ./internal/configschema/ ./internal/reportschema/` |
 | Help output | `go test ./cmd/archfit/ -run Help` |

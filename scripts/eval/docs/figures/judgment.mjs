@@ -6,7 +6,7 @@ export default function judgment() {
   const f = new Fig({
     file: 'architecture-judgment',
     title: 'One judgment for every entry point',
-    desc: 'Seven entry points reach four use cases. The post-tool-use hook runs importcheck, which calls canquery. archfit can runs canquery. The stop hook, the pre-commit hook, archfit check, and archfit replay run changecheck, which calls count.Assess. archfit report runs repostate, which calls count.Stand. Both count functions call change.Evaluate. canquery and change.Evaluate both end at change.Judge, which judges one dependency.',
+    desc: 'Seven entry points reach the four use cases that judge. The post-tool-use hook runs importcheck, which calls canquery. archfit can runs canquery. The stop hook, the pre-commit hook, archfit check, and archfit replay run changecheck, which calls count.Assess. archfit report runs repostate, which calls count.Stand. Both count functions call change.Evaluate. canquery and change.Evaluate both end at change.Judge, which judges one dependency.',
     h: 524,
     loop: 16,
   });

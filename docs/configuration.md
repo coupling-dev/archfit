@@ -141,20 +141,13 @@ To allow a dependency, an owner adds the target to `depends_on`. An author does 
 
 `public` and `model` declare the surface of a module. The surface gives each use from another module its strength:
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/configuration-surface-dark.svg">
-    <img src="assets/configuration-surface-light.svg" alt="pkg_chaos can depend on pkg_container, which has high volatility. A use of pkg/container, the public part, is contract, with a balance of 9 out of 10, and the check passes. A use of pkg/container/types, the model part, is model, with a balance of 7, equal to min_balance 7, and the check passes. A use of any other path, such as pkg/container/docker, is intrusive, with a balance of 2. That is less than min_balance 7, so the coupling rule reports that the use is past the surface." width="900">
-  </picture>
-</p>
-
 - A use of a path in `public` is `contract`. A use of a path in `model` is `model`.
 - A use of any other path in the module is `intrusive`: the use is past the surface.
 - A glob matches a file, or the directory that directly holds the file. Thus `public: [pkg/container]` covers `pkg/container/client.go`, but not `pkg/container/docker/engine.go`.
 - A path is in `public` or in `model`, not in both. A file that both keys cover is a policy error.
 - A module that declares neither key is public as a whole: each use of it is `contract`.
 
-For the balance at each volatility, see [The `coupling` rule](coupling.md#the-coupling-rule).
+Into a module of `high` volatility, the three uses score 9, 7, and 2. For the balance at each volatility, see [The balance formula](coupling.md#balance-formula).
 
 ## Rules
 

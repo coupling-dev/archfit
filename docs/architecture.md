@@ -16,12 +16,14 @@ This page is for contributors who change the Archfit engine. It shows how the en
 
 ## What shapes the design
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-goals-dark.svg">
-    <img src="assets/architecture-goals-light.svg" alt="Eight goals decide the structure of the engine. Unknown is not pass. Judge the change, not the repository. Owners hold the policy. The same input gives the same result. The working tree stays untouched. Rules do not depend on tools. One judgment serves every entry point. Every error says what to do." width="900">
-  </picture>
-</p>
+- **Unknown is not pass.** A fact that the check needs and cannot read gives `unknown`, with a next step.
+- **Judge the change, not the repository.** Only an added error fails. Older errors show in the report.
+- **Owners hold the policy.** The policy on the target branch judges. A different local policy gives `unknown`.
+- **Same input, same result.** The tree, the policy, the engine version, and the date decide the result.
+- **The working tree stays untouched.** The engine reads git objects in a temporary directory.
+- **Rules do not depend on tools.** Core packages start no process. Extractors give neutral facts.
+- **One judgment everywhere.** `can`, the hooks, `check`, `replay`, and `report` share one rule code.
+- **Every error names the next step.** Each error has a `why:` line and a `next:` line.
 
 Eight goals decide the structure. Each section below shows the mechanism behind one or more of them.
 
@@ -92,20 +94,13 @@ A `fail` comes before such an `unknown`, because the author must fix the added e
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-judgment-dark.svg">
-    <img src="assets/architecture-judgment-light.svg" alt="Seven entry points reach four use cases. The post-tool-use hook runs importcheck, which calls canquery. archfit can runs canquery. The stop hook, the pre-commit hook, archfit check, and archfit replay run changecheck, which calls count.Assess. archfit report runs repostate, which calls count.Stand. Both count functions call change.Evaluate. canquery and change.Evaluate both end at change.Judge, which judges one dependency." width="900">
+    <img src="assets/architecture-judgment-light.svg" alt="Seven entry points reach the four use cases that judge. The post-tool-use hook runs importcheck, which calls canquery. archfit can runs canquery. The stop hook, the pre-commit hook, archfit check, and archfit replay run changecheck, which calls count.Assess. archfit report runs repostate, which calls count.Stand. Both count functions call change.Evaluate. canquery and change.Evaluate both end at change.Judge, which judges one dependency." width="900">
   </picture>
 </p>
 
 `change.Judge` applies the built-in and custom rules to one dependency. `change.Evaluate` judges every import of a tree and finds the cycles that a new import closes. A cycle needs the whole tree, so `can` cannot see it.
 
 ### From a failed check to an owner decision
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-owner-dark.svg">
-    <img src="assets/architecture-owner-light.svg" alt="Six steps across four lanes. The engine reports fail and the next step, archfit request. The developer or agent runs archfit request with a reason. The engine comments on the pull request on GitHub. The Archfit App shows the request to the policy owner, who approves, approves until a date, or rejects. The policy pull request merges. The Action runs the check again under the new policy. The engine stops at the request. The App owns the answer and the policy pull request." width="900">
-  </picture>
-</p>
 
 The engine stops at the request. The App owns the request contract, the answer, and the policy pull request. The owner can approve, approve until a date, or reject. Before a pull request exists, `archfit request` opens an issue from the last `can` answer. See the [App architecture](https://github.com/coupling-dev/archfit-app/blob/main/docs/architecture.md#requests-and-answers) for the App side.
 
@@ -140,6 +135,15 @@ The engine stops at the request. The App owns the request contract, the answer, 
   </picture>
 </p>
 
+| Layer | Modules in `.archfit.yaml` | Packages |
+| --- | --- | --- |
+| `model` | `evidence-contracts`, `report-contract` | `internal/model/**`, `internal/evidence/*.go`, `internal/report/ports` |
+| `support` | `analysis-scope` | `internal/scope` |
+| `core` | `architecture-policy`, `assessment-repair`, `relationship-analysis`, `evidence-analysis` | `internal/policy`, `internal/assessment`, `internal/relationship`, `internal/syntax` |
+| `application` | `analysis-application` | `internal/application/**` |
+| `adapter` | `config-lifecycle`, `evidence-acquisition`, `evidence-adapters`, `persistence-adapters`, `policy-config-adapter`, `report-adapters` | `internal/initcfg`, `internal/configschema`, `internal/evidence/acquisition`, `internal/extract`, `internal/toolrun`, `internal/factcache`, `internal/history`, `internal/ownership`, `internal/config`, `internal/output`, `internal/reportschema` |
+| `cmd` | `cli-composition`, `architecture-tests`, `development-tools` | `cmd/archfit`, `internal/testutil`, `scripts/eval` |
+
 Dependencies point inward. If an inner layer needs an outer service, add a port. The modules and their allowed dependencies are in `.archfit.yaml`. Run `archfit rules --graph` to see the module graph by layer. Before you add a dependency between modules, run `archfit can <file> <target>`.
 
 ## Ports and adapters
@@ -152,6 +156,15 @@ Dependencies point inward. If an inner layer needs an outer service, add a port.
 </p>
 
 Every use case follows the pattern of the figure. A use case states each need for the outside world as a port. `cmd/archfit` wires an adapter into each port, and a unit test wires a fake into the same port.
+
+The judgment figure shows the use cases that judge a dependency: `importcheck`, `canquery`, `changecheck`, and `repostate`. Four more use cases in `internal/application` follow the same port pattern. They judge nothing themselves:
+
+| Use case | What it does | Ports |
+| --- | --- | --- |
+| `request` | Turns the last `check` or `can` result into a request for an owner, and sends it to GitHub. | The stored last result, the checkout, the reason reader, the sender, and the clock |
+| `setup` | Moves the GitHub onboarding one stage forward: files, git, the pull request, and the App check. | `Files`, `Git`, and `GitHub` |
+| `replay` | Judges the last merged changes of the default branch, one change at a time. | `History` and `Checker`, which runs `changecheck` |
+| `rulesquery` | Answers `archfit rules`: the rules for paths or for the change, one rule, or the module graph. | `PolicySource` and `ChangedFiles` |
 
 `init` and `doctor` have no use case. `cmd/archfit` calls their adapters directly. See [accepted deviations](#accepted-deviations).
 
