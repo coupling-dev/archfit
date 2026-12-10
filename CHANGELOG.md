@@ -4,6 +4,17 @@ History before 0.9.0 is in [docs/archived/CHANGELOG-v0-v5.md](https://github.com
 
 ## Unreleased
 
+### Changed
+
+- The tagline is "Architecture drift, caught at the pull request." in the README, the documentation index, and `archfit --help`. Each page adds one line for the role of the engine, the Action, and the App.
+- The README leads with the loop (declare, check, take the `next:` step, let an owner decide) and a five-minute local trial that you can run with no account. It shows the nine scores of the balance model as the strictness rule. The formula stays in `docs/coupling.md`.
+- `docs/coupling.md` says that the balance has five values, that `min_balance: 10` rejects every use, that an undeclared surface is permissive while an undeclared volatility is strict, that `medium` = 6 is Archfit's choice, and that lowering a volatility needs an owner. The comment at the scorer says which values are the book's.
+- The GitHub section of the user guide links to the App guide for the setup steps. Install the App first, then run `archfit setup --publish`. The docs say that the workflow of `setup` connects to the App, and point to the standalone workflow of the Action for an account with no admission.
+- The documentation says to make the check required with the App button, not with a `gate: required` policy pull request. It says what `archfit init` writes by default and how to tighten the first policy, and it puts the `origin/HEAD` requirement and `check --base HEAD` together.
+- The beta-access issue form says to email the issue link and that the first-policy approver must be a repository admin in `owners`.
+- `docs/architecture.md` maps each layer to its packages and explains the use cases `request`, `setup`, `replay`, and `rulesquery`. The user guide and the commands page shorten the key list, the hooks choice, `request`, and the report measurements. The word drift names the concept in prose and an output name in code font.
+- The Archfit skill describes v0.10.5, and the contributor guide names the right output tests.
+
 ## v0.10.5
 
 ### Summary

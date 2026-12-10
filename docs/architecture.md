@@ -140,6 +140,15 @@ The engine stops at the request. The App owns the request contract, the answer, 
   </picture>
 </p>
 
+| Layer | Modules in `.archfit.yaml` | Packages |
+| --- | --- | --- |
+| `model` | `evidence-contracts`, `report-contract` | `internal/model/**`, `internal/evidence/*.go`, `internal/report/ports` |
+| `support` | `analysis-scope` | `internal/scope` |
+| `core` | `architecture-policy`, `assessment-repair`, `relationship-analysis`, `evidence-analysis` | `internal/policy`, `internal/assessment`, `internal/relationship`, `internal/syntax` |
+| `application` | `analysis-application` | `internal/application/**` |
+| `adapter` | `config-lifecycle`, `evidence-acquisition`, `evidence-adapters`, `persistence-adapters`, `policy-config-adapter`, `report-adapters` | `internal/initcfg`, `internal/configschema`, `internal/evidence/acquisition`, `internal/extract`, `internal/toolrun`, `internal/factcache`, `internal/history`, `internal/ownership`, `internal/config`, `internal/output`, `internal/reportschema` |
+| `cmd` | `cli-composition`, `architecture-tests`, `development-tools` | `cmd/archfit`, `internal/testutil`, `scripts/eval` |
+
 Dependencies point inward. If an inner layer needs an outer service, add a port. The modules and their allowed dependencies are in `.archfit.yaml`. Run `archfit rules --graph` to see the module graph by layer. Before you add a dependency between modules, run `archfit can <file> <target>`.
 
 ## Ports and adapters
@@ -152,6 +161,15 @@ Dependencies point inward. If an inner layer needs an outer service, add a port.
 </p>
 
 Every use case follows the pattern of the figure. A use case states each need for the outside world as a port. `cmd/archfit` wires an adapter into each port, and a unit test wires a fake into the same port.
+
+The judgment figure shows the use cases that judge a dependency: `importcheck`, `canquery`, `changecheck`, and `repostate`. Four more use cases in `internal/application` follow the same port pattern. They judge nothing themselves:
+
+| Use case | What it does | Ports |
+| --- | --- | --- |
+| `request` | Turns the last `check` or `can` result into a request for an owner, and sends it to GitHub. | The stored last result, the checkout, the reason reader, the sender, and the clock |
+| `setup` | Moves the GitHub onboarding one stage forward: files, git, the pull request, and the App check. | `Files`, `Git`, and `GitHub` |
+| `replay` | Judges the last merged changes of the default branch, one change at a time. | `History` and `Checker`, which runs `changecheck` |
+| `rulesquery` | Answers `archfit rules`: the rules for paths or for the change, one rule, or the module graph. | `PolicySource` and `ChangedFiles` |
 
 `init` and `doctor` have no use case. `cmd/archfit` calls their adapters directly. See [accepted deviations](#accepted-deviations).
 

@@ -143,6 +143,8 @@ The policy is `.archfit.yaml` at the repository root. `archfit init` writes the 
   </picture>
 </p>
 
+Three ideas explain the keys. A **module** is one unit of the design, a set of paths. A **surface** is the part of a module that other modules may use: `public` and `model`. **Volatility** is how often you expect the module to change: `low`, `medium`, or `high`. See [Coupling model](coupling.md) for the rules.
+
 Review these keys before you commit the policy:
 
 1. `owners`: write the GitHub login of a person. Owners approve requests. Thus, name an owner who does not write most of the changes.
@@ -405,6 +407,16 @@ Never edit `.archfit.yaml`. Never copy code to get around a rule.
 
 ### Hooks
 
+Choose one way to run Archfit for a coding agent:
+
+| You use | Choose | Install |
+| --- | --- | --- |
+| Claude Code, in many clones or worktrees | The [plugin](#claude-code-plugin) | `/plugin install archfit@archfit` |
+| Claude Code or Codex, in one repository | The repository hooks | `archfit init` or `archfit setup` |
+| Any harness, or a person who commits | The git pre-commit hook | `archfit doctor --fix` |
+
+Do not use the plugin and the repository Claude hooks together.
+
 The hooks do steps 2 and 4 of [the work loop](#work-on-a-change) for the agent. After each edit, they run `archfit can` on each added import. When the agent stops, they run `archfit check`. The git pre-commit hook runs `archfit check` on the staged files. For each event and what it stops, see [Hook events](commands.md#hook-events).
 
 1. Install the hooks. `archfit init` and `archfit setup` install the Claude Code and Codex hooks. `archfit doctor --fix` also installs the git pre-commit hook.
@@ -433,7 +445,7 @@ The plugin replaces the repository hooks for Claude Code. It works in new clones
 /plugin install archfit@archfit
 ```
 
-Use the plugin or the repository hooks, not both. With both, each message and each check occurs two times.
+With both the plugin and the repository hooks, each message and each check occurs two times.
 
 - With the plugin, run `archfit init --no-hooks`. Or remove the `archfit hook run` entries from `.claude/settings.json`, and keep the other settings.
 - `doctor --fix` installs the Claude Code hooks again when it finds Claude Code.
