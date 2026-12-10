@@ -86,8 +86,9 @@ You need a git repository with Go, TypeScript, JavaScript, Python, Rust, or C# c
 **Result:** the repository has a policy, and the check gives `pass`. `init` writes a dated exception for each error that exists today. Thus the first check passes when the check can read all the code. On a real repository, `init` often lists many exceptions. That list is your starting backlog. Each exception expires after 90 days.
 
 - The first line of step 4 is a note on stderr. The target branch has no policy yet.
-- `policy: not protected` tells you that no GitHub workflow guards the policy. The result is a local guide, not change control.
-- If step 4 says `next: pass --base <target branch>`, the clone has no `origin/HEAD`. Run `git remote set-head origin --auto`, then do step 4 again.
+- `policy: not protected` is information, not an error. It tells you that no GitHub workflow guards the policy. The result is a local guide, not change control.
+- `check`, `rules`, and `replay` compare with `origin/HEAD`. If step 4 says `next: pass --base <target branch>`, the clone has no `origin/HEAD`. With a remote, run `git remote set-head origin --auto`. With no remote, run `archfit check --base HEAD`: it judges the last commit and the uncommitted changes. `rules` has no `--base`: give it a path, such as `archfit rules orders/orders.go`. `replay` needs `origin/HEAD`.
+- `init` writes the hooks and `AGENTS.md` unless you give `--no-hooks`, and its first policy is open in places. See [what the first policy leaves open](commands.md#init).
 
 **Next:** [review the policy](#create-a-policy) and commit it in a pull request. Then [work on a change](#work-on-a-change).
 
@@ -181,7 +182,7 @@ For each key, see [Configuration](configuration.md). For complete policies of co
   </picture>
 </p>
 
-1. Run `archfit rules` to see the rules for the files of the change. To see the rules for a file before you change it, give its path: `archfit rules orders/orders.go`.
+1. Run `archfit rules` to see the rules for the files of the change. To see the rules for a file before you change it, give its path: `archfit rules orders/orders.go`. Without `origin/HEAD`, always give a path.
 2. Before you add a dependency between modules, run `archfit can <from> <to>`. Each side can be a module name, a file, a directory, or a Go import path. The target can also be a library.
 3. Make the change.
 4. Run `archfit check`. It compares the change with the target branch.
@@ -337,61 +338,11 @@ There are two levels of pull request checks:
 | Level | What it does | What it needs |
 | --- | --- | --- |
 | The Action alone | A workflow runs the check. The job fails on each status except `pass`. | A workflow file. No account. See [Standalone check](https://github.com/coupling-dev/archfit-action/blob/main/docs/workflow.md#standalone-check). |
-| The Action and the App | The Archfit App (listed on GitHub as Archfit Review) shows the `archfit/gate` check and a comment with `next:`. Owners answer requests in the App. The check is advisory or required. | An admitted beta account, and the App on the repository. |
+| The Action and the App | The Archfit App (listed on GitHub as Archfit Review) shows the `archfit/gate` check and a comment with `next:`. Owners answer requests in the App, and each decision stays on the record. The check is advisory or required. | An admitted beta account, and the App on the repository. |
 
-The rest of this section sets up the App, in five steps. Each step names who does it:
+**Before you start with the App:** you need an admitted beta account, a repository admin who is also in `owners`, CLI 0.10.1 or later, and the `gh` CLI with the `workflow` scope. The App guide owns the steps and their order: install the App first, then run `archfit setup --publish`. See [Install and set up](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#install-and-set-up).
 
-| Role | Who |
-| --- | --- |
-| Admin | A repository administrator. |
-| Owner | A GitHub login in `owners` of the policy. |
-| Author | A person or an agent who opens a pull request. Authors do not sign in to the App or register a passkey. |
-
-### Get beta access
-
-**Who:** an admin of the account that owns the repository.
-
-1. [Request beta access](https://github.com/coupling-dev/archfit/issues/new?template=beta-access.yml). Admission is for the whole account.
-2. Wait for admission. You can do the next two steps while you wait. Until admission, the App page shows **Waiting to be admitted**, and the App does no checks.
-
-**CAUTION:** The form makes a public issue. Do not write an email address, a token, a password, or the name of a private repository in it.
-
-### Prepare the setup pull request
-
-**Who:** an admin or an owner, on the default branch of a checkout that has a GitHub `origin`.
-
-1. [Install the CLI](#install-the-cli) and the tools that `archfit doctor` lists.
-2. Run `archfit setup`. It writes the missing files: the policy, the agent lines and hooks, and `.github/workflows/archfit.yaml` with the Action pinned by commit.
-3. Review each file that `setup` lists: owners, modules, dependencies, exception dates, and the workflow pin.
-4. If `next:` asks for an owner, write your GitHub login in `owners` in `.archfit.yaml`. Then run `archfit setup` again.
-5. Run `archfit setup --publish`. It commits the files, pushes the `archfit/setup` branch, and opens the pull request.
-
-- Each run of `setup` ends with `stage:`, `actor:`, and one `next:` line. For each stage, see [`setup`](commands.md#setup).
-- To leave out the hooks, add `--no-hooks` to each `setup` command.
-- If you open the pull request yourself, use the compare link and the body that `--publish` saved.
-
-For the workflow inputs and permissions, see the [Action workflow reference](https://github.com/coupling-dev/archfit-action#workflow).
-
-### Review the setup check
-
-**Who:** an admin.
-
-1. Install the App on the repository: [Archfit Review](https://github.com/apps/archfit-review/installations/new). If GitHub asks for organization approval, send the request to an organization administrator.
-2. On the setup pull request, open **Checks**. Read `archfit/gate` for the current commit. Expect **Setup check finished: review the proposed files**.
-3. If the App asks for a new upload, run the Archfit job again for that commit.
-4. Review the policy and the workflow in **Files changed**.
-5. Merge the setup pull request. The advisory checks start: `archfit/gate` reports on each pull request and blocks nothing.
-
-A green Actions job alone does not show that the App got the result.
-
-### Approve the first policy
-
-**Who:** an owner who is also an admin.
-
-Owners can answer requests only after this step.
-
-1. In the App, register a passkey. The first passkey needs a one-time token from the operator. The App shows how to ask for it. Never put the token in an issue, a URL, or a screenshot. See [Register a passkey](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#register-a-passkey).
-2. Approve the first policy in the App.
+**CAUTION:** `archfit setup` writes a workflow that sends its result to the App. If the account is not admitted, the job is green but proves nothing. For a check with no account, use the [standalone workflow of the Action](https://github.com/coupling-dev/archfit-action/blob/main/docs/workflow.md#standalone-check). For the workflow inputs and permissions, see the [Action workflow inputs](https://github.com/coupling-dev/archfit-action/blob/main/docs/workflow.md#inputs).
 
 ### Check a feature pull request
 
@@ -415,16 +366,7 @@ The owner answers in the App. See [Answer a request](https://github.com/coupling
 
 ### Make the check required
 
-**Who:** an owner changes the policy, and an admin adds the ruleset.
-
-Do this step after the first policy is approved and the advisory checks give results that you trust.
-
-1. Set `gate: required` in the policy, in a reviewed pull request.
-2. Add a branch ruleset that requires `archfit/gate` from the App. Start from the [ruleset template](rulesets/archfit-gate.json).
-3. Choose the count of required GitHub approvals. With your usual count, a person reviews each policy pull request before the App merges it. With 0, the App merges an approved policy change by itself, but feature pull requests on that branch also need no review.
-4. Keep an administrator bypass for emergencies. Do not give the App a bypass on the branch ruleset.
-
-For the details, see [Configure the ruleset](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#configure-the-ruleset). A fork pull request cannot upload its result. For fork pull requests, [run the check in other CI](#run-the-check-in-other-ci).
+An owner makes the check required in the App: on **Home**, select **Make the check required**. The App opens the policy pull request that sets `gate: required`. An admin then adds the branch ruleset. Do not set `gate: required` in your own policy pull request: a policy change outside the App flow gives `unknown` until an owner confirms it. For each step, see [Configure the ruleset](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#configure-the-ruleset). A fork pull request cannot upload its result. For fork pull requests, [run the check in other CI](#run-the-check-in-other-ci).
 
 ## Run the check in other CI
 

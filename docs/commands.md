@@ -292,11 +292,19 @@ for the owner to decide:
 next: read .archfit.yaml, then open a pull request with it
 ```
 
+The first policy is loud and open at the same time. `init` warns about each module with no `volatility`, and the check counts such a module as `high`. It makes public each package that another module uses today. If every package under a directory is used, the directory becomes one `dir/**` glob, and each file below it is public. A module that no other module uses is public at its key directory. Thus a first bad import can pass. Before you commit, do these three edits:
+
+1. `owners`: replace the placeholder with the logins of the people who approve requests.
+2. `volatility`: set `low` or `medium` for each module that changes seldom. Leave the others out.
+3. `public`: replace each `dir/**` glob with the packages that you want other modules to use. See [Public and model](configuration.md#public-and-model).
+
 Read the policy before you open the pull request. If you are the only owner, `init` says so one time: an owner approves requests, so an owner must not write most of the changes.
 
 ## `setup`
 
-Start pull request checks on GitHub. `setup` writes a missing policy itself, so you do not need `init` first. For the full procedure, see [Check pull requests on GitHub](user-guide.md#check-pull-requests-on-github).
+Start pull request checks on GitHub. `setup` writes a missing policy itself, so you do not need `init` first. For the full procedure, see [Install and set up](https://github.com/coupling-dev/archfit-app/blob/main/docs/user-guide.md#install-and-set-up) in the App guide.
+
+**CAUTION:** The workflow that `setup` writes sends its result to the Archfit App. If the account is not admitted, the job is green but proves nothing. For a check with no account, use the [standalone workflow of the Action](https://github.com/coupling-dev/archfit-action/blob/main/docs/workflow.md#standalone-check).
 
 ```sh
 archfit setup [--publish] [--no-hooks] [-C <dir>]

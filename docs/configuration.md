@@ -154,7 +154,7 @@ To allow a dependency, an owner adds the target to `depends_on`. An author does 
 - A path is in `public` or in `model`, not in both. A file that both keys cover is a policy error.
 - A module that declares neither key is public as a whole: each use of it is `contract`.
 
-For the balance at each volatility, see [The `coupling` rule](coupling.md#the-coupling-rule).
+For the balance at each volatility, see [The balance formula](coupling.md#balance-formula).
 
 ## Rules
 
