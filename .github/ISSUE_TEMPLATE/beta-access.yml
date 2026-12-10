@@ -6,6 +6,8 @@ body:
     attributes:
       value: |
         Archfit admits accounts by hand during the beta. Admission is for an account and gives no access to a repository. This issue is public: do not write an email address, a token or a password.
+
+        After you open the issue, email archfit@coupling.dev with its link. The person who approves the first policy must be a repository admin and listed in `owners`.
   - type: input
     id: account
     attributes:
