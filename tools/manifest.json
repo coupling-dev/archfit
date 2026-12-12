@@ -3,7 +3,7 @@
     "go"
   ],
   "versions": {
-    "go": "1.27.4",
+    "go": "1.27.5",
     "node": "24.22.1",
     "python": "3.14.9",
     "uv": "0.13.5",
@@ -17,8 +17,8 @@
   "artifacts": {
     "amd64": {
       "go": {
-        "url": "https://go.dev/dl/go1.27.4.linux-amd64.tar.gz",
-        "sha256": "7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840"
+        "url": "https://go.dev/dl/go1.27.5.linux-amd64.tar.gz",
+        "sha256": "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91"
       },
       "node": {
         "url": "https://nodejs.org/dist/v24.22.1/node-v24.22.1-linux-x64.tar.xz",
@@ -51,8 +51,8 @@
     },
     "arm64": {
       "go": {
-        "url": "https://go.dev/dl/go1.27.4.linux-arm64.tar.gz",
-        "sha256": "3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92"
+        "url": "https://go.dev/dl/go1.27.5.linux-arm64.tar.gz",
+        "sha256": "6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb"
       },
       "node": {
         "url": "https://nodejs.org/dist/v24.22.1/node-v24.22.1-linux-arm64.tar.xz",
