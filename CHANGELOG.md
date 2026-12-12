@@ -6,6 +6,7 @@ History before 0.9.0 is in [docs/archived/CHANGELOG-v0-v5.md](https://github.com
 
 ### Changed
 
+- Build with Go 1.27.5 (CI and the release image). It fixes four standard-library vulnerabilities that `govulncheck` reports for Go 1.27.4: GO-2026-7038 in `encoding/json`, GO-2026-7049 and GO-2026-7051 in `net/http`, and GO-2026-7052 in `net/http/internal/http2`.
 - The tagline is "Architecture drift, caught at the pull request." in the README, the documentation index, and `archfit --help`. Each page adds one line for the role of the engine, the Action, and the App.
 - The README leads with the loop (declare, check, take the `next:` step, let an owner decide) and a five-minute local trial that you can run with no account. It shows the nine scores of the balance model as the strictness rule. The formula stays in `docs/coupling.md`.
 - `docs/coupling.md` says that the balance has five values, that `min_balance: 10` rejects every use, that an undeclared surface is permissive while an undeclared volatility is strict, that `medium` = 6 is Archfit's choice, and that lowering a volatility needs an owner. The comment at the scorer says which values are the book's.
