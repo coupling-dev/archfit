@@ -12,10 +12,10 @@ History before 0.9.0 is in [docs/archived/CHANGELOG-v0-v5.md](https://github.com
 - `docs/coupling.md` says that the balance has five values, that `min_balance: 10` rejects every use, that an undeclared surface is permissive while an undeclared volatility is strict, that `medium` = 6 is Archfit's choice, and that lowering a volatility needs an owner. The comment at the scorer says which values are the book's.
 - The GitHub section of the user guide links to the App guide for the setup steps. Install the App first, then run `archfit setup --publish`. The docs say that the workflow of `setup` connects to the App, and point to the standalone workflow of the Action for an account with no admission.
 - The documentation says to make the check required with the App button, not with a `gate: required` policy pull request. It says what `archfit init` writes by default and how to tighten the first policy, and it puts the `origin/HEAD` requirement and `check --base HEAD` together.
-- The beta-access issue form says to email the issue link and that the first-policy approver must be a repository admin in `owners`.
 - `docs/architecture.md` maps each layer to its packages and explains the use cases `request`, `setup`, `replay`, and `rulesquery`. The user guide and the commands page shorten the key list, the hooks choice, `request`, and the report measurements. The word drift names the concept in prose and an output name in code font.
 - The Archfit skill describes v0.10.5, and the contributor guide names the right output tests.
 - The figures show one idea each. New figures: `system` (one policy, four places), `coupling-path` (how a new dependency passes or fails), and `status` (what each status means). Twelve figures that drew a table, a list, or a repeat are gone. Text, tables, and command output replace them.
+- The beta access issue form is replaced by the beta application form. The new issue page links to it, and the README links to it.
 
 ## v0.10.5
 

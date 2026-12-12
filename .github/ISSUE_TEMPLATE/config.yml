@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Apply for the Archfit beta
+    url: https://forms.gle/wCQtKz6TjSKTkidBA
+    about: Archfit admits accounts by hand during the beta. Apply with this form. Do not open an issue for it.
