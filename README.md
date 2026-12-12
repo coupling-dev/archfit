@@ -215,4 +215,4 @@ Coding agents follow the same `next:` line as developers. `archfit init` writes 
 
 See [language support](docs/languages.md) for tool requirements and evidence limits. The CLI, and the [Action](https://github.com/coupling-dev/archfit-action) alone in GitHub Actions, need no account. The [App](https://github.com/coupling-dev/archfit-app) adds a separate `archfit/gate` check and records owner decisions. It needs beta admission: see [Check pull requests on GitHub](docs/user-guide.md#check-pull-requests-on-github).
 
-[User guide](docs/user-guide.md) · [Configuration](docs/configuration.md) · [Coupling model](docs/coupling.md) · [Commands](docs/commands.md) · [Glossary](docs/glossary.md) · [Engine architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [License](LICENSE)
+[User guide](docs/user-guide.md) · [Configuration](docs/configuration.md) · [Coupling model](docs/coupling.md) · [Commands](docs/commands.md) · [Glossary](docs/glossary.md) · [Engine architecture](docs/architecture.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [License](LICENSE)
