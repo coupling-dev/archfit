@@ -15,7 +15,7 @@ Tests can pass even when `orders` starts importing billing's private `ledger`. A
 
 The loop has four steps: declare the boundaries, check each change, take the one `next:` step, and let an owner decide on the record. A change that reaches into `billing/ledger` scores 2/10, so the check fails. The author uses `billing/api` instead (9/10) and the check passes. If the boundary itself has to move, an owner decides in a reviewed policy pull request. The module names are examples.
 
-> **Status:** beta. The CLI is open source under Apache-2.0. A plain CI check with the Action needs no account. The `archfit/gate` check and owner decisions need an admitted beta account and the Archfit App. See [where Archfit runs](#where-archfit-runs).
+> **Status:** beta. The CLI is open source under Apache-2.0. A plain CI check with the Action needs no account. The `archfit/gate` check and owner decisions need an admitted beta account ([apply with the form](https://forms.gle/wCQtKz6TjSKTkidBA)) and the Archfit App. See [where Archfit runs](#where-archfit-runs).
 
 **[Try it in 5 minutes](#try-it-in-5-minutes)** · [Check a change locally](docs/user-guide.md#work-on-a-change) · [Try a GitHub pull request](docs/user-guide.md#check-pull-requests-on-github) · [All documentation](docs/README.md)
 

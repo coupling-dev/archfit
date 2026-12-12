@@ -15,6 +15,7 @@ History before 0.9.0 is in [docs/archived/CHANGELOG-v0-v5.md](https://github.com
 - `docs/architecture.md` maps each layer to its packages and explains the use cases `request`, `setup`, `replay`, and `rulesquery`. The user guide and the commands page shorten the key list, the hooks choice, `request`, and the report measurements. The word drift names the concept in prose and an output name in code font.
 - The Archfit skill describes v0.10.5, and the contributor guide names the right output tests.
 - The figures show one idea each. New figures: `system` (one policy, four places), `coupling-path` (how a new dependency passes or fails), and `status` (what each status means). Twelve figures that drew a table, a list, or a repeat are gone. Text, tables, and command output replace them.
+- The beta access issue form is replaced by the beta application form. The new issue page links to it, and the README links to it. (pull request 123)
 
 ## v0.10.5
 
